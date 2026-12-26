@@ -128,7 +128,11 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));width:50px;height:50px;font-size:22px}
 #pasoMateriales{position:fixed;inset:0;z-index:8;background:var(--fondo);overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
 #pasoMateriales>.panel{max-width:520px;margin:0 auto}
-#pasoMateriales h3{font-size:16px;margin:16px 0 4px}
+#pasoMateriales h3{font-size:16px;margin:20px 0 4px}
+.parte{display:flex;align-items:center;gap:8px}
+.parte span{flex:1;min-width:0}
+.parte input{margin:3px 0}
+.parte .medida{width:120px;flex:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -151,7 +155,7 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1>Maintenance Tools<small>v.18</small></h1></header>
+  <header class="barra marca"><h1>Maintenance Tools<small>v.19</small></h1></header>
   <div id="eventosHome">
   <button id="btnAvisos" class="gris">🔔 Activar notificaciones</button>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -229,14 +233,6 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
     <h2 class="dia sin" id="tituloMateriales">Materiales para pedir</h2>
     <div id="materiales"></div>
     <button id="btnMateriales" class="abierto">＋ Materiales</button>
-    <div id="formMaterial" hidden>
-      <div class="dos">
-        <input id="nuevoMaterial" list="sugerencias" placeholder="Vertical Blind 78x89">
-        <input id="cantidad" class="cantidad" type="number" min="1" inputmode="numeric" placeholder="Cant." aria-label="Cantidad">
-      </div>
-      <datalist id="sugerencias"></datalist>
-      <button id="btnMaterial">Agregar línea</button>
-    </div>
   </div>
   <label class="boton camara abierto">📷 Foto de DAÑOS
     <input id="camaraDanos" type="file" accept="image/*" capture="environment" hidden>
@@ -307,18 +303,25 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
 <div id="pasoMateriales" hidden>
   <div class="panel">
     <h2 class="sin">Materiales de <span id="aptoMat"></span></h2>
-    <h3>¿Lleva Blinds?</h3>
+    <h3>Blinds</h3>
     <div class="dos">
       <input id="medidaBlind" list="sugerencias" placeholder="Medida: 78x89">
       <input id="cantBlind" class="cantidad" type="number" min="1" inputmode="numeric" placeholder="Cant." aria-label="Cantidad de blinds">
     </div>
     <button id="btnBlind">＋ Agregar blinds</button>
-    <h3>Otros materiales</h3>
+    <h3>Covers</h3>
+    <div id="pedirCovers"></div>
+    <button id="btnCovers">＋ Agregar covers</button>
+    <h3>Partes</h3>
+    <div id="pedirPartes"></div>
+    <button id="btnPartes">＋ Agregar partes</button>
+    <h3>Otro material</h3>
     <div class="dos">
       <input id="otroMaterial" list="sugerencias" placeholder="Material">
       <input id="cantOtro" class="cantidad" type="number" min="1" inputmode="numeric" placeholder="Cant." aria-label="Cantidad">
     </div>
     <button id="btnOtro">＋ Agregar material</button>
+    <datalist id="sugerencias"></datalist>
     <h3>Para pedir</h3>
     <p class="meta">Marca cada uno cuando ya lo hayas pedido.</p>
     <div id="listaPedir"></div>
@@ -728,13 +731,12 @@ function abrir(c) {
   reporte = null;
   for (const id of ["tareas", "materiales", "fotos", "datos", "cuentas", "estado"]) $(id).replaceChildren();
   $("cuenta").textContent = "";
-  for (const id of ["nuevaTarea", "nuevoMaterial", "cantidad"]) $(id).value = "";
+  $("nuevaTarea").value = "";
   $("titulo").textContent = c.nombre;
   $("btnCompartir").hidden = true;
   pdfDe = "";
   $("visorPdf").replaceChildren();
   vistaListoLimpia(c);
-  $("formMaterial").hidden = true;
   $("btnEliminar").hidden = !soyJefe;
   mostrar("carpeta");
   scrollTo(0, 0);
@@ -820,7 +822,6 @@ async function cargarCarpeta() {
   $("btnMudanza").textContent = c.mudanza ? "📅 Mudanza: " + corta(c.mudanza) : "📅 Agregar fecha de move in";
   $("btnMudanza").disabled = c.cerrada && !!c.mudanza;
   for (const e of document.querySelectorAll(".abierto")) e.hidden = c.cerrada;
-  if (c.cerrada) $("formMaterial").hidden = true;
   vistaListo(c);
 
   // No redibuja la lista mientras alguien está escribiendo un nombre
@@ -976,32 +977,89 @@ async function sugerirMateriales() {
   const usados = revisar(await db.from("materiales").select("texto"));
   $("sugerencias").replaceChildren(...[...new Set(usados.map(m => m.texto))].sort().map(t => new Option(t)));
 }
+// Partes fijas: nombre que sale en la pantalla y en la lista
+const COVERS = ["Outlet", "Single", "Double", "Triple", "Blank", "Internet"].map(n => ({ nombre: n, texto: "Cover " + n }));
+const PARTES = ["Outlet", "Switch", "GFCI", "Toilet Seat", "HVAC Filter", "Bulb Light"]
+  .map(n => ({ nombre: n, texto: n, medida: n === "HVAC Filter" }));
+function filaParte(x) {
+  const fila = elemento("div", "", "parte");
+  fila.append(elemento("span", x.nombre));
+  if (x.medida) {
+    x.campoMedida = elemento("input", "", "medida");
+    x.campoMedida.placeholder = "Size";
+    x.campoMedida.setAttribute("aria-label", x.texto + " size");
+    fila.append(x.campoMedida);
+  }
+  x.campo = elemento("input", "", "cantidad");
+  x.campo.type = "number";
+  x.campo.min = "1";
+  x.campo.inputMode = "numeric";
+  x.campo.placeholder = "Cant.";
+  x.campo.setAttribute("aria-label", "Cantidad de " + x.texto);
+  fila.append(x.campo);
+  return fila;
+}
+$("pedirCovers").replaceChildren(...COVERS.map(filaParte));
+$("pedirPartes").replaceChildren(...PARTES.map(filaParte));
+
 async function abrirMateriales(c) {
   aptoMateriales = c;
   $("aptoMat").textContent = c.nombre;
-  for (const id of ["medidaBlind", "cantBlind", "otroMaterial", "cantOtro"]) $(id).value = "";
+  for (const e of $("pasoMateriales").querySelectorAll("input:not([type=checkbox])")) e.value = "";
   $("listaPedir").replaceChildren();
   $("pasoMateriales").hidden = false;
   $("pasoMateriales").scrollTop = 0;
   await pintarPedir();
   await sugerirMateriales();
 }
-async function agregarPedir(texto, campoCantidad, limpiar) {
-  const cantidad = parseInt($(campoCantidad).value || "1", 10);
-  if (!texto || !(cantidad > 0)) return alert("Escribe el material y la cantidad.");
-  revisar(await db.from("materiales").insert({ carpeta_id: aptoMateriales.id, texto, cantidad }));
-  $(limpiar).value = $(campoCantidad).value = "";
-  await pintarPedir();
-  cargar();
+// Lo escrito en cada sección, listo para guardar
+function escritos(seccion) {
+  const nuevos = [], campos = [];
+  const tomar = (texto, medida, cantidad) => {
+    const m = medida?.value.trim() || "", n = parseInt(cantidad.value, 10);
+    if (!m && !cantidad.value) return;
+    nuevos.push({ texto: m ? (/blind/i.test(texto) && /blind/i.test(m) ? m : texto + " " + m) : texto, cantidad: n > 0 ? n : 1 });
+    campos.push(cantidad, ...(medida ? [medida] : []));
+  };
+  if (seccion === "blinds" && $("medidaBlind").value.trim()) tomar("Blinds", $("medidaBlind"), $("cantBlind"));
+  if (seccion === "covers") for (const x of COVERS) tomar(x.texto, null, x.campo);
+  if (seccion === "partes") for (const x of PARTES) tomar(x.texto, x.campoMedida, x.campo);
+  if (seccion === "otro" && $("otroMaterial").value.trim()) {
+    nuevos.push({ texto: $("otroMaterial").value.trim(), cantidad: parseInt($("cantOtro").value, 10) > 0 ? parseInt($("cantOtro").value, 10) : 1 });
+    campos.push($("otroMaterial"), $("cantOtro"));
+  }
+  return { nuevos, campos };
 }
-$("btnBlind").onclick = () => {
-  const medida = $("medidaBlind").value.trim();
-  // Si eligen una sugerencia que ya dice Blinds, no lo repite
-  const texto = /blind/i.test(medida) ? medida : "Blinds " + medida;
-  agregarPedir(medida && texto, "cantBlind", "medidaBlind");
+let guardandoPedido = false;
+async function agregarPedir(secciones, avisarVacio) {
+  if (guardandoPedido) return false;
+  const todos = secciones.map(escritos);
+  const nuevos = todos.flatMap(x => x.nuevos);
+  if (!nuevos.length) {
+    if (avisarVacio) alert("Escribe la cantidad o la medida.");
+    return true;
+  }
+  guardandoPedido = true;
+  try {
+    revisar(await db.from("materiales").insert(nuevos.map(m => ({ carpeta_id: aptoMateriales.id, ...m }))));
+    for (const e of todos.flatMap(x => x.campos)) e.value = "";
+    await pintarPedir();
+    cargar();
+  } finally {
+    guardandoPedido = false;
+  }
+  return true;
+}
+$("btnBlind").onclick = () => agregarPedir(["blinds"], true);
+$("btnCovers").onclick = () => agregarPedir(["covers"], true);
+$("btnPartes").onclick = () => agregarPedir(["partes"], true);
+$("btnOtro").onclick = () => agregarPedir(["otro"], true);
+// Al terminar también se guarda lo que quedó escrito sin agregar
+$("finMateriales").onclick = async () => {
+  if (!(await agregarPedir(["blinds", "covers", "partes", "otro"]))) return;
+  $("pasoMateriales").hidden = true;
+  cargar();
 };
-$("btnOtro").onclick = () => agregarPedir($("otroMaterial").value.trim(), "cantOtro", "otroMaterial");
-$("finMateriales").onclick = () => { $("pasoMateriales").hidden = true; cargar(); };
 
 // ---------- Fotos ----------
 const GRUPOS = [["antes", "Daños"], ["despues", "Daños reparados"], ["final", "Apartamento completo"], [null, "Otras fotos"]];
@@ -1512,21 +1570,7 @@ $("btnTarea").onclick = async () => {
   $("nuevaTarea").value = "";
   cargar();
 };
-// Los materiales usados antes aparecen como sugerencia
-$("btnMateriales").onclick = async () => {
-  $("formMaterial").hidden = !$("formMaterial").hidden;
-  if ($("formMaterial").hidden) return;
-  $("nuevoMaterial").focus();
-  await sugerirMateriales();
-};
-$("btnMaterial").onclick = async () => {
-  const texto = $("nuevoMaterial").value.trim(), cantidad = parseInt($("cantidad").value || "1", 10);
-  if (!texto || !(cantidad > 0)) return alert("Escribe el material y la cantidad.");
-  revisar(await db.from("materiales").insert({ carpeta_id: actual.id, texto, cantidad }));
-  $("nuevoMaterial").value = $("cantidad").value = "";
-  $("nuevoMaterial").focus();
-  cargar();
-};
+$("btnMateriales").onclick = () => abrirMateriales(actual);
 $("btnEnviar").onclick = async () => {
   const texto = $("texto").value.trim();
   if (!texto) return;
@@ -1559,7 +1603,7 @@ $("irChat").onclick = () => { mostrar("chat"); cargar(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && miId) cargar(); });
 
 // Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
-const VERSION = 18;
+const VERSION = 19;
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
