@@ -74,6 +74,25 @@ button:disabled{opacity:.4}
 .tarea.final .que{color:#d70015}
 .tarea.final input{accent-color:#d70015}
 .peligro{background:none;color:#d70015;border:1px solid #d70015;margin-top:28px}
+.cuenta{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.cuenta span{font-size:13px;font-weight:700;border-radius:10px;padding:5px 10px;color:#fff}
+.rojo-c{background:#d70015}.verde-c{background:#1a9e55}
+.fechas{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12px;flex:none;width:118px}
+.fechas button{width:100%;padding:6px 4px;margin:0;font-size:12px;background:var(--fondo);color:var(--texto);border:1px solid var(--borde)}
+.tarea .fechas div{flex:none;text-align:right}
+.tarea select,.tarea input[type=text]{width:100%;font-size:14px;padding:6px 8px;min-height:36px;margin:4px 0 0}
+.dos{display:flex;gap:8px}.dos>*{flex:1;min-width:0}
+.cantidad{flex:none!important;width:88px;text-align:right;font-weight:700}
+#cal,#pedir{position:fixed;inset:0;z-index:12;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+#pedir{z-index:9}
+#cal .panel,#pedir .panel{width:100%;max-width:400px;max-height:100%;overflow:auto;margin:0}
+.mes{display:flex;align-items:center;justify-content:space-between;text-transform:capitalize;font-weight:700}
+.mes button{width:48px;margin:0}
+.rejilla{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:8px 0}
+.rejilla b{font-size:12px;color:var(--suave)}
+.rejilla button{padding:9px 0;margin:0;border-radius:10px;background:var(--fondo);color:var(--texto)}
+.rejilla button.elegido{background:var(--acento);color:#fff}
+.rejilla button:disabled{background:none;opacity:.25}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -96,10 +115,16 @@ button:disabled{opacity:.4}
 </section>
 
 <section id="carpetas" hidden>
-  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 9</div></header>
+  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 10</div></header>
   <button id="btnAgregar">＋ Agregar apartamento</button>
   <div id="formulario" class="panel" hidden>
     <input id="nuevaCarpeta" placeholder="Apartamento: 505B">
+    <input id="floorPlan" placeholder="Floor plan">
+    <div class="dos">
+      <select id="cuartos" aria-label="Bedrooms"><option value="">Bedrooms</option><option>Studio</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      <select id="banos" aria-label="Bathrooms"><option value="">Bathrooms</option><option>1</option><option>1.5</option><option>2</option><option>2.5</option><option>3</option></select>
+    </div>
+    <select id="piso" aria-label="Floor"><option value="">Floor</option><option>1</option><option>2</option><option>3</option></select>
     <button id="btnCarpeta">Crear</button>
   </div>
   <input id="buscar" type="search" placeholder="🔍 Buscar apartamento">
@@ -109,32 +134,36 @@ button:disabled{opacity:.4}
 <section id="carpeta" hidden>
   <header class="barra"><button id="volver">‹ Apartamentos</button><h1 id="titulo"></h1></header>
   <div class="panel">
-    <label class="meta">Estado<select id="estado"><option>Pendiente</option><option>En proceso</option><option>Listo</option></select></label>
-    <label class="meta">Fecha de mudanza<input id="mudanza" type="date"></label>
+    <div id="estado"></div>
+    <div id="datos"></div>
+    <div id="cuentas" class="cuenta"></div>
+    <button id="btnMudanza" class="gris"></button>
   </div>
   <div class="panel">
     <h2 class="dia sin">Lista de tareas <span id="cuenta"></span></h2>
     <div id="tareas"></div>
-    <input id="nuevaTarea" placeholder="Nueva tarea: pintar sala">
-    <button id="btnTarea">＋ Agregar tarea</button>
+    <div class="abierto">
+      <input id="nuevaTarea" placeholder="Nueva tarea">
+      <button id="btnTarea">＋ Agregar tarea</button>
+    </div>
   </div>
   <div class="panel">
-    <h2 class="dia sin">Materiales</h2>
+    <h2 class="dia sin">Materiales para pedir</h2>
     <div id="materiales"></div>
-    <input id="nuevoMaterial" placeholder="Ejemplo: 2 galones de pintura blanca">
-    <button id="btnMaterial">＋ Agregar material</button>
+    <button id="btnMateriales" class="abierto">＋ Materiales</button>
+    <div id="formMaterial" hidden>
+      <div class="dos">
+        <input id="nuevoMaterial" list="sugerencias" placeholder="Vertical Blind 78x89">
+        <input id="cantidad" class="cantidad" type="number" min="1" inputmode="numeric" placeholder="Cant." aria-label="Cantidad">
+      </div>
+      <datalist id="sugerencias"></datalist>
+      <button id="btnMaterial">Agregar línea</button>
+    </div>
   </div>
-  <label class="boton camara">📷 Foto ANTES
-    <input id="camaraAntes" type="file" accept="image/*" capture="environment" hidden>
-  </label>
-  <label class="boton camara">📷 Foto DESPUÉS
-    <input id="camaraDespues" type="file" accept="image/*" capture="environment" hidden>
+  <label class="boton camara abierto">📷 Foto de DAÑOS
+    <input id="camaraDanos" type="file" accept="image/*" capture="environment" hidden>
   </label>
   <div id="fotos"></div>
-  <div class="panel">
-    <textarea id="info" rows="3" placeholder="Información del apartamento"></textarea>
-    <button id="btnInfo" class="gris">Guardar información</button>
-  </div>
   <button id="btnPdf">📄 Crear reporte PDF</button>
   <button id="btnCompartir" class="gris" hidden>Compartir o guardar el PDF</button>
   <button id="btnEliminar" class="peligro" hidden>🗑 Eliminar carpeta</button>
@@ -162,8 +191,15 @@ button:disabled{opacity:.4}
 <div id="pedir" hidden>
   <div class="panel">
     <h2 class="sin">Inspección final</h2>
-    <p id="pedirTexto">Toma las fotos del apartamento terminado para completar la inspección.</p>
-    <label class="boton">📷 Tomar foto
+    <div id="pedirDanos">
+      <p>Toma fotos de los daños ya reparados:</p>
+      <div id="verDanos" class="cuadricula"></div>
+      <label class="boton">📷 Daños reparados <span id="nDanos"></span>
+        <input id="camaraReparado" type="file" accept="image/*" capture="environment" hidden>
+      </label>
+    </div>
+    <p>Toma fotos del apartamento completo:</p>
+    <label class="boton">📷 Apartamento completo <span id="nFinal"></span>
       <input id="camaraFinal" type="file" accept="image/*" capture="environment" hidden>
     </label>
     <button id="terminar" disabled>✅ Terminar inspección</button>
@@ -171,22 +207,37 @@ button:disabled{opacity:.4}
   </div>
 </div>
 
+<div id="cal" hidden>
+  <div class="panel">
+    <h2 class="sin" id="calTitulo"></h2>
+    <div class="meta" id="calRegla"></div>
+    <div class="mes"><button id="antes" class="gris">‹</button><span id="mes"></span><button id="despues" class="gris">›</button></div>
+    <div class="rejilla" id="dias"></div>
+    <button id="calQuitar" class="gris">Quitar fecha</button>
+    <button id="calCerrar" class="gris">Cancelar</button>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script>
-// PEGA AQUÍ los dos datos de tu proyecto de Supabase
 const URL_PROYECTO = "https://ixdctpwckmxiltkyxcyf.supabase.co";
 const LLAVE_PUBLICA = "sb_publishable_vTulqy2UfO6yBCUIC8l1Dw_fe8YwZn9";
 
 const $ = id => document.getElementById(id);
-let db, actual = null, vista = "carpetas", miId = null, abierta = null, soyJefe = false;
+let db, actual = null, vista = "carpetas", miId = null, soyJefe = false, abierta = null, reporte = null;
 const enlacesGuardados = new Map();
 
 function revisar({ data, error }) {
   if (error) { alert(error.message); throw error; }
   return data;
 }
-
+function elemento(tipo, texto, clase) {
+  const e = document.createElement(tipo);
+  if (texto) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
 function mostrar(id) {
   for (const s of document.querySelectorAll("section")) s.hidden = s.id !== id;
   $("menu").hidden = id === "entrar" || id === "unirse";
@@ -195,11 +246,72 @@ function mostrar(id) {
   $("irChat").classList.toggle("activo", id === "chat");
 }
 
-function elemento(tipo, texto, clase) {
-  const e = document.createElement(tipo);
-  if (texto) e.textContent = texto;
-  if (clase) e.className = clase;
-  return e;
+// ---------- Fechas ----------
+const iso = d => d.toLocaleDateString("en-CA");
+const hoy = () => iso(new Date());
+const aFecha = f => new Date(f + "T12:00");
+const corta = f => f ? f.slice(5, 7) + "/" + f.slice(8, 10) : "—";
+const sumar = (f, n) => { const d = aFecha(f); d.setDate(d.getDate() + n); return iso(d); };
+const faltan = f => Math.round((aFecha(f) - aFecha(hoy())) / 86400000);
+const fecha = m => new Date(m.creado).toLocaleString("es-US", { dateStyle: "medium", timeStyle: "short" });
+const falta = (que, f) => {
+  const n = faltan(f);
+  return que + (n > 1 ? ": faltan " + n + " días" : n === 1 ? ": mañana" : n === 0 ? ": hoy" : ": pasó hace " + -n + (n === -1 ? " día" : " días"));
+};
+
+// Calendario propio: los días no permitidos no se pueden tocar
+let calendario = null;
+function elegirFecha(titulo, regla, valor, permitido) {
+  return new Promise(listo => {
+    calendario = { valor, permitido, listo, mes: aFecha(valor || hoy()) };
+    calendario.mes.setDate(1);
+    $("calTitulo").textContent = titulo;
+    $("calRegla").textContent = regla;
+    $("calQuitar").hidden = !valor;
+    $("cal").hidden = false;
+    pintarMes();
+  });
+}
+function pintarMes() {
+  const m = calendario.mes;
+  $("mes").textContent = m.toLocaleDateString("es-US", { month: "long", year: "numeric" });
+  const celdas = ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"].map(d => elemento("b", d));
+  for (let i = 0; i < m.getDay(); i++) celdas.push(elemento("span"));
+  const total = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+  for (let n = 1; n <= total; n++) {
+    const f = iso(new Date(m.getFullYear(), m.getMonth(), n, 12));
+    const b = elemento("button", String(n), f === calendario.valor ? "elegido" : "");
+    b.dataset.f = f;
+    b.disabled = f < hoy() || !calendario.permitido(f);
+    b.onclick = () => cerrarCalendario(f);
+    celdas.push(b);
+  }
+  $("dias").replaceChildren(...celdas);
+}
+function cerrarCalendario(resultado) { $("cal").hidden = true; calendario.listo(resultado); }
+$("antes").onclick = () => { calendario.mes.setMonth(calendario.mes.getMonth() - 1); pintarMes(); };
+$("despues").onclick = () => { calendario.mes.setMonth(calendario.mes.getMonth() + 1); pintarMes(); };
+$("calCerrar").onclick = () => cerrarCalendario(undefined);
+$("calQuitar").onclick = () => cerrarCalendario(null);
+
+const diaTrabajo = f => ![0, 6].includes(aFecha(f).getDay());   // sin sábado ni domingo
+const diaMudanza = f => ![0, 1].includes(aFecha(f).getDay());   // sin domingo ni lunes
+
+// ---------- Datos ----------
+const esFinal = t => t.texto.trim().toLowerCase() === "inspección final";
+const conOpcion = t => ["alfombra", "piso"].includes(t.texto.trim().toLowerCase());
+async function pedirTareas(id) {
+  const datos = revisar(await db.from("tareas").select("*, completo:miembros!hecha_por(nombre)").eq("carpeta_id", id).order("id"));
+  return datos.sort((a, b) => esFinal(a) - esFinal(b) || (b.creado || "").localeCompare(a.creado || "") || a.id - b.id);
+}
+const pedirMateriales = async id => revisar(await db.from("materiales").select("*").eq("carpeta_id", id).order("id"));
+
+let relojAviso;
+function avisar(texto) {
+  $("aviso").textContent = texto;
+  $("aviso").hidden = false;
+  clearTimeout(relojAviso);
+  relojAviso = setTimeout(() => { $("aviso").hidden = true; }, 6000);
 }
 
 async function iniciar() {
@@ -211,45 +323,42 @@ async function iniciar() {
   soyJefe = !!yo[0].jefe;
   mostrar("carpetas");
   cargar();
-  db.channel("equipo")
-    .on("postgres_changes", { event: "*", schema: "public", table: "mensajes" }, cargar)
+  const canal = db.channel("equipo")
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "mensajes" }, p => {
-      if (p.new.autor !== miId && p.new.texto?.startsWith("🏠")) avisar(p.new.texto);
-    })
-    .on("postgres_changes", { event: "*", schema: "public", table: "carpetas" }, cargar)
-    .on("postgres_changes", { event: "*", schema: "public", table: "tareas" }, cargar)
-    .on("postgres_changes", { event: "*", schema: "public", table: "materiales" }, cargar)
-    .subscribe();
-}
-
-let relojAviso;
-function avisar(texto) {
-  $("aviso").textContent = texto;
-  $("aviso").hidden = false;
-  clearTimeout(relojAviso);
-  relojAviso = setTimeout(() => { $("aviso").hidden = true; }, 6000);
+      if (p.new.autor !== miId && p.new.texto) avisar(p.new.texto);
+    });
+  for (const table of ["mensajes", "carpetas", "tareas", "materiales"])
+    canal.on("postgres_changes", { event: "*", schema: "public", table }, cargar);
+  canal.subscribe();
 }
 
 function cargar() {
   if (vista === "carpetas") cargarCarpetas();
-  if (vista === "carpeta") { cargarTareas(); cargarMateriales(); cargarMensajes($("fotos"), actual.id); }
-  if (vista === "chat") cargarMensajes($("mensajes"), null);
+  if (vista === "carpeta") cargarCarpeta();
+  if (vista === "chat") cargarChat();
 }
 
-const dia = f => new Date(f + "T00:00").toLocaleDateString("es-US", { dateStyle: "medium" });
-const hoy = () => new Date().toLocaleDateString("en-CA");
+function etiquetaEstado(estado) {
+  return elemento("span", estado, { "En proceso": "sello proceso", "Listo": "sello listo" }[estado] || "sello");
+}
+function cuentas(c, inspeccion) {
+  const lista = [];
+  if (!c.cerrada && inspeccion) lista.push(elemento("span", falta("Inspección", inspeccion), "rojo-c"));
+  if (c.mudanza) lista.push(elemento("span", falta("Mudanza", c.mudanza), "verde-c"));
+  return lista;
+}
 
 async function cargarCarpetas() {
   const datos = revisar(await db.from("carpetas").select("*").order("nombre"));
-  const orden = c => (c.estado === "Listo" ? "1" : "0") + (c.mudanza || "9999");
+  const tareas = revisar(await db.from("tareas").select("carpeta_id, texto, limite"));
+  const orden = c => (c.cerrada ? "1" : "0") + (c.mudanza || "9999");
   datos.sort((a, b) => orden(a).localeCompare(orden(b)));
   $("lista").replaceChildren(...datos.map(c => {
     const b = elemento("button", "", "fila");
     b.dataset.nombre = c.nombre.toLowerCase();
     const centro = elemento("div", "", "nombre");
-    const clase = { "Pendiente": "sello", "En proceso": "sello proceso", "Listo": "sello listo" }[c.estado];
-    const linea = elemento("div");
-    linea.append(elemento("span", c.estado, clase), elemento("span", c.mudanza ? " Mudanza: " + dia(c.mudanza) : "", "meta"));
+    const linea = elemento("div", "", "cuenta");
+    linea.append(etiquetaEstado(c.estado), ...cuentas(c, tareas.find(t => t.carpeta_id === c.id && esFinal(t))?.limite));
     centro.append(elemento("div", c.nombre), linea);
     b.append(elemento("span", "📁", "icono"), centro, elemento("span", "›", "flecha"));
     b.onclick = () => abrir(c);
@@ -257,7 +366,6 @@ async function cargarCarpetas() {
   }));
   filtrar();
 }
-
 function filtrar() {
   const busca = $("buscar").value.trim().toLowerCase();
   for (const b of $("lista").children) b.hidden = !b.dataset.nombre.includes(busca);
@@ -265,32 +373,54 @@ function filtrar() {
 
 function abrir(c) {
   actual = c;
-  $("titulo").textContent = c.nombre;
-  $("info").value = c.info;
-  $("estado").value = c.estado;
-  $("mudanza").value = c.mudanza || "";
-  $("materiales").replaceChildren();
-  $("nuevoMaterial").value = "";
   reporte = null;
-  $("btnCompartir").hidden = true;
-  $("fotos").replaceChildren();
-  $("tareas").replaceChildren();
+  for (const id of ["tareas", "materiales", "fotos", "datos", "cuentas", "estado"]) $(id).replaceChildren();
   $("cuenta").textContent = "";
-  $("nuevaTarea").value = "";
+  for (const id of ["nuevaTarea", "nuevoMaterial", "cantidad"]) $(id).value = "";
+  $("titulo").textContent = c.nombre;
+  $("btnCompartir").hidden = true;
+  $("formMaterial").hidden = true;
   $("btnEliminar").hidden = !soyJefe;
   mostrar("carpeta");
+  scrollTo(0, 0);
   cargar();
 }
 
-function casilla(marcada, etiqueta, alCambiar) {
-  const c = elemento("input");
-  c.type = "checkbox";
-  c.checked = marcada;
-  c.setAttribute("aria-label", etiqueta);
-  c.onchange = () => alCambiar(c.checked);
-  return c;
+let turno = 0;
+async function cargarCarpeta() {
+  const miTurno = ++turno, id = actual.id;
+  const [c] = revisar(await db.from("carpetas").select("*").eq("id", id));
+  if (miTurno !== turno) return;
+  if (!c) { mostrar("carpetas"); return cargar(); }
+  actual = c;
+  const tareas = await pedirTareas(id);
+  const materiales = await pedirMateriales(id);
+  const fotos = revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", id)
+    .order("creado", { ascending: false })).filter(m => m.foto);
+  await enlazar(fotos);
+  if (miTurno !== turno) return;
+
+  const final = tareas.find(esFinal);
+  $("estado").replaceChildren(etiquetaEstado(c.estado));
+  $("datos").replaceChildren(...[["Floor plan", c.floor_plan], ["Bedrooms", c.cuartos], ["Bathrooms", c.banos], ["Floor", c.piso]]
+    .map(([k, v]) => elemento("div", k + ": " + (v || "—"))));
+  $("cuentas").replaceChildren(...cuentas(c, final?.limite));
+  $("btnMudanza").textContent = c.mudanza ? "📅 Mudanza: " + corta(c.mudanza) : "📅 Agregar fecha de move in";
+  $("btnMudanza").disabled = c.cerrada;
+  for (const e of document.querySelectorAll(".abierto")) e.hidden = c.cerrada;
+  if (c.cerrada) $("formMaterial").hidden = true;
+
+  // No redibuja la lista mientras alguien está escribiendo un nombre
+  if (!document.activeElement?.matches("#tareas input[type=text]")) pintarTareas(c, tareas, final);
+  pintarMateriales(c, materiales);
+  pintarFotos(fotos);
 }
 
+async function cambiar(tabla, id, datos) {
+  const r = await db.from(tabla).update(datos).eq("id", id);
+  if (r.error) alert(r.error.message);
+  cargar();
+}
 function botonQuitar(tabla, id) {
   const b = elemento("button", "✕");
   b.setAttribute("aria-label", "Borrar");
@@ -302,169 +432,119 @@ function botonQuitar(tabla, id) {
   return b;
 }
 
-async function cambiar(tabla, id, datos) {
-  revisar(await db.from(tabla).update(datos).eq("id", id));
-  cargar();
-}
+function pintarTareas(c, tareas, final) {
+  $("cuenta").textContent = tareas.length ? "· " + tareas.filter(t => t.hecha).length + " de " + tareas.length : "";
+  $("tareas").replaceChildren(...tareas.map(t => {
+    const fila = elemento("div", "", "tarea" + (t.hecha ? " hecha" : "") + (esFinal(t) ? " final" : ""));
+    const marca = elemento("input");
+    marca.type = "checkbox";
+    marca.checked = t.hecha;
+    marca.disabled = c.cerrada;
+    marca.setAttribute("aria-label", t.texto);
+    marca.onchange = () => {
+      if (marca.checked && conOpcion(t) && !t.opcion) {
+        marca.checked = false;
+        return alert("Primero elige Limpieza o Reemplazo.");
+      }
+      if (marca.checked && esFinal(t)) {
+        marca.checked = false;
+        if (tareas.some(x => !x.hecha && x.id !== t.id)) return alert("Primero completa todas las tareas.");
+        return pedirFotos(t.id);
+      }
+      cambiar("tareas", t.id, { hecha: marca.checked });
+    };
 
-const esFinal = t => t.texto.trim().toLowerCase() === "inspección final";
-const pedirTareas = async id => {
-  const r = await db.from("tareas")
-    .select("*, completo:miembros!hecha_por(nombre), encargado:miembros!asignado(nombre)")
-    .eq("carpeta_id", id).order("id");
-  r.data?.sort((a, b) => esFinal(a) - esFinal(b) || (b.creado || "").localeCompare(a.creado || "") || a.id - b.id);
-  return r;
-};
+    const centro = elemento("div");
+    centro.append(elemento("div", t.texto, "que"));
+    if (conOpcion(t)) {
+      if (c.cerrada) centro.append(elemento("div", t.opcion || "", "meta"));
+      else {
+        const op = elemento("select");
+        op.setAttribute("aria-label", t.texto + ": limpieza o reemplazo");
+        op.append(new Option("Elegir…", ""), new Option("Limpieza"), new Option("Reemplazo"));
+        op.value = t.opcion || "";
+        op.disabled = t.hecha;
+        op.onchange = () => cambiar("tareas", t.id, { opcion: op.value || null });
+        centro.append(op);
+      }
+    }
+    if (!c.cerrada) {
+      const quien = elemento("input");
+      quien.type = "text";
+      quien.placeholder = "Asignar a…";
+      quien.value = t.encargado || "";
+      quien.onchange = () => { quien.blur(); cambiar("tareas", t.id, { encargado: quien.value.trim() || null }); };
+      centro.append(quien);
+    } else if (t.encargado) centro.append(elemento("div", t.encargado, "meta"));
+    if (t.asignado_en) centro.append(elemento("div", "Asignado " + corta(t.asignado_en), "meta"));
 
-let turnoTareas = 0;
-async function cargarTareas() {
-  const miTurno = ++turnoTareas;
-  const datos = revisar(await pedirTareas(actual.id));
-  const equipo = revisar(await db.from("miembros").select("id, nombre").order("nombre"));
-  if (miTurno !== turnoTareas) return;
-  $("cuenta").textContent = datos.length ? "· " + datos.filter(t => t.hecha).length + " de " + datos.length : "";
-  $("tareas").replaceChildren(...datos.map(t => {
-    const fila = elemento("div", "", (t.hecha ? "tarea hecha" : "tarea") + (esFinal(t) ? " final" : ""));
-    const detalle = elemento("div");
-    const atrasada = !t.hecha && t.limite && t.limite < hoy();
-    detalle.append(elemento("div", t.texto, "que"),
-      elemento("div", t.hecha ? "✅ " + t.completo.nombre + " · " + fecha({ creado: t.hecha_en })
-        : atrasada ? "Atrasada" : "Sin completar", atrasada ? "meta atrasada" : "meta"));
-    const asignar = elemento("div", "", "asignar");
-    const quien = elemento("select");
-    quien.setAttribute("aria-label", "Asignar a");
-    quien.append(new Option("Sin asignar", ""), ...equipo.map(m => new Option(m.nombre, m.id)));
-    quien.value = t.asignado || "";
-    quien.onchange = () => cambiar("tareas", t.id, { asignado: quien.value || null });
-    const para = elemento("input");
-    para.type = "date";
-    para.setAttribute("aria-label", "Fecha límite");
-    para.value = t.limite || "";
-    para.onchange = () => cambiar("tareas", t.id, { limite: para.value || null });
-    asignar.append(quien, para);
-    detalle.append(asignar);
-    fila.append(casilla(t.hecha, t.texto, v => {
-      if (v && esFinal(t)) return pedirFotos(t.id);
-      cambiar("tareas", t.id, { hecha: v });
-    }), detalle, ...(esFinal(t) ? [] : [botonQuitar("tareas", t.id)]));
+    const fechas = elemento("div", "", "fechas");
+    fechas.append(elemento("div", "Schedule"));
+    if (c.cerrada) fechas.append(elemento("div", corta(t.limite)));
+    else {
+      const b = elemento("button", t.limite ? corta(t.limite) : "Elegir fecha");
+      b.onclick = async () => {
+        const tope = esFinal(t) && c.mudanza ? sumar(c.mudanza, -3) : null;
+        const f = await elegirFecha(t.texto,
+          "Sin sábados ni domingos." + (tope ? " Máximo " + corta(tope) + " (3 días antes de la mudanza)." : ""),
+          t.limite, f => diaTrabajo(f) && (!tope || f <= tope));
+        if (f !== undefined) cambiar("tareas", t.id, { limite: f });
+      };
+      fechas.append(b);
+    }
+    if (t.hecha) fechas.append(elemento("div", "Completed " + corta(iso(new Date(t.hecha_en)))));
+
+    fila.append(marca, centro, fechas);
+    if (!c.cerrada && !esFinal(t)) fila.append(botonQuitar("tareas", t.id));
     return fila;
   }));
 }
 
-const pedirMateriales = id => db.from("materiales").select("*").eq("carpeta_id", id).order("id");
-
-let turnoMateriales = 0;
-async function cargarMateriales() {
-  const miTurno = ++turnoMateriales;
-  const datos = revisar(await pedirMateriales(actual.id));
-  if (miTurno !== turnoMateriales) return;
-  $("materiales").replaceChildren(...datos.map(m => {
-    const fila = elemento("div", "", m.comprado ? "tarea hecha" : "tarea");
-    const detalle = elemento("div");
-    detalle.append(elemento("div", m.texto, "que"), elemento("div", m.comprado ? "Comprado" : "Falta comprar", "meta"));
-    fila.append(casilla(m.comprado, m.texto, v => cambiar("materiales", m.id, { comprado: v })), detalle, botonQuitar("materiales", m.id));
+function pintarMateriales(c, materiales) {
+  $("materiales").replaceChildren(...materiales.map(m => {
+    const fila = elemento("div", "", "tarea");
+    fila.append(elemento("div", m.texto), elemento("div", String(m.cantidad), "cantidad"));
+    if (!c.cerrada) fila.append(botonQuitar("materiales", m.id));
     return fila;
   }));
 }
 
-// En una carpeta: cuadrícula por día. En el chat: mensajes y avisos de fotos.
-const fecha = m => new Date(m.creado).toLocaleString("es-US", { dateStyle: "medium", timeStyle: "short" });
-
-// Reutiliza los enlaces para no volver a descargar las fotos
+// ---------- Fotos ----------
+const GRUPOS = [["antes", "Daños"], ["despues", "Daños reparados"], ["final", "Apartamento completo"], [null, "Otras fotos"]];
 async function enlazar(datos) {
-  const faltan = datos.filter(m => m.foto && !(enlacesGuardados.get(m.foto)?.vence > Date.now())).map(m => m.foto);
-  if (!faltan.length) return;
-  for (const x of revisar(await db.storage.from("fotos").createSignedUrls(faltan, 3600)))
+  const nuevas = datos.filter(m => m.foto && !(enlacesGuardados.get(m.foto)?.vence > Date.now())).map(m => m.foto);
+  if (!nuevas.length) return;
+  for (const x of revisar(await db.storage.from("fotos").createSignedUrls(nuevas, 3600)))
     enlacesGuardados.set(x.path, { url: x.signedUrl, vence: Date.now() + 3000000 });
 }
-
 function miniatura(m) {
+  const b = elemento("button");
   const img = elemento("img");
   img.src = enlacesGuardados.get(m.foto)?.url;
   img.loading = "lazy";
   img.alt = "Foto de " + m.miembros.nombre;
-  return img;
+  b.append(img, elemento("div", fecha(m)));
+  b.onclick = () => ver(m);
+  return b;
 }
-
+function pintarFotos(fotos) {
+  const partes = [];
+  for (const [tipo, titulo] of GRUPOS) {
+    const grupo = fotos.filter(m => (m.tipo || null) === tipo);
+    if (!grupo.length) continue;
+    const rejilla = elemento("div", "", "cuadricula");
+    rejilla.append(...grupo.map(miniatura));
+    partes.push(elemento("h2", titulo, "dia"), rejilla);
+  }
+  $("fotos").replaceChildren(...partes);
+}
 function ver(m) {
   abierta = m;
   $("grande").src = enlacesGuardados.get(m.foto)?.url;
   $("pie").textContent = m.miembros.nombre + " · " + fecha(m);
-  $("borrar").hidden = m.autor !== miId;
+  $("borrar").hidden = m.autor !== miId || actual.cerrada;
   $("visor").hidden = false;
 }
-
-let turno = 0;
-async function cargarMensajes(caja, carpetaId) {
-  const miTurno = ++turno;
-  let consulta = db.from("mensajes")
-    .select("*, miembros(nombre), carpetas(nombre)")
-    .order("creado", { ascending: false }).limit(carpetaId ? 300 : 50);
-  if (carpetaId) consulta = consulta.eq("carpeta_id", carpetaId);
-  const datos = revisar(await consulta);
-  await enlazar(datos);
-  if (miTurno !== turno) return;
-
-  if (carpetaId) {
-    const partes = [];
-    for (const [tipo, titulo] of [["antes", "Antes"], ["despues", "Después"], ["final", "Inspección final"], [null, "Otras fotos"]]) {
-      const grupo = datos.filter(m => m.foto && (m.tipo || null) === tipo);
-      if (!grupo.length) continue;
-      const cuadricula = elemento("div", "", "cuadricula");
-      for (const m of grupo) {
-        const boton = elemento("button");
-        boton.append(miniatura(m), elemento("div", fecha(m)));
-        boton.onclick = () => ver(m);
-        cuadricula.append(boton);
-      }
-      partes.push(elemento("h2", titulo, "dia"), cuadricula);
-    }
-    caja.replaceChildren(...partes);
-    return;
-  }
-
-  caja.replaceChildren(...datos.reverse().map(m => {
-    const t = elemento("div", "", m.autor === miId ? "tarjeta mio" : "tarjeta");
-    t.append(elemento("div", m.miembros.nombre + " · " + fecha(m), "meta"));
-    if (m.texto) t.append(elemento("div", m.texto));
-    if (m.foto) {
-      t.append(elemento("div", "📷 Subió una foto en " + m.carpetas.nombre));
-      const img = miniatura(m);
-      img.onclick = () => ver(m);
-      t.append(img);
-    }
-    return t;
-  }));
-  scrollTo(0, document.body.scrollHeight);
-}
-
-$("btnTarea").onclick = async () => {
-  const texto = $("nuevaTarea").value.trim();
-  if (!texto) return;
-  revisar(await db.from("tareas").insert({ carpeta_id: actual.id, texto }));
-  $("nuevaTarea").value = "";
-  cargar();
-};
-$("btnEliminar").onclick = async () => {
-  const c = actual;
-  if (!confirm("¿Eliminar " + c.nombre + " con todas sus fotos, tareas y materiales? No se puede deshacer.")) return;
-  const rutas = revisar(await db.from("mensajes").select("foto").eq("carpeta_id", c.id)).map(m => m.foto).filter(Boolean);
-  const borradas = revisar(await db.from("carpetas").delete().eq("id", c.id).select("id"));
-  if (!borradas.length) return alert("No se pudo eliminar la carpeta.");
-  if (rutas.length) revisar(await db.storage.from("fotos").remove(rutas));
-  mostrar("carpetas");
-  cargar();
-};
-$("btnAgregar").onclick = () => {
-  $("formulario").hidden = !$("formulario").hidden;
-  if (!$("formulario").hidden) $("nuevaCarpeta").focus();
-};
-$("info").onchange = async () => { // se guarda solo en la nube
-  const c = actual;
-  c.info = $("info").value;
-  revisar(await db.from("carpetas").update({ info: c.info }).eq("id", c.id));
-};
-$("buscar").oninput = filtrar;
 $("cerrarVisor").onclick = () => { $("visor").hidden = true; };
 $("borrar").onclick = async () => {
   if (!confirm("¿Borrar esta foto? No se puede deshacer.")) return;
@@ -474,8 +554,6 @@ $("borrar").onclick = async () => {
   $("visor").hidden = true;
   cargar();
 };
-
-// Reduce la foto para ahorrar espacio
 async function reducir(archivo) {
   const img = await createImageBitmap(archivo);
   const escala = Math.min(1, 1600 / Math.max(img.width, img.height));
@@ -485,108 +563,68 @@ async function reducir(archivo) {
   lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
   return new Promise(ok => lienzo.toBlob(ok, "image/jpeg", 0.8));
 }
-
-$("btnEntrar").onclick = async () => {
-  revisar(await db.auth.signInWithPassword({ email: $("correo").value.trim(), password: $("clave").value }));
-  iniciar();
-};
-$("btnCrear").onclick = async () => {
-  revisar(await db.auth.signUp({ email: $("correo").value.trim(), password: $("clave").value }));
-  iniciar();
-};
-$("btnUnirse").onclick = async () => {
-  revisar(await db.rpc("unirse", { p_codigo: $("codigo").value.trim(), p_nombre: $("nombre").value.trim() }));
-  iniciar();
-};
-$("btnCarpeta").onclick = async () => {
-  const nombre = $("nuevaCarpeta").value.trim();
-  if (!nombre) return;
-  const nuevas = revisar(await db.from("carpetas").insert({ nombre }).select("*"));
-  $("nuevaCarpeta").value = "";
-  $("formulario").hidden = true;
-  revisar(await db.from("mensajes").insert({ texto: "🏠 Apartamento agregado: " + nombre }));
-  avisar("🏠 Apartamento agregado: " + nombre);
-  abrir(nuevas[0]); // se abre con la lista de tareas
-};
-$("btnInfo").onclick = async () => {
-  actual.info = $("info").value;
-  revisar(await db.from("carpetas").update({ info: actual.info }).eq("id", actual.id));
-  alert("Guardado");
-};
-// La inspección final solo se completa después de tomar fotos
-let inspeccion = null;
-function pedirFotos(tareaId) {
-  cargar(); // deja la casilla sin marcar mientras tanto
-  inspeccion = { tareaId, fotos: 0 };
-  $("pedirTexto").textContent = "Toma las fotos del apartamento terminado para completar la inspección.";
-  $("terminar").disabled = true;
-  $("pedir").hidden = false;
-}
-$("camaraFinal").onchange = async e => {
-  if (!e.target.files[0]) return;
-  $("pedirTexto").textContent = "Subiendo foto…";
-  await subirFoto(e, "final");
-  inspeccion.fotos++;
-  $("pedirTexto").textContent = "Fotos tomadas: " + inspeccion.fotos + ". Toma más o termina la inspección.";
-  $("terminar").disabled = false;
-};
-$("terminar").onclick = async () => {
-  revisar(await db.from("tareas").update({ hecha: true }).eq("id", inspeccion.tareaId));
-  actual.estado = "Listo";
-  $("estado").value = "Listo";
-  revisar(await db.from("carpetas").update({ estado: "Listo" }).eq("id", actual.id));
-  $("pedir").hidden = true;
-  cargar();
-  generarReporte(); // apartamento listo: crea el PDF solo
-};
-$("cancelarPedir").onclick = () => { $("pedir").hidden = true; };
-
 async function subirFoto(e, tipo) {
   const archivo = e.target.files[0];
-  if (!archivo) return;
+  if (!archivo) return false;
   const destino = actual.id;
   const ruta = destino + "/" + Date.now() + "-" + Math.random().toString(36).slice(2) + ".jpg";
   revisar(await db.storage.from("fotos").upload(ruta, await reducir(archivo), { contentType: "image/jpeg" }));
   revisar(await db.from("mensajes").insert({ carpeta_id: destino, foto: ruta, tipo }));
   e.target.value = "";
   cargar();
+  return true;
 }
-$("camaraAntes").onchange = e => subirFoto(e, "antes");
-$("camaraDespues").onchange = e => subirFoto(e, "despues");
+$("camaraDanos").onchange = e => subirFoto(e, "antes");
 
-$("estado").onchange = async () => {
-  actual.estado = $("estado").value;
-  revisar(await db.from("carpetas").update({ estado: actual.estado }).eq("id", actual.id));
-  if (actual.estado === "Listo") generarReporte();
-};
-$("mudanza").onchange = async () => {
-  actual.mudanza = $("mudanza").value || null;
-  revisar(await db.from("carpetas").update({ mudanza: actual.mudanza }).eq("id", actual.id));
-};
-$("btnMaterial").onclick = async () => {
-  const texto = $("nuevoMaterial").value.trim();
-  if (!texto) return;
-  revisar(await db.from("materiales").insert({ carpeta_id: actual.id, texto }));
-  $("nuevoMaterial").value = "";
+// ---------- Inspección final ----------
+let inspeccion = null;
+function estadoInspeccion() {
+  $("nDanos").textContent = inspeccion.despues ? "(" + inspeccion.despues + ")" : "";
+  $("nFinal").textContent = inspeccion.final ? "(" + inspeccion.final + ")" : "";
+  $("terminar").disabled = !inspeccion.final || (inspeccion.hayDanos && !inspeccion.despues);
+}
+async function pedirFotos(tareaId) {
+  const fotos = revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", actual.id)).filter(m => m.foto);
+  await enlazar(fotos);
+  const danos = fotos.filter(m => m.tipo === "antes");
+  inspeccion = { tareaId, hayDanos: danos.length > 0,
+    despues: fotos.filter(m => m.tipo === "despues").length, final: fotos.filter(m => m.tipo === "final").length };
+  $("pedirDanos").hidden = !danos.length;
+  $("verDanos").replaceChildren(...danos.map(miniatura));
+  estadoInspeccion();
+  $("pedir").hidden = false;
+}
+async function fotoInspeccion(e, tipo) {
+  if (await subirFoto(e, tipo)) { inspeccion[tipo]++; estadoInspeccion(); }
+}
+$("camaraReparado").onchange = e => fotoInspeccion(e, "despues");
+$("camaraFinal").onchange = e => fotoInspeccion(e, "final");
+$("terminar").onclick = async () => {
+  revisar(await db.from("tareas").update({ hecha: true }).eq("id", inspeccion.tareaId));
+  $("pedir").hidden = true;
+  actual.cerrada = true;
+  actual.estado = "Listo";
   cargar();
+  generarReporte();
 };
-// Reporte en PDF
-let reporte = null;
+$("cancelarPedir").onclick = () => { $("pedir").hidden = true; };
+
+// ---------- Reporte PDF ----------
 async function crearPdf() {
-  const c = actual;
-  const tareas = revisar(await pedirTareas(c.id));
-  const materiales = revisar(await pedirMateriales(c.id));
-  const fotos = revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", c.id).order("creado"))
-    .filter(m => m.foto);
+  const [c] = revisar(await db.from("carpetas").select("*").eq("id", actual.id));
+  const tareas = await pedirTareas(c.id);
+  const materiales = await pedirMateriales(c.id);
+  const fotos = revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", c.id).order("creado")).filter(m => m.foto);
   await enlazar(fotos);
 
   const pdf = new jspdf.jsPDF({ unit: "mm", format: "letter" });
+  const limpio = t => t.replace(/[^\x20-\xff\n]/g, " ");
   let y = 18;
   const espacio = alto => { if (y + alto > 265) { pdf.addPage(); y = 18; } };
   const escribir = (texto, tamano = 11, negrita = false) => {
     pdf.setFontSize(tamano);
     pdf.setFont("helvetica", negrita ? "bold" : "normal");
-    for (const linea of pdf.splitTextToSize(texto.replace(/[^\x20-\xff\n]/g, ""), 180)) {
+    for (const linea of pdf.splitTextToSize(limpio(texto), 180)) {
       espacio(tamano / 2);
       pdf.text(linea, 18, y);
       y += tamano / 2;
@@ -594,23 +632,24 @@ async function crearPdf() {
   };
 
   escribir("Reporte Make Ready: " + c.nombre, 18, true);
-  escribir("Estado: " + c.estado + (c.mudanza ? "   Mudanza: " + dia(c.mudanza) : ""));
-  escribir("Fecha del reporte: " + dia(hoy()));
-  if (c.info) { y += 3; escribir("Información", 13, true); escribir(c.info); }
+  escribir("Floor plan: " + (c.floor_plan || "—").replace("—", "-") + "   Bedrooms: " + (c.cuartos || "-")
+    + "   Bathrooms: " + (c.banos || "-") + "   Floor: " + (c.piso || "-"));
+  escribir("Estado: " + c.estado + (c.mudanza ? "   Move in: " + corta(c.mudanza) : ""));
+  escribir("Fecha del reporte: " + corta(hoy()));
   y += 3; escribir("Tareas", 13, true);
   for (const t of tareas) {
-    escribir((t.hecha ? "[X] " : "[  ] ") + t.texto
-      + (t.encargado ? " - Asignada a " + t.encargado.nombre : "")
-      + (t.hecha ? " - Completada por " + t.completo.nombre + ", " + dia(new Date(t.hecha_en).toLocaleDateString("en-CA"))
-        : t.limite ? " - Para " + dia(t.limite) : ""));
+    escribir((t.hecha ? "[X] " : "[  ] ") + t.texto + (t.opcion ? " (" + t.opcion + ")" : "")
+      + (t.encargado ? " - " + t.encargado : "")
+      + "   Schedule: " + (t.limite ? corta(t.limite) : "-")
+      + (t.hecha ? "   Completed: " + corta(iso(new Date(t.hecha_en))) : ""));
   }
-  y += 3; escribir("Materiales", 13, true);
-  for (const m of materiales) escribir((m.comprado ? "[X] " : "[  ] ") + m.texto);
+  y += 3; escribir("Materiales para pedir", 13, true);
+  for (const m of materiales) escribir(m.texto + "   Cantidad: " + m.cantidad);
 
-  for (const [tipo, titulo] of [["antes", "Fotos: antes"], ["despues", "Fotos: después"], ["final", "Fotos: inspección final"], [null, "Otras fotos"]]) {
+  for (const [tipo, titulo] of GRUPOS) {
     const grupo = fotos.filter(m => (m.tipo || null) === tipo);
     if (!grupo.length) continue;
-    y += 4; espacio(90); escribir(titulo, 13, true);
+    y += 4; espacio(94); escribir(titulo, 13, true);
     let columna = 0;
     for (const m of grupo) {
       if (columna === 0) espacio(82);
@@ -622,7 +661,7 @@ async function crearPdf() {
       pdf.addImage(jpg, "JPEG", x, y, medida.width * escala, medida.height * escala);
       pdf.setFontSize(9);
       pdf.setFont("helvetica", "normal");
-      pdf.text(m.miembros.nombre + " - " + fecha(m).replace(/[^\x20-\xff]/g, " "), x, y + 78);
+      pdf.text(limpio(m.miembros.nombre + " - " + fecha(m)), x, y + 78);
       columna = 1 - columna;
       if (columna === 0) y += 84;
     }
@@ -630,7 +669,6 @@ async function crearPdf() {
   }
   return new File([pdf.output("blob")], "Make Ready " + c.nombre.replace(/[^\p{L}\p{N} ]/gu, "") + ".pdf", { type: "application/pdf" });
 }
-
 async function generarReporte() {
   const id = actual.id;
   reporte = null;
@@ -649,7 +687,6 @@ async function generarReporte() {
   $("btnPdf").textContent = "📄 Crear reporte PDF";
 }
 $("btnPdf").onclick = generarReporte;
-// Compartir va en un segundo toque porque el celular lo exige
 $("btnCompartir").onclick = async () => {
   if (navigator.canShare?.({ files: [reporte] })) {
     try { await navigator.share({ files: [reporte] }); } catch (e) {}
@@ -661,6 +698,80 @@ $("btnCompartir").onclick = async () => {
   }
 };
 
+// ---------- Chat: solo mensajes y avisos, sin fotos ----------
+let turnoChat = 0;
+async function cargarChat() {
+  const miTurno = ++turnoChat;
+  const datos = revisar(await db.from("mensajes").select("*, miembros(nombre)").is("foto", null)
+    .order("creado", { ascending: false }).limit(50));
+  if (miTurno !== turnoChat) return;
+  $("mensajes").replaceChildren(...datos.reverse().filter(m => m.texto).map(m => {
+    const t = elemento("div", "", m.autor === miId ? "tarjeta mio" : "tarjeta");
+    t.append(elemento("div", m.miembros.nombre + " · " + fecha(m), "meta"), elemento("div", m.texto));
+    return t;
+  }));
+  scrollTo(0, document.body.scrollHeight);
+}
+
+// ---------- Botones ----------
+$("btnEntrar").onclick = async () => {
+  revisar(await db.auth.signInWithPassword({ email: $("correo").value.trim(), password: $("clave").value }));
+  iniciar();
+};
+$("btnCrear").onclick = async () => {
+  revisar(await db.auth.signUp({ email: $("correo").value.trim(), password: $("clave").value }));
+  iniciar();
+};
+$("btnUnirse").onclick = async () => {
+  revisar(await db.rpc("unirse", { p_codigo: $("codigo").value.trim(), p_nombre: $("nombre").value.trim() }));
+  iniciar();
+};
+$("btnAgregar").onclick = () => {
+  $("formulario").hidden = !$("formulario").hidden;
+  if (!$("formulario").hidden) $("nuevaCarpeta").focus();
+};
+$("btnCarpeta").onclick = async () => {
+  const campos = ["nuevaCarpeta", "floorPlan", "cuartos", "banos", "piso"];
+  const [nombre, floor_plan, cuartos, banos, piso] = campos.map(id => $(id).value.trim());
+  if (!nombre || !floor_plan || !cuartos || !banos || !piso) return alert("Llena todos los datos del apartamento.");
+  const nuevas = revisar(await db.from("carpetas").insert({ nombre, floor_plan, cuartos, banos, piso: Number(piso) }).select("*"));
+  for (const id of campos) $(id).value = "";
+  $("formulario").hidden = true;
+  avisar("🏠 Apartamento abierto: " + nombre);
+  abrir(nuevas[0]);
+};
+$("btnMudanza").onclick = async () => {
+  const c = actual;
+  const final = (await pedirTareas(c.id)).find(esFinal);
+  const minimo = final?.limite ? sumar(final.limite, 3) : null;
+  const f = await elegirFecha("Fecha de move in",
+    "Sin domingos ni lunes." + (minimo ? " Desde " + corta(minimo) + " (3 días después de la inspección)." : ""),
+    c.mudanza, f => diaMudanza(f) && (!minimo || f >= minimo));
+  if (f !== undefined) cambiar("carpetas", c.id, { mudanza: f });
+};
+$("btnTarea").onclick = async () => {
+  const texto = $("nuevaTarea").value.trim();
+  if (!texto) return;
+  revisar(await db.from("tareas").insert({ carpeta_id: actual.id, texto }));
+  $("nuevaTarea").value = "";
+  cargar();
+};
+// Los materiales usados antes aparecen como sugerencia
+$("btnMateriales").onclick = async () => {
+  $("formMaterial").hidden = !$("formMaterial").hidden;
+  if ($("formMaterial").hidden) return;
+  $("nuevoMaterial").focus();
+  const usados = revisar(await db.from("materiales").select("texto"));
+  $("sugerencias").replaceChildren(...[...new Set(usados.map(m => m.texto))].sort().map(t => new Option(t)));
+};
+$("btnMaterial").onclick = async () => {
+  const texto = $("nuevoMaterial").value.trim(), cantidad = parseInt($("cantidad").value || "1", 10);
+  if (!texto || !(cantidad > 0)) return alert("Escribe el material y la cantidad.");
+  revisar(await db.from("materiales").insert({ carpeta_id: actual.id, texto, cantidad }));
+  $("nuevoMaterial").value = $("cantidad").value = "";
+  $("nuevoMaterial").focus();
+  cargar();
+};
 $("btnEnviar").onclick = async () => {
   const texto = $("texto").value.trim();
   if (!texto) return;
@@ -668,16 +779,23 @@ $("btnEnviar").onclick = async () => {
   $("texto").value = "";
   cargar();
 };
+$("btnEliminar").onclick = async () => {
+  const c = actual;
+  if (!confirm("¿Eliminar " + c.nombre + " con todas sus fotos, tareas y materiales? No se puede deshacer.")) return;
+  const rutas = revisar(await db.from("mensajes").select("foto").eq("carpeta_id", c.id)).map(m => m.foto).filter(Boolean);
+  const borradas = revisar(await db.from("carpetas").delete().eq("id", c.id).select("id"));
+  if (!borradas.length) return alert("No se pudo eliminar la carpeta.");
+  if (rutas.length) revisar(await db.storage.from("fotos").remove(rutas));
+  mostrar("carpetas");
+  cargar();
+};
+$("buscar").oninput = filtrar;
 $("volver").onclick = $("irCarpetas").onclick = () => { mostrar("carpetas"); cargar(); };
 $("irChat").onclick = () => { mostrar("chat"); cargar(); };
-document.addEventListener("visibilitychange", () => { if (!document.hidden) cargar(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && miId) cargar(); });
 
-if (URL_PROYECTO.startsWith("PEGA")) {
-  alert("Falta pegar la URL y la llave de Supabase en el archivo.");
-} else {
-  db = supabase.createClient(URL_PROYECTO, LLAVE_PUBLICA);
-  iniciar();
-}
+db = supabase.createClient(URL_PROYECTO, LLAVE_PUBLICA);
+iniciar();
 </script>
 </body>
 </html>
