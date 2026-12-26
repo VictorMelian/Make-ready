@@ -149,7 +149,7 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1>Maintenance Tools<small>v.16</small></h1></header>
+  <header class="barra marca"><h1>Maintenance Tools<small>v.17</small></h1></header>
   <div id="eventosHome">
   <button id="btnAvisos" class="gris">🔔 Activar notificaciones</button>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -239,8 +239,11 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
     <input id="camaraDanos" type="file" accept="image/*" capture="environment" hidden>
   </label>
   <div id="fotos"></div>
-  <button id="btnPdf">📄 Crear reporte PDF</button>
-  <button id="btnCompartir" class="gris" hidden>Compartir o guardar el PDF</button>
+  <div id="zonaReporte">
+    <h2 class="sin" id="tituloReporte" hidden>✅ Apartamento listo</h2>
+    <button id="btnCompartir" hidden>📤 Abrir, compartir o guardar el PDF</button>
+    <button id="btnPdf" class="gris">📄 Crear reporte PDF</button>
+  </div>
   <button id="btnEliminar" class="peligro" hidden>🗑 Eliminar apartamento</button>
 </section>
 
@@ -718,11 +721,22 @@ function abrir(c) {
   for (const id of ["nuevaTarea", "nuevoMaterial", "cantidad"]) $(id).value = "";
   $("titulo").textContent = c.nombre;
   $("btnCompartir").hidden = true;
+  ubicarReporte(c);
   $("formMaterial").hidden = true;
   $("btnEliminar").hidden = !soyJefe;
   mostrar("carpeta");
   scrollTo(0, 0);
   cargar();
+}
+
+// Cuando está Listo, el reporte pasa a la parte de arriba
+function ubicarReporte(c) {
+  const zona = $("zonaReporte");
+  if (c.cerrada) $("carpeta").querySelector("header").after(zona);
+  else $("btnEliminar").before(zona);
+  zona.className = c.cerrada ? "panel" : "";
+  $("tituloReporte").hidden = !c.cerrada;
+  if ($("btnPdf").textContent !== "Creando PDF…") $("btnPdf").textContent = textoPdf();
 }
 
 let turno = 0;
@@ -748,6 +762,7 @@ async function cargarCarpeta() {
   $("btnMudanza").disabled = c.cerrada;
   for (const e of document.querySelectorAll(".abierto")) e.hidden = c.cerrada;
   if (c.cerrada) $("formMaterial").hidden = true;
+  ubicarReporte(c);
 
   // No redibuja la lista mientras alguien está escribiendo un nombre
   if (!document.activeElement?.matches("#tareas input[type=text]")) pintarTareas(c, tareas);
@@ -1022,71 +1037,180 @@ $("terminar").onclick = async () => {
   $("pedir").hidden = true;
   actual.cerrada = true;
   actual.estado = "Listo";
+  ubicarReporte(actual);
+  scrollTo(0, 0);
   cargar();
-  generarReporte();
+  avisar("✅ " + actual.nombre + " listo. Creando el reporte PDF…");
+  await generarReporte();
 };
 $("cancelarPedir").onclick = () => { $("pedir").hidden = true; };
 
 // ---------- Reporte PDF ----------
 async function crearPdf() {
   const [c] = revisar(await db.from("carpetas").select("*").eq("id", actual.id));
-  const tareas = await pedirTareas(c.id);
+  const tareas = (await pedirTareas(c.id)).sort((a, b) => esFinal(a) - esFinal(b)
+    || (a.limite || "9999").localeCompare(b.limite || "9999") || a.id - b.id);
   const materiales = await pedirMateriales(c.id);
   const fotos = revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", c.id).order("creado")).filter(m => m.foto);
   await enlazar(fotos);
 
   const pdf = new jspdf.jsPDF({ unit: "mm", format: "letter" });
-  const limpio = t => t.replace(/[^\x20-\xff\n]/g, " ");
-  let y = 18;
-  const espacio = alto => { if (y + alto > 265) { pdf.addPage(); y = 18; } };
-  const escribir = (texto, tamano = 11, negrita = false) => {
+  const limpio = t => String(t ?? "").replace(/[^\x20-\xff\n]/g, " ");
+  const AZUL = [18, 53, 91], GRIS = [110, 118, 132], LINEA = [214, 219, 228], FONDO = [243, 245, 249], VERDE = [20, 122, 70], AMBAR = [176, 112, 0];
+  const X = 16, ANCHO = 184, FIN = 260;
+  let y = 0;
+  const dia = v => v ? (v.length === 10 ? aFecha(v) : new Date(v)).toLocaleDateString("es-US", { month: "2-digit", day: "2-digit", year: "numeric" }) : "-";
+  const letra = (tamano, negrita, color = [20, 24, 31]) => {
     pdf.setFontSize(tamano);
     pdf.setFont("helvetica", negrita ? "bold" : "normal");
-    for (const linea of pdf.splitTextToSize(limpio(texto), 180)) {
-      espacio(tamano / 2);
-      pdf.text(linea, 18, y);
-      y += tamano / 2;
+    pdf.setTextColor(...color);
+  };
+  const espacio = alto => { if (y + alto <= FIN) return false; pdf.addPage(); y = 22; return true; };
+  const seccion = (titulo, minimo = 20) => {
+    y += 5;
+    espacio(minimo);
+    letra(11, true, AZUL);
+    pdf.text(limpio(titulo).toUpperCase(), X, y);
+    pdf.setDrawColor(...AZUL); pdf.setLineWidth(0.6);
+    pdf.line(X, y + 2, X + ANCHO, y + 2);
+    y += 4;
+  };
+  const tabla = (columnas, filas) => {
+    const cabeza = () => {
+      pdf.setFillColor(...FONDO);
+      pdf.rect(X, y, ANCHO, 7, "F");
+      letra(8, true, GRIS);
+      let x = X;
+      for (const [titulo, ancho] of columnas) { pdf.text(titulo.toUpperCase(), x + 2, y + 4.8); x += ancho; }
+      y += 7;
+    };
+    espacio(16);
+    cabeza();
+    for (const fila of filas) {
+      letra(9, false);
+      const celdas = fila.map((v, i) => pdf.splitTextToSize(limpio(v), columnas[i][1] - 4));
+      const alto = Math.max(...celdas.map(l => l.length)) * 4 + 3.5;
+      if (espacio(alto)) cabeza();
+      letra(9, false);
+      let x = X;
+      celdas.forEach((lineas, i) => { pdf.text(lineas, x + 2, y + 4.8); x += columnas[i][1]; });
+      y += alto;
+      pdf.setDrawColor(...LINEA); pdf.setLineWidth(0.2);
+      pdf.line(X, y, X + ANCHO, y);
     }
   };
 
-  escribir("Reporte Make Ready: " + c.nombre, 18, true);
-  escribir("Floor plan: " + (c.floor_plan || "—").replace("—", "-") + "   Bedrooms: " + (c.cuartos || "-")
-    + "   Bathrooms: " + (c.banos || "-") + "   Floor: " + (c.piso || "-"));
-  escribir("Estado: " + c.estado + (c.mudanza ? "   Move in: " + corta(c.mudanza) : ""));
-  escribir("Fecha del reporte: " + corta(hoy()));
-  y += 3; escribir("Tareas", 13, true);
-  for (const t of tareas) {
-    escribir((t.hecha ? "[X] " : "[  ] ") + t.texto + (t.opcion ? " (" + t.opcion + ")" : "")
-      + (t.encargado ? (esMakeReady(t) ? " - Realizado por " : " - Vendor: ") + t.encargado : "")
-      + (esFinal(t) ? "" : "   Schedule: " + (t.limite ? corta(t.limite) : "-"))
-      + (t.hecha ? "   Completed: " + corta(iso(new Date(t.hecha_en))) : ""));
-  }
-  y += 3; escribir("Materiales usados", 13, true);
-  for (const m of materiales) escribir(m.texto + "   Cantidad: " + m.cantidad);
+  // Membrete
+  const titulo = c.cerrada ? "Reporte final de Make Ready" : "Reporte de avance de Make Ready";
+  const numero = "MR-" + c.nombre.replace(/[^A-Za-z0-9]/g, "") + "-" + hoy().replace(/-/g, "");
+  pdf.setFillColor(...AZUL);
+  pdf.rect(0, 0, 216, 32, "F");
+  letra(19, true, [255, 255, 255]);
+  pdf.text("MAINTENANCE TOOLS", X, 15);
+  letra(11, false, [197, 211, 230]);
+  pdf.text(titulo, X, 23);
+  letra(9, false, [197, 211, 230]);
+  pdf.text("Reporte No. " + limpio(numero), X + ANCHO, 15, { align: "right" });
+  pdf.text("Emitido: " + dia(hoy()), X + ANCHO, 23, { align: "right" });
 
-  for (const [tipo, titulo] of GRUPOS) {
-    const grupo = fotos.filter(m => (m.tipo || null) === tipo);
+  // Apartamento y estado
+  y = 40;
+  letra(8, true, GRIS);
+  pdf.text("APARTAMENTO", X, y);
+  letra(26, true, AZUL);
+  pdf.text(limpio(c.nombre), X, y + 11);
+  pdf.setFillColor(...(c.cerrada ? VERDE : AMBAR));
+  pdf.roundedRect(X + ANCHO - 62, y - 3, 62, 16, 2, 2, "F");
+  letra(12, true, [255, 255, 255]);
+  pdf.text(c.cerrada ? "LISTO PARA MOVE IN" : limpio(c.estado).toUpperCase(), X + ANCHO - 31, y + 7, { align: "center" });
+  y += 18;
+
+  const final = tareas.find(esFinal);
+  const abierto = tareas.map(t => t.creado).filter(Boolean).sort()[0];
+  const datos = [["Floor plan", c.floor_plan], ["Bedrooms", c.cuartos], ["Bathrooms", c.banos], ["Piso", c.piso],
+    ["Abierto", dia(abierto)], ["Inspección", final?.hecha ? dia(final.hecha_en) : "Pendiente"],
+    ["Move in", c.mudanza ? dia(c.mudanza) : "Sin fecha"], ["Tareas", tareas.filter(t => t.hecha).length + " de " + tareas.length]];
+  pdf.setFillColor(...FONDO);
+  pdf.roundedRect(X, y, ANCHO, 30, 2, 2, "F");
+  datos.forEach(([k, v], i) => {
+    const x = X + 4 + (i % 4) * 46, f = y + 7 + Math.floor(i / 4) * 14;
+    letra(7.5, true, GRIS);
+    pdf.text(k.toUpperCase(), x, f);
+    letra(11, true);
+    pdf.text(pdf.splitTextToSize(limpio(v || "-"), 42)[0], x, f + 5.5);
+  });
+  y += 32;
+
+  seccion("Trabajos realizados");
+  tabla([["Trabajo", 54], ["Vendor / Realizado por", 52], ["Programado", 26], ["Completado", 26], ["Estado", 26]],
+    tareas.map(t => [t.texto + (t.opcion ? " (" + t.opcion + ")" : ""),
+      t.encargado || t.completo?.nombre || "-",
+      esFinal(t) ? "-" : dia(t.limite), t.hecha ? dia(t.hecha_en) : "-", t.hecha ? "Completado" : "Pendiente"]));
+
+  seccion(c.cerrada ? "Materiales usados" : "Materiales");
+  if (materiales.length) tabla([["Material", 130], ["Cantidad", 26], ["Pedido", 28]],
+    materiales.map(m => [m.texto, m.cantidad, m.comprado ? "Sí" : "No"]));
+  else { y += 5; letra(9, false, GRIS); pdf.text("No se registraron materiales.", X, y); y += 2; }
+
+  // Fotos: dos por fila, numeradas
+  let n = 0;
+  for (const [tipoFoto, nombreGrupo] of GRUPOS) {
+    const grupo = fotos.filter(m => (m.tipo || null) === tipoFoto);
     if (!grupo.length) continue;
-    y += 4; espacio(94); escribir(titulo, 13, true);
-    let columna = 0;
-    for (const m of grupo) {
-      if (columna === 0) espacio(82);
-      const blob = await (await fetch(enlacesGuardados.get(m.foto).url)).blob();
-      const jpg = new Uint8Array(await (await reducir(blob)).arrayBuffer());
-      const medida = pdf.getImageProperties(jpg);
-      const escala = Math.min(87 / medida.width, 74 / medida.height);
-      const x = 18 + columna * 93;
-      pdf.addImage(jpg, "JPEG", x, y, medida.width * escala, medida.height * escala);
-      pdf.setFontSize(9);
-      pdf.setFont("helvetica", "normal");
-      pdf.text(limpio(m.miembros.nombre + " - " + fecha(m)), x, y + 78);
-      columna = 1 - columna;
-      if (columna === 0) y += 84;
+    seccion("Fotos: " + nombreGrupo, 84);
+    y += 2;
+    for (let i = 0; i < grupo.length; i += 2) {
+      espacio(78);
+      for (const [columna, m] of grupo.slice(i, i + 2).entries()) {
+        const x = X + columna * 94;
+        const blob = await (await fetch(enlacesGuardados.get(m.foto).url)).blob();
+        const jpg = new Uint8Array(await (await reducir(blob)).arrayBuffer());
+        const medida = pdf.getImageProperties(jpg);
+        const escala = Math.min(86 / medida.width, 64 / medida.height);
+        const w = medida.width * escala, h = medida.height * escala;
+        pdf.setFillColor(...FONDO);
+        pdf.rect(x, y, 90, 68, "F");
+        pdf.addImage(jpg, "JPEG", x + (90 - w) / 2, y + (68 - h) / 2, w, h);
+        letra(8, false, GRIS);
+        pdf.text(limpio("Foto " + ++n + "  |  " + m.miembros.nombre + "  |  " + fecha(m)), x, y + 72.5);
+      }
+      y += 77;
     }
-    if (columna) y += 84;
   }
-  return new File([pdf.output("blob")], "Make Ready " + c.nombre.replace(/[^\p{L}\p{N} ]/gu, "") + ".pdf", { type: "application/pdf" });
+
+  // Firmas
+  seccion("Certificación", 58);
+  y += 4;
+  letra(9.5, false);
+  const texto = c.cerrada
+    ? "Se certifica que los trabajos listados fueron completados y que el apartamento pasó la inspección final"
+      + (final?.completo?.nombre ? ", registrada por " + final.completo.nombre : "") + " el " + dia(final?.hecha_en) + "."
+    : "Reporte preliminar: el apartamento todavía no ha pasado la inspección final.";
+  const lineas = pdf.splitTextToSize(limpio(texto), ANCHO);
+  pdf.text(lineas, X, y);
+  y += lineas.length * 4.5 + 20;
+  pdf.setDrawColor(...GRIS); pdf.setLineWidth(0.3);
+  for (const [x, cargo] of [[X, "Services Manager"], [X + 100, "Property Manager"]]) {
+    pdf.line(x, y, x + 84, y);
+    letra(9, true);
+    pdf.text(cargo, x, y + 5);
+    letra(8, false, GRIS);
+    pdf.text("Firma y fecha", x, y + 9.5);
+  }
+
+  // Pie de página en todas las hojas
+  const total = pdf.getNumberOfPages();
+  for (let p = 1; p <= total; p++) {
+    pdf.setPage(p);
+    pdf.setDrawColor(...LINEA); pdf.setLineWidth(0.2);
+    pdf.line(X, 268, X + ANCHO, 268);
+    letra(8, false, GRIS);
+    pdf.text(limpio("Maintenance Tools  |  Apartamento " + c.nombre + "  |  " + numero), X, 273);
+    pdf.text("Página " + p + " de " + total, X + ANCHO, 273, { align: "right" });
+  }
+  return new File([pdf.output("blob")], "Reporte Make Ready " + c.nombre.replace(/[^\p{L}\p{N} ]/gu, "") + " " + hoy() + ".pdf", { type: "application/pdf" });
 }
+const textoPdf = () => actual?.cerrada ? "📄 Crear reporte final (PDF)" : "📄 Crear reporte PDF";
 async function generarReporte() {
   const id = actual.id;
   reporte = null;
@@ -1097,12 +1221,12 @@ async function generarReporte() {
     if (actual.id === id) {
       reporte = archivo;
       $("btnCompartir").hidden = false;
-      $("btnCompartir").scrollIntoView({ block: "center" });
+      $("btnCompartir").scrollIntoView({ block: "nearest" });
     }
   } catch (e) {
     alert("No se pudo crear el PDF: " + e.message);
   }
-  $("btnPdf").textContent = "📄 Crear reporte PDF";
+  $("btnPdf").textContent = textoPdf();
 }
 $("btnPdf").onclick = generarReporte;
 $("btnCompartir").onclick = async () => {
@@ -1356,7 +1480,7 @@ $("irChat").onclick = () => { mostrar("chat"); cargar(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && miId) cargar(); });
 
 // Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
-const VERSION = 16;
+const VERSION = 17;
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
