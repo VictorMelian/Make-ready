@@ -69,6 +69,7 @@ select,input[type=date]{display:block;-webkit-appearance:none;appearance:none;mi
 #pedir{position:fixed;inset:0;z-index:9;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
 #pedir .panel{width:100%;max-width:420px}
 button:disabled{opacity:.4}
+.peligro{background:none;color:#d70015;border:1px solid #d70015;margin-top:28px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -91,7 +92,7 @@ button:disabled{opacity:.4}
 </section>
 
 <section id="carpetas" hidden>
-  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 7</div></header>
+  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 8</div></header>
   <div class="panel">
     <input id="nuevaCarpeta" placeholder="Nuevo: Edificio 2 Apto 204">
     <button id="btnCarpeta">＋ Crear carpeta</button>
@@ -137,6 +138,7 @@ button:disabled{opacity:.4}
   </div>
   <button id="btnPdf">📄 Crear reporte PDF</button>
   <button id="btnCompartir" class="gris" hidden>Compartir o guardar el PDF</button>
+  <button id="btnEliminar" class="peligro" hidden>🗑 Eliminar carpeta</button>
 </section>
 
 <section id="chat" hidden>
@@ -177,7 +179,7 @@ const URL_PROYECTO = "https://ixdctpwckmxiltkyxcyf.supabase.co";
 const LLAVE_PUBLICA = "sb_publishable_vTulqy2UfO6yBCUIC8l1Dw_fe8YwZn9";
 
 const $ = id => document.getElementById(id);
-let db, actual = null, vista = "carpetas", miId = null, abierta = null;
+let db, actual = null, vista = "carpetas", miId = null, abierta = null, soyJefe = false;
 const enlacesGuardados = new Map();
 
 function revisar({ data, error }) {
@@ -203,9 +205,10 @@ function elemento(tipo, texto, clase) {
 async function iniciar() {
   const { data } = await db.auth.getSession();
   if (!data.session) return mostrar("entrar");
-  const yo = revisar(await db.from("miembros").select("id").eq("id", data.session.user.id));
+  const yo = revisar(await db.from("miembros").select("*").eq("id", data.session.user.id));
   if (!yo.length) return mostrar("unirse");
   miId = data.session.user.id;
+  soyJefe = !!yo[0].jefe;
   mostrar("carpetas");
   cargar();
   $("plantilla").value = revisar(await db.from("plantilla").select("tareas"))[0]?.tareas || "";
@@ -264,6 +267,7 @@ function abrir(c) {
   $("tareas").replaceChildren();
   $("cuenta").textContent = "";
   $("nuevaTarea").value = "";
+  $("btnEliminar").hidden = !soyJefe;
   mostrar("carpeta");
   cargar();
 }
@@ -424,6 +428,16 @@ $("btnTarea").onclick = async () => {
   if (!texto) return;
   revisar(await db.from("tareas").insert({ carpeta_id: actual.id, texto }));
   $("nuevaTarea").value = "";
+  cargar();
+};
+$("btnEliminar").onclick = async () => {
+  const c = actual;
+  if (!confirm("¿Eliminar " + c.nombre + " con todas sus fotos, tareas y materiales? No se puede deshacer.")) return;
+  const rutas = revisar(await db.from("mensajes").select("foto").eq("carpeta_id", c.id)).map(m => m.foto).filter(Boolean);
+  const borradas = revisar(await db.from("carpetas").delete().eq("id", c.id).select("id"));
+  if (!borradas.length) return alert("No se pudo eliminar la carpeta.");
+  if (rutas.length) revisar(await db.storage.from("fotos").remove(rutas));
+  mostrar("carpetas");
   cargar();
 };
 $("buscar").oninput = filtrar;
