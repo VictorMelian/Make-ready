@@ -123,15 +123,15 @@ button:disabled{opacity:.4}
 </section>
 
 <section id="carpetas" hidden>
-  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 11</div></header>
+  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 12</div></header>
   <button id="btnAvisos" class="gris">🔔 Activar notificaciones</button>
   <button id="btnAgregar">＋ Agregar apartamento</button>
   <div id="formulario" class="panel" hidden>
     <input id="nuevaCarpeta" placeholder="Apartamento: 505B">
     <input id="floorPlan" placeholder="Floor plan">
     <div class="dos">
-      <select id="cuartos" aria-label="Bedrooms"><option value="">Bedrooms</option><option>Studio</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
-      <select id="banos" aria-label="Bathrooms"><option value="">Bathrooms</option><option>1</option><option>1.5</option><option>2</option><option>2.5</option><option>3</option></select>
+      <select id="cuartos" aria-label="Bedrooms"><option value="">Bedrooms</option><option>Studio</option><option>1</option><option>2</option><option>3</option></select>
+      <select id="banos" aria-label="Bathrooms"><option value="">Bathrooms</option><option>1</option><option>1.5</option><option>2</option><option>2.5</option></select>
     </div>
     <select id="piso" aria-label="Floor"><option value="">Floor</option><option>1</option><option>2</option><option>3</option></select>
     <button id="btnCarpeta">Crear</button>
@@ -150,6 +150,7 @@ button:disabled{opacity:.4}
   </div>
   <div class="panel">
     <h2 class="dia sin">Lista de tareas <span id="cuenta"></span></h2>
+    <button id="btnPreguntas" class="gris abierto">📝 Llenar lista: vendor y fecha</button>
     <div id="tareas"></div>
     <div class="abierto">
       <input id="nuevaTarea" placeholder="Nueva tarea">
@@ -333,8 +334,8 @@ async function preguntar(c) {
   const usados = revisar(await db.from("tareas").select("encargado")).map(t => t.encargado).filter(Boolean);
   $("vendors").replaceChildren(...[...new Set(usados)].sort().map(v => new Option(v)));
   $("apto").textContent = c.nombre;
-  preguntas = tareas.map(t => {
-    const q = { t, fecha: null };
+  preguntas = tareas.filter(t => !t.hecha).map(t => {
+    const q = { t, fecha: t.limite || null };
     const caja = elemento("div", "", "pregunta" + (esFinal(t) ? " final" : ""));
     const etiqueta = elemento("label");
     q.lleva = elemento("input");
@@ -348,6 +349,7 @@ async function preguntar(c) {
       q.opcion = elemento("select");
       q.opcion.setAttribute("aria-label", t.texto + ": limpieza o reemplazo");
       q.opcion.append(new Option("Limpieza o reemplazo…", ""), new Option("Limpieza"), new Option("Reemplazo"));
+      q.opcion.value = t.opcion || "";
       q.opcion.onchange = () => {
         if (esPiso(t) && q.opcion.value === "Limpieza") {
           q.lleva.checked = false;
@@ -360,9 +362,10 @@ async function preguntar(c) {
     const dos = elemento("div", "", "dos");
     q.vendor = elemento("input");
     q.vendor.placeholder = "Vendor";
+    q.vendor.value = t.encargado || "";
     q.vendor.setAttribute("list", "vendors");
     q.vendor.setAttribute("aria-label", "Vendor de " + t.texto);
-    const boton = elemento("button", "📅 Fecha", "gris");
+    const boton = elemento("button", q.fecha ? "📅 " + corta(q.fecha) : "📅 Fecha", "gris");
     boton.onclick = async () => {
       const f = await elegirFecha(t.texto, "Sin sábados ni domingos.", q.fecha, diaTrabajo);
       if (f === undefined) return;
@@ -386,9 +389,10 @@ $("guardarLista").onclick = async () => {
       const tabla = db.from("tareas");
       if (!q.lleva.checked) { revisar(await tabla.delete().eq("id", q.t.id)); continue; }
       const datos = {};
-      if (q.vendor.value.trim()) datos.encargado = q.vendor.value.trim();
-      if (q.fecha) datos.limite = q.fecha;
-      if (q.opcion?.value) datos.opcion = q.opcion.value;
+      const vendor = q.vendor.value.trim();
+      if (vendor !== (q.t.encargado || "")) datos.encargado = vendor || null;
+      if (q.fecha !== (q.t.limite || null)) datos.limite = q.fecha;
+      if (q.opcion && q.opcion.value !== (q.t.opcion || "")) datos.opcion = q.opcion.value || null;
       if (Object.keys(datos).length) revisar(await tabla.update(datos).eq("id", q.t.id));
     }
     $("asistente").hidden = true;
@@ -397,6 +401,7 @@ $("guardarLista").onclick = async () => {
     $("guardarLista").disabled = false;
   }
 };
+$("btnPreguntas").onclick = () => preguntar(actual);
 $("luego").onclick = () => { $("asistente").hidden = true; };
 
 // ---------- Notificaciones push ----------
