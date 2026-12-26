@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Make Ready">
+<title>Make Ready</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#f2f2f7;color:#111;
+ padding:env(safe-area-inset-top) 12px calc(90px + env(safe-area-inset-bottom))}
+h1{font-size:22px}
+input,textarea,button,.boton{font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid #ccc;width:100%;margin:4px 0}
+button,.boton{background:#0a6cff;color:#fff;border:0;display:block;text-align:center}
+.gris{background:#ddd;color:#111}
+.tarjeta{background:#fff;border-radius:12px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+.tarjeta img{width:100%;border-radius:8px;margin-top:6px}
+.meta{font-size:12px;color:#666}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;background:#fff;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<section id="entrar">
+  <h1>Make Ready</h1>
+  <input id="correo" type="email" placeholder="Correo" autocomplete="email">
+  <input id="clave" type="password" placeholder="Contraseña (mínimo 6)">
+  <button id="btnEntrar">Entrar</button>
+  <button id="btnCrear" class="gris">Crear cuenta</button>
+</section>
+
+<section id="unirse" hidden>
+  <h1>Unirte al equipo</h1>
+  <input id="nombre" placeholder="Tu nombre">
+  <input id="codigo" placeholder="Código del equipo">
+  <button id="btnUnirse">Unirme</button>
+</section>
+
+<section id="carpetas" hidden>
+  <h1>Apartamentos</h1>
+  <input id="nuevaCarpeta" placeholder="Nuevo: Edificio 2 Apto 204">
+  <button id="btnCarpeta">Crear carpeta</button>
+  <div id="lista"></div>
+</section>
+
+<section id="carpeta" hidden>
+  <button id="volver" class="gris">‹ Apartamentos</button>
+  <h1 id="titulo"></h1>
+  <textarea id="info" rows="3" placeholder="Información del apartamento"></textarea>
+  <button id="btnInfo" class="gris">Guardar información</button>
+  <label class="boton">📷 Tomar foto
+    <input id="camara" type="file" accept="image/*" capture="environment" hidden>
+  </label>
+  <div id="fotos"></div>
+</section>
+
+<section id="chat" hidden>
+  <h1>Chat del equipo</h1>
+  <div id="mensajes"></div>
+  <input id="texto" placeholder="Escribe un mensaje">
+  <button id="btnEnviar">Enviar</button>
+</section>
+
+<nav id="menu" hidden>
+  <button id="irCarpetas">📁 Carpetas</button>
+  <button id="irChat">💬 Chat</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// PEGA AQUÍ los dos datos de tu proyecto de Supabase
+const URL_PROYECTO = "https://ixdctpwckmxiltkyxcyf.supabase.co";
+const LLAVE_PUBLICA = "sb_publishable_vTulqy2UfO6yBCUIC8l1Dw_fe8YwZn9";
+
+const $ = id => document.getElementById(id);
+let db, actual = null, vista = "carpetas";
+
+function revisar({ data, error }) {
+  if (error) { alert(error.message); throw error; }
+  return data;
+}
+
+function mostrar(id) {
+  for (const s of document.querySelectorAll("section")) s.hidden = s.id !== id;
+  $("menu").hidden = id === "entrar" || id === "unirse";
+  vista = id;
+}
+
+function elemento(tipo, texto, clase) {
+  const e = document.createElement(tipo);
+  if (texto) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
+
+async function iniciar() {
+  const { data } = await db.auth.getSession();
+  if (!data.session) return mostrar("entrar");
+  const yo = revisar(await db.from("miembros").select("id").eq("id", data.session.user.id));
+  if (!yo.length) return mostrar("unirse");
+  mostrar("carpetas");
+  cargar();
+  db.channel("equipo")
+    .on("postgres_changes", { event: "*", schema: "public", table: "mensajes" }, cargar)
+    .on("postgres_changes", { event: "*", schema: "public", table: "carpetas" }, cargar)
+    .subscribe();
+}
+
+function cargar() {
+  if (vista === "carpetas") cargarCarpetas();
+  if (vista === "carpeta") cargarMensajes($("fotos"), actual.id);
+  if (vista === "chat") cargarMensajes($("mensajes"), null);
+}
+
+async function cargarCarpetas() {
+  const datos = revisar(await db.from("carpetas").select("*").order("nombre"));
+  $("lista").replaceChildren(...datos.map(c => {
+    const b = elemento("button", "📁 " + c.nombre, "gris");
+    b.onclick = () => abrir(c);
+    return b;
+  }));
+}
+
+function abrir(c) {
+  actual = c;
+  $("titulo").textContent = c.nombre;
+  $("info").value = c.info;
+  $("fotos").replaceChildren();
+  mostrar("carpeta");
+  cargar();
+}
+
+// En una carpeta: sus fotos. En el chat: mensajes y avisos de fotos.
+let turno = 0;
+async function cargarMensajes(caja, carpetaId) {
+  const miTurno = ++turno;
+  let consulta = db.from("mensajes")
+    .select("*, miembros(nombre), carpetas(nombre)")
+    .order("creado", { ascending: false }).limit(50);
+  if (carpetaId) consulta = consulta.eq("carpeta_id", carpetaId);
+  const datos = revisar(await consulta);
+
+  const rutas = datos.filter(m => m.foto).map(m => m.foto);
+  const enlaces = {};
+  if (rutas.length) {
+    for (const x of revisar(await db.storage.from("fotos").createSignedUrls(rutas, 3600)))
+      enlaces[x.path] = x.signedUrl;
+  }
+  if (miTurno !== turno) return;
+
+  caja.replaceChildren(...datos.reverse().map(m => {
+    const t = elemento("div", "", "tarjeta");
+    const cuando = new Date(m.creado).toLocaleString("es-US", { dateStyle: "medium", timeStyle: "short" });
+    t.append(elemento("div", m.miembros.nombre + " · " + cuando, "meta"));
+    if (m.texto) t.append(elemento("div", m.texto));
+    if (m.foto) {
+      if (!carpetaId) t.append(elemento("div", "📷 Subió una foto en " + m.carpetas.nombre));
+      const img = elemento("img");
+      img.src = enlaces[m.foto];
+      t.append(img);
+    }
+    return t;
+  }));
+}
+
+// Reduce la foto para ahorrar espacio
+async function reducir(archivo) {
+  const img = await createImageBitmap(archivo);
+  const escala = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const lienzo = document.createElement("canvas");
+  lienzo.width = img.width * escala;
+  lienzo.height = img.height * escala;
+  lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
+  return new Promise(ok => lienzo.toBlob(ok, "image/jpeg", 0.8));
+}
+
+$("btnEntrar").onclick = async () => {
+  revisar(await db.auth.signInWithPassword({ email: $("correo").value.trim(), password: $("clave").value }));
+  iniciar();
+};
+$("btnCrear").onclick = async () => {
+  revisar(await db.auth.signUp({ email: $("correo").value.trim(), password: $("clave").value }));
+  iniciar();
+};
+$("btnUnirse").onclick = async () => {
+  revisar(await db.rpc("unirse", { p_codigo: $("codigo").value.trim(), p_nombre: $("nombre").value.trim() }));
+  iniciar();
+};
+$("btnCarpeta").onclick = async () => {
+  const nombre = $("nuevaCarpeta").value.trim();
+  if (!nombre) return;
+  revisar(await db.from("carpetas").insert({ nombre }));
+  $("nuevaCarpeta").value = "";
+  cargar();
+};
+$("btnInfo").onclick = async () => {
+  actual.info = $("info").value;
+  revisar(await db.from("carpetas").update({ info: actual.info }).eq("id", actual.id));
+  alert("Guardado");
+};
+$("camara").onchange = async e => {
+  const archivo = e.target.files[0];
+  if (!archivo) return;
+  const destino = actual.id;
+  const ruta = destino + "/" + Date.now() + "-" + Math.random().toString(36).slice(2) + ".jpg";
+  revisar(await db.storage.from("fotos").upload(ruta, await reducir(archivo), { contentType: "image/jpeg" }));
+  revisar(await db.from("mensajes").insert({ carpeta_id: destino, foto: ruta }));
+  e.target.value = "";
+  cargar();
+};
+$("btnEnviar").onclick = async () => {
+  const texto = $("texto").value.trim();
+  if (!texto) return;
+  revisar(await db.from("mensajes").insert({ texto }));
+  $("texto").value = "";
+  cargar();
+};
+$("volver").onclick = $("irCarpetas").onclick = () => { mostrar("carpetas"); cargar(); };
+$("irChat").onclick = () => { mostrar("chat"); cargar(); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden) cargar(); });
+
+if (URL_PROYECTO.startsWith("PEGA")) {
+  alert("Falta pegar la URL y la llave de Supabase en el archivo.");
+} else {
+  db = supabase.createClient(URL_PROYECTO, LLAVE_PUBLICA);
+  iniciar();
+}
+</script>
+</body>
+</html>
