@@ -19,6 +19,13 @@ button,.boton{background:#0a6cff;color:#fff;border:0;display:block;text-align:ce
 .tarjeta img{width:100%;border-radius:8px;margin-top:6px}
 .meta{font-size:12px;color:#666}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;background:#fff;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.cuadricula{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.cuadricula button{padding:0;margin:0;background:none;color:#666;font-size:12px}
+.cuadricula img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:#ddd}
+.dia{font-size:15px;margin:14px 0 6px}
+#visor{position:fixed;inset:0;z-index:10;background:#000;color:#fff;display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px)}
+#visor img{flex:1;min-height:0;width:100%;object-fit:contain}
+#visor .rojo{background:#d70015}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -69,6 +76,13 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;background:#fff;
   <button id="irChat">💬 Chat</button>
 </nav>
 
+<div id="visor" hidden>
+  <button id="cerrarVisor" class="gris">Cerrar</button>
+  <img id="grande" alt="Foto">
+  <div id="pie"></div>
+  <button id="borrar" class="rojo">Borrar foto</button>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // PEGA AQUÍ los dos datos de tu proyecto de Supabase
@@ -76,7 +90,8 @@ const URL_PROYECTO = "https://ixdctpwckmxiltkyxcyf.supabase.co";
 const LLAVE_PUBLICA = "sb_publishable_vTulqy2UfO6yBCUIC8l1Dw_fe8YwZn9";
 
 const $ = id => document.getElementById(id);
-let db, actual = null, vista = "carpetas";
+let db, actual = null, vista = "carpetas", miId = null, abierta = null;
+const enlacesGuardados = new Map();
 
 function revisar({ data, error }) {
   if (error) { alert(error.message); throw error; }
@@ -101,6 +116,7 @@ async function iniciar() {
   if (!data.session) return mostrar("entrar");
   const yo = revisar(await db.from("miembros").select("id").eq("id", data.session.user.id));
   if (!yo.length) return mostrar("unirse");
+  miId = data.session.user.id;
   mostrar("carpetas");
   cargar();
   db.channel("equipo")
@@ -133,38 +149,88 @@ function abrir(c) {
   cargar();
 }
 
-// En una carpeta: sus fotos. En el chat: mensajes y avisos de fotos.
+// En una carpeta: cuadrícula por día. En el chat: mensajes y avisos de fotos.
+const fecha = m => new Date(m.creado).toLocaleString("es-US", { dateStyle: "medium", timeStyle: "short" });
+
+// Reutiliza los enlaces para no volver a descargar las fotos
+async function enlazar(datos) {
+  const faltan = datos.filter(m => m.foto && !(enlacesGuardados.get(m.foto)?.vence > Date.now())).map(m => m.foto);
+  if (!faltan.length) return;
+  for (const x of revisar(await db.storage.from("fotos").createSignedUrls(faltan, 3600)))
+    enlacesGuardados.set(x.path, { url: x.signedUrl, vence: Date.now() + 3000000 });
+}
+
+function miniatura(m) {
+  const img = elemento("img");
+  img.src = enlacesGuardados.get(m.foto)?.url;
+  img.loading = "lazy";
+  img.alt = "Foto de " + m.miembros.nombre;
+  return img;
+}
+
+function ver(m) {
+  abierta = m;
+  $("grande").src = enlacesGuardados.get(m.foto)?.url;
+  $("pie").textContent = m.miembros.nombre + " · " + fecha(m);
+  $("borrar").hidden = m.autor !== miId;
+  $("visor").hidden = false;
+}
+
 let turno = 0;
 async function cargarMensajes(caja, carpetaId) {
   const miTurno = ++turno;
   let consulta = db.from("mensajes")
     .select("*, miembros(nombre), carpetas(nombre)")
-    .order("creado", { ascending: false }).limit(50);
+    .order("creado", { ascending: false }).limit(carpetaId ? 300 : 50);
   if (carpetaId) consulta = consulta.eq("carpeta_id", carpetaId);
   const datos = revisar(await consulta);
-
-  const rutas = datos.filter(m => m.foto).map(m => m.foto);
-  const enlaces = {};
-  if (rutas.length) {
-    for (const x of revisar(await db.storage.from("fotos").createSignedUrls(rutas, 3600)))
-      enlaces[x.path] = x.signedUrl;
-  }
+  await enlazar(datos);
   if (miTurno !== turno) return;
+
+  if (carpetaId) {
+    // Línea de tiempo: lo más nuevo primero
+    const partes = [];
+    let dia = "", cuadricula;
+    for (const m of datos.filter(m => m.foto)) {
+      const suDia = new Date(m.creado).toLocaleDateString("es-US", { dateStyle: "full" });
+      if (suDia !== dia) {
+        dia = suDia;
+        cuadricula = elemento("div", "", "cuadricula");
+        partes.push(elemento("h2", dia, "dia"), cuadricula);
+      }
+      const boton = elemento("button");
+      const hora = new Date(m.creado).toLocaleTimeString("es-US", { timeStyle: "short" });
+      boton.append(miniatura(m), elemento("div", hora));
+      boton.onclick = () => ver(m);
+      cuadricula.append(boton);
+    }
+    caja.replaceChildren(...partes);
+    return;
+  }
 
   caja.replaceChildren(...datos.reverse().map(m => {
     const t = elemento("div", "", "tarjeta");
-    const cuando = new Date(m.creado).toLocaleString("es-US", { dateStyle: "medium", timeStyle: "short" });
-    t.append(elemento("div", m.miembros.nombre + " · " + cuando, "meta"));
+    t.append(elemento("div", m.miembros.nombre + " · " + fecha(m), "meta"));
     if (m.texto) t.append(elemento("div", m.texto));
     if (m.foto) {
-      if (!carpetaId) t.append(elemento("div", "📷 Subió una foto en " + m.carpetas.nombre));
-      const img = elemento("img");
-      img.src = enlaces[m.foto];
+      t.append(elemento("div", "📷 Subió una foto en " + m.carpetas.nombre));
+      const img = miniatura(m);
+      img.onclick = () => ver(m);
       t.append(img);
     }
     return t;
   }));
 }
+
+$("cerrarVisor").onclick = () => { $("visor").hidden = true; };
+$("borrar").onclick = async () => {
+  if (!confirm("¿Borrar esta foto? No se puede deshacer.")) return;
+  const borradas = revisar(await db.from("mensajes").delete().eq("id", abierta.id).select("id"));
+  if (!borradas.length) return alert("No se pudo borrar la foto.");
+  revisar(await db.storage.from("fotos").remove([abierta.foto]));
+  $("visor").hidden = true;
+  cargar();
+};
 
 // Reduce la foto para ahorrar espacio
 async function reducir(archivo) {
