@@ -84,9 +84,9 @@ button:disabled{opacity:.4}
 .tarea select,.tarea input[type=text]{width:100%;font-size:14px;padding:6px 8px;min-height:36px;margin:4px 0 0}
 .dos{display:flex;gap:8px}.dos>*{flex:1;min-width:0}
 .cantidad{flex:none!important;width:88px;text-align:right;font-weight:700}
-#cal,#pedir{position:fixed;inset:0;z-index:12;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+#cal,#pedir,#quien{position:fixed;inset:0;z-index:12;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
 #pedir{z-index:9}
-#cal .panel,#pedir .panel{width:100%;max-width:400px;max-height:100%;overflow:auto;margin:0}
+#cal .panel,#pedir .panel,#quien .panel{width:100%;max-width:400px;max-height:100%;overflow:auto;margin:0}
 .mes{display:flex;align-items:center;justify-content:space-between;text-transform:capitalize;font-weight:700}
 .mes button{width:48px;margin:0}
 .rejilla{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:8px 0}
@@ -123,7 +123,7 @@ button:disabled{opacity:.4}
 </section>
 
 <section id="carpetas" hidden>
-  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 12</div></header>
+  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 13</div></header>
   <button id="btnAvisos" class="gris">🔔 Activar notificaciones</button>
   <button id="btnAgregar">＋ Agregar apartamento</button>
   <div id="formulario" class="panel" hidden>
@@ -228,6 +228,15 @@ button:disabled{opacity:.4}
   </div>
 </div>
 
+<div id="quien" hidden>
+  <div class="panel">
+    <h2 class="sin">¿Quién realizó el Make Ready?</h2>
+    <input id="nombreQuien" placeholder="Nombre">
+    <button id="guardarQuien">Marcar como listo</button>
+    <button id="cancelarQuien" class="gris">Cancelar</button>
+  </div>
+</div>
+
 <div id="cal" hidden>
   <div class="panel">
     <h2 class="sin" id="calTitulo"></h2>
@@ -318,6 +327,41 @@ $("calQuitar").onclick = () => cerrarCalendario(null);
 const diaTrabajo = f => ![0, 6].includes(aFecha(f).getDay());   // sin sábado ni domingo
 const diaMudanza = f => ![0, 1].includes(aFecha(f).getDay());   // sin domingo ni lunes
 
+const tipo = t => t.texto.trim().toLowerCase();
+const esMakeReady = t => tipo(t) === "make ready";
+const esLimpieza = (t, opcion) => tipo(t) === "limpieza general" || (tipo(t) === "alfombra" && opcion === "Limpieza");
+const dosDias = t => ["pintura", "resurfacing"].includes(tipo(t));
+const permiteDomingo = (t, opcion) => tipo(t) === "pintura" || esLimpieza(t, opcion);
+// Inspección a más tardar 3 días antes de la mudanza (si cae fin de semana, el viernes)
+const limiteInspeccion = mudanza => {
+  let f = sumar(mudanza, -3);
+  while (!diaTrabajo(f)) f = sumar(f, -1);
+  return f;
+};
+// Días que ya tienen otra tarea: pintura y resurfacing ocupan también el siguiente
+function ocupados(otras) {
+  const dias = new Set();
+  for (const { t, limite } of otras) {
+    if (!limite) continue;
+    dias.add(limite);
+    if (dosDias(t)) dias.add(sumar(limite, 1));
+  }
+  return dias;
+}
+function elegirDiaTarea(t, opcion, actualFecha, otras, mudanza) {
+  const tomados = ocupados(otras);
+  const tope = mudanza ? limiteInspeccion(mudanza) : null;
+  const domingo = permiteDomingo(t, opcion);
+  const regla = (domingo ? "Sin sábados." : "Sin sábados ni domingos.") + " Los días ocupados están bloqueados."
+    + (dosDias(t) ? " Ocupa 2 días." : "") + (tope ? " Máximo " + corta(tope) + "." : "");
+  return elegirFecha(t.texto, regla, actualFecha, f => {
+    const d = aFecha(f).getDay();
+    if (d === 6 || (d === 0 && !domingo)) return false;
+    if (tomados.has(f) || (dosDias(t) && tomados.has(sumar(f, 1)))) return false;
+    return !tope || f <= tope;
+  });
+}
+
 // ---------- Datos ----------
 const esFinal = t => t.texto.trim().toLowerCase() === "inspección final";
 const conOpcion = t => ["alfombra", "piso"].includes(t.texto.trim().toLowerCase());
@@ -334,7 +378,20 @@ async function preguntar(c) {
   const usados = revisar(await db.from("tareas").select("encargado")).map(t => t.encargado).filter(Boolean);
   $("vendors").replaceChildren(...[...new Set(usados)].sort().map(v => new Option(v)));
   $("apto").textContent = c.nombre;
-  preguntas = tareas.filter(t => !t.hecha).map(t => {
+  const hechoMakeReady = tareas.some(x => esMakeReady(x) && x.hecha);
+  const faltaMakeReady = () => !hechoMakeReady && preguntas.some(q => esMakeReady(q.t) && q.lleva.checked);
+  // Candado de las limpiezas mientras el Make Ready no esté listo
+  const candados = () => {
+    for (const q of preguntas) {
+      if (!q.dos) continue;
+      const cerrado = faltaMakeReady() && esLimpieza(q.t, q.opcion?.value);
+      q.dos.hidden = cerrado;
+      q.nota.hidden = !cerrado;
+      if (cerrado) { q.fecha = null; q.boton.textContent = "📅 Fecha"; if (q.vendor) q.vendor.value = ""; }
+    }
+  };
+  preguntas = [];
+  for (const t of tareas.filter(t => !t.hecha)) {
     const q = { t, fecha: t.limite || null };
     const caja = elemento("div", "", "pregunta" + (esFinal(t) ? " final" : ""));
     const etiqueta = elemento("label");
@@ -342,7 +399,7 @@ async function preguntar(c) {
     q.lleva.type = "checkbox";
     q.lleva.checked = true;
     q.lleva.disabled = esFinal(t);
-    q.lleva.onchange = () => caja.classList.toggle("no", !q.lleva.checked);
+    q.lleva.onchange = () => { caja.classList.toggle("no", !q.lleva.checked); candados(); };
     etiqueta.append(q.lleva, elemento("span", t.texto));
     const campos = elemento("div", "", "campos");
     if (conOpcion(t)) {
@@ -356,28 +413,39 @@ async function preguntar(c) {
           q.lleva.onchange();
           avisar("La limpieza del piso va en Limpieza General.");
         }
+        candados();
       };
       campos.append(q.opcion);
     }
-    const dos = elemento("div", "", "dos");
-    q.vendor = elemento("input");
-    q.vendor.placeholder = "Vendor";
-    q.vendor.value = t.encargado || "";
-    q.vendor.setAttribute("list", "vendors");
-    q.vendor.setAttribute("aria-label", "Vendor de " + t.texto);
-    const boton = elemento("button", q.fecha ? "📅 " + corta(q.fecha) : "📅 Fecha", "gris");
-    boton.onclick = async () => {
-      const f = await elegirFecha(t.texto, "Sin sábados ni domingos.", q.fecha, diaTrabajo);
-      if (f === undefined) return;
-      q.fecha = f;
-      boton.textContent = f ? "📅 " + corta(f) : "📅 Fecha";
-    };
-    dos.append(q.vendor, boton);
-    campos.append(dos);
+    if (!esFinal(t)) {
+      q.dos = elemento("div", "", "dos");
+      if (!esMakeReady(t)) {
+        q.vendor = elemento("input");
+        q.vendor.placeholder = "Vendor";
+        q.vendor.value = t.encargado || "";
+        q.vendor.setAttribute("list", "vendors");
+        q.vendor.setAttribute("aria-label", "Vendor de " + t.texto);
+        q.dos.append(q.vendor);
+      }
+      q.boton = elemento("button", q.fecha ? "📅 " + corta(q.fecha) : "📅 Fecha", "gris");
+      q.boton.onclick = async () => {
+        const otras = [
+          ...preguntas.filter(x => x !== q && x.lleva.checked).map(x => ({ t: x.t, limite: x.fecha })),
+          ...tareas.filter(x => x.hecha).map(x => ({ t: x, limite: x.limite }))];
+        const f = await elegirDiaTarea(t, q.opcion?.value, q.fecha, otras, c.mudanza);
+        if (f === undefined) return;
+        q.fecha = f;
+        q.boton.textContent = f ? "📅 " + corta(f) : "📅 Fecha";
+      };
+      q.dos.append(q.boton);
+      q.nota = elemento("div", "🔒 Se asigna cuando el Make Ready esté listo", "meta");
+      campos.append(q.dos, q.nota);
+    }
     caja.append(etiqueta, campos);
     q.caja = caja;
-    return q;
-  });
+    preguntas.push(q);
+  }
+  candados();
   $("preguntas").replaceChildren(...preguntas.map(q => q.caja));
   $("asistente").hidden = false;
   $("asistente").scrollTop = 0;
@@ -385,15 +453,16 @@ async function preguntar(c) {
 $("guardarLista").onclick = async () => {
   $("guardarLista").disabled = true;
   try {
-    for (const q of preguntas) {
-      const tabla = db.from("tareas");
-      if (!q.lleva.checked) { revisar(await tabla.delete().eq("id", q.t.id)); continue; }
+    // Primero quita lo que no lleva (puede abrir el candado de las limpiezas)
+    for (const q of preguntas.filter(q => !q.lleva.checked)) {
+      revisar(await db.from("tareas").delete().eq("id", q.t.id));
+    }
+    for (const q of preguntas.filter(q => q.lleva.checked && !esFinal(q.t))) {
       const datos = {};
-      const vendor = q.vendor.value.trim();
-      if (vendor !== (q.t.encargado || "")) datos.encargado = vendor || null;
+      if (q.vendor && q.vendor.value.trim() !== (q.t.encargado || "")) datos.encargado = q.vendor.value.trim() || null;
       if (q.fecha !== (q.t.limite || null)) datos.limite = q.fecha;
       if (q.opcion && q.opcion.value !== (q.t.opcion || "")) datos.opcion = q.opcion.value || null;
-      if (Object.keys(datos).length) revisar(await tabla.update(datos).eq("id", q.t.id));
+      if (Object.keys(datos).length) revisar(await db.from("tareas").update(datos).eq("id", q.t.id));
     }
     $("asistente").hidden = true;
     cargar();
@@ -403,6 +472,23 @@ $("guardarLista").onclick = async () => {
 };
 $("btnPreguntas").onclick = () => preguntar(actual);
 $("luego").onclick = () => { $("asistente").hidden = true; };
+
+// ---------- Quién hizo el Make Ready ----------
+let tareaQuien = null;
+function preguntarQuien(id) {
+  cargar();
+  tareaQuien = id;
+  $("nombreQuien").value = "";
+  $("quien").hidden = false;
+  $("nombreQuien").focus();
+}
+$("guardarQuien").onclick = async () => {
+  const nombre = $("nombreQuien").value.trim();
+  if (!nombre) return alert("Escribe el nombre.");
+  $("quien").hidden = true;
+  cambiar("tareas", tareaQuien, { hecha: true, encargado: nombre });
+};
+$("cancelarQuien").onclick = () => { $("quien").hidden = true; };
 
 // ---------- Notificaciones push ----------
 const LLAVE_PUSH = "BAoR2sZ0IO5uPTUM2kxvjRR_EaoHlFtLsu6BHBQQkkKlcyzV4CMLSzN3SNswUZKSIIHY1Tl-vy7vS9BqGGPIMCQ";
@@ -467,23 +553,22 @@ function cargar() {
 function etiquetaEstado(estado) {
   return elemento("span", estado, { "En proceso": "sello proceso", "Listo": "sello listo" }[estado] || "sello");
 }
-function cuentas(c, inspeccion) {
+function cuentas(c) {
   const lista = [];
-  if (!c.cerrada && inspeccion) lista.push(elemento("span", falta("Inspección", inspeccion), "rojo-c"));
+  if (!c.cerrada && c.mudanza) lista.push(elemento("span", falta("Inspección", limiteInspeccion(c.mudanza)), "rojo-c"));
   if (c.mudanza) lista.push(elemento("span", falta("Mudanza", c.mudanza), "verde-c"));
   return lista;
 }
 
 async function cargarCarpetas() {
   const datos = revisar(await db.from("carpetas").select("*").order("nombre"));
-  const tareas = revisar(await db.from("tareas").select("carpeta_id, texto, limite"));
   datos.sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { numeric: true, sensitivity: "base" }));
   $("lista").replaceChildren(...datos.map(c => {
     const b = elemento("button", "", "fila");
     b.dataset.nombre = c.nombre.toLowerCase();
     const centro = elemento("div", "", "nombre");
     const linea = elemento("div", "", "cuenta");
-    linea.append(etiquetaEstado(c.estado), ...cuentas(c, tareas.find(t => t.carpeta_id === c.id && esFinal(t))?.limite));
+    linea.append(etiquetaEstado(c.estado), ...cuentas(c));
     centro.append(elemento("div", c.nombre), linea);
     b.append(elemento("span", "📁", "icono"), centro, elemento("span", "›", "flecha"));
     b.onclick = () => abrir(c);
@@ -525,18 +610,17 @@ async function cargarCarpeta() {
   await enlazar(fotos);
   if (miTurno !== turno) return;
 
-  const final = tareas.find(esFinal);
   $("estado").replaceChildren(etiquetaEstado(c.estado));
   $("datos").replaceChildren(...[["Floor plan", c.floor_plan], ["Bedrooms", c.cuartos], ["Bathrooms", c.banos], ["Floor", c.piso]]
     .map(([k, v]) => elemento("div", k + ": " + (v || "—"))));
-  $("cuentas").replaceChildren(...cuentas(c, final?.limite));
+  $("cuentas").replaceChildren(...cuentas(c));
   $("btnMudanza").textContent = c.mudanza ? "📅 Mudanza: " + corta(c.mudanza) : "📅 Agregar fecha de move in";
   $("btnMudanza").disabled = c.cerrada;
   for (const e of document.querySelectorAll(".abierto")) e.hidden = c.cerrada;
   if (c.cerrada) $("formMaterial").hidden = true;
 
   // No redibuja la lista mientras alguien está escribiendo un nombre
-  if (!document.activeElement?.matches("#tareas input[type=text]")) pintarTareas(c, tareas, final);
+  if (!document.activeElement?.matches("#tareas input[type=text]")) pintarTareas(c, tareas);
   $("tituloMateriales").textContent = c.cerrada ? "Materiales usados" : "Materiales para pedir";
   pintarMateriales(c, materiales);
   pintarFotos(fotos);
@@ -558,14 +642,16 @@ function botonQuitar(tabla, id) {
   return b;
 }
 
-function pintarTareas(c, tareas, final) {
+function pintarTareas(c, tareas) {
+  const faltaMakeReady = tareas.some(x => esMakeReady(x) && !x.hecha);
   $("cuenta").textContent = tareas.length ? "· " + tareas.filter(t => t.hecha).length + " de " + tareas.length : "";
   $("tareas").replaceChildren(...tareas.map(t => {
     const fila = elemento("div", "", "tarea" + (t.hecha ? " hecha" : "") + (esFinal(t) ? " final" : ""));
     const marca = elemento("input");
     marca.type = "checkbox";
     marca.checked = t.hecha;
-    marca.disabled = c.cerrada;
+    const bloqueada = faltaMakeReady && esLimpieza(t, t.opcion) && !t.hecha;
+    marca.disabled = c.cerrada || bloqueada;
     marca.setAttribute("aria-label", t.texto);
     marca.onchange = () => {
       if (marca.checked && conOpcion(t) && !t.opcion) {
@@ -576,6 +662,10 @@ function pintarTareas(c, tareas, final) {
         marca.checked = false;
         if (tareas.some(x => !x.hecha && x.id !== t.id)) return alert("Primero completa todas las tareas.");
         return pedirFotos(t.id);
+      }
+      if (marca.checked && esMakeReady(t)) {
+        marca.checked = false;
+        return preguntarQuien(t.id);
       }
       cambiar("tareas", t.id, { hecha: marca.checked });
     };
@@ -591,7 +681,11 @@ function pintarTareas(c, tareas, final) {
         op.value = t.opcion || "";
         op.disabled = t.hecha;
         op.onchange = async () => {
-          if (!esPiso(t) || op.value !== "Limpieza") return cambiar("tareas", t.id, { opcion: op.value || null });
+          if (!esPiso(t) || op.value !== "Limpieza") {
+            const datos = { opcion: op.value || null };
+            if (faltaMakeReady && esLimpieza(t, op.value)) datos.limite = datos.encargado = null;
+            return cambiar("tareas", t.id, datos);
+          }
           revisar(await db.from("tareas").delete().eq("id", t.id));
           avisar("La limpieza del piso va en Limpieza General.");
           cargar();
@@ -599,29 +693,34 @@ function pintarTareas(c, tareas, final) {
         centro.append(op);
       }
     }
-    if (!c.cerrada) {
-      const quien = elemento("input");
-      quien.type = "text";
-      quien.placeholder = "Vendor…";
-      quien.value = t.encargado || "";
-      quien.onchange = () => { quien.blur(); cambiar("tareas", t.id, { encargado: quien.value.trim() || null }); };
-      centro.append(quien);
-    } else if (t.encargado) centro.append(elemento("div", t.encargado, "meta"));
-    if (t.asignado_en) centro.append(elemento("div", "Asignado " + corta(t.asignado_en), "meta"));
+    if (bloqueada) centro.append(elemento("div", "🔒 Después del Make Ready", "meta"));
+    if (esMakeReady(t)) {
+      if (t.hecha && t.encargado) centro.append(elemento("div", "Realizado por " + t.encargado, "meta"));
+    } else if (!esFinal(t)) {
+      if (!c.cerrada && !bloqueada) {
+        const quien = elemento("input");
+        quien.type = "text";
+        quien.placeholder = "Vendor…";
+        quien.value = t.encargado || "";
+        quien.onchange = () => { quien.blur(); cambiar("tareas", t.id, { encargado: quien.value.trim() || null }); };
+        centro.append(quien);
+      } else if (t.encargado) centro.append(elemento("div", t.encargado, "meta"));
+    }
+    if (t.asignado_en && !esFinal(t)) centro.append(elemento("div", "Asignado " + corta(t.asignado_en), "meta"));
 
     const fechas = elemento("div", "", "fechas");
-    fechas.append(elemento("div", "Schedule"));
-    if (c.cerrada) fechas.append(elemento("div", corta(t.limite)));
-    else {
-      const b = elemento("button", t.limite ? corta(t.limite) : "Elegir fecha");
-      b.onclick = async () => {
-        const tope = esFinal(t) && c.mudanza ? sumar(c.mudanza, -3) : null;
-        const f = await elegirFecha(t.texto,
-          "Sin sábados ni domingos." + (tope ? " Máximo " + corta(tope) + " (3 días antes de la mudanza)." : ""),
-          t.limite, f => diaTrabajo(f) && (!tope || f <= tope));
-        if (f !== undefined) cambiar("tareas", t.id, { limite: f });
-      };
-      fechas.append(b);
+    if (!esFinal(t)) {
+      fechas.append(elemento("div", "Schedule"));
+      if (c.cerrada || bloqueada) fechas.append(elemento("div", corta(t.limite)));
+      else {
+        const b = elemento("button", t.limite ? corta(t.limite) : "Elegir fecha");
+        b.onclick = async () => {
+          const otras = tareas.filter(x => x.id !== t.id).map(x => ({ t: x, limite: x.limite }));
+          const f = await elegirDiaTarea(t, t.opcion, t.limite, otras, c.mudanza);
+          if (f !== undefined) cambiar("tareas", t.id, { limite: f });
+        };
+        fechas.append(b);
+      }
     }
     if (t.hecha) fechas.append(elemento("div", "Completed " + corta(iso(new Date(t.hecha_en)))));
 
@@ -770,8 +869,8 @@ async function crearPdf() {
   y += 3; escribir("Tareas", 13, true);
   for (const t of tareas) {
     escribir((t.hecha ? "[X] " : "[  ] ") + t.texto + (t.opcion ? " (" + t.opcion + ")" : "")
-      + (t.encargado ? " - Vendor: " + t.encargado : "")
-      + "   Schedule: " + (t.limite ? corta(t.limite) : "-")
+      + (t.encargado ? (esMakeReady(t) ? " - Realizado por " : " - Vendor: ") + t.encargado : "")
+      + (esFinal(t) ? "" : "   Schedule: " + (t.limite ? corta(t.limite) : "-"))
       + (t.hecha ? "   Completed: " + corta(iso(new Date(t.hecha_en))) : ""));
   }
   y += 3; escribir("Materiales usados", 13, true);
@@ -874,11 +973,12 @@ $("btnCarpeta").onclick = async () => {
 };
 $("btnMudanza").onclick = async () => {
   const c = actual;
-  const final = (await pedirTareas(c.id)).find(esFinal);
-  const minimo = final?.limite ? sumar(final.limite, 3) : null;
+  const ultimo = (await pedirTareas(c.id)).map(t => t.limite && (dosDias(t) ? sumar(t.limite, 1) : t.limite))
+    .filter(Boolean).sort().pop();
+  const minimo = [sumar(hoy(), 3), ultimo && sumar(ultimo, 3)].filter(Boolean).sort().pop();
   const f = await elegirFecha("Fecha de move in",
-    "Sin domingos ni lunes." + (minimo ? " Desde " + corta(minimo) + " (3 días después de la inspección)." : ""),
-    c.mudanza, f => diaMudanza(f) && (!minimo || f >= minimo));
+    "Sin domingos ni lunes. Desde " + corta(minimo) + " (3 días para la inspección).",
+    c.mudanza, f => diaMudanza(f) && f >= minimo);
   if (f !== undefined) cambiar("carpetas", c.id, { mudanza: f });
 };
 $("btnTarea").onclick = async () => {
@@ -925,6 +1025,17 @@ $("buscar").oninput = filtrar;
 $("volver").onclick = $("irCarpetas").onclick = () => { mostrar("carpetas"); cargar(); };
 $("irChat").onclick = () => { mostrar("chat"); cargar(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && miId) cargar(); });
+
+// Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
+const VERSION = 13;
+async function revisarVersion() {
+  try {
+    const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
+    const nueva = Number(texto.match(/const VERSION = (\d+);/)?.[1]);
+    if (nueva > VERSION && new URLSearchParams(location.search).get("v") !== String(nueva)) location.replace("?v=" + nueva);
+  } catch (e) {}
+}
+revisarVersion();
 
 db = supabase.createClient(URL_PROYECTO, LLAVE_PUBLICA);
 iniciar();
