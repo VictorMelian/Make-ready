@@ -1,0 +1,1497 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Make Ready">
+<title>Make Ready</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEa0lEQVR4Xu2dzXEUMRQGxxQR4AgIAi4EQQCQCWcyIQGC4EISROAcKNdQZr327urTSDPvfa/7rLU9Urs12vHP3bsPXxaA13jDtMAlkAOQA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoxzMevv3S59AW5PjPagZ+PIEc/zh1Aj9WkOORlzbgx7Isd8X/DulNCe6/f7K9p7hF6XLcNKP4LUhdOVrMWGkfaUZROdT1Vsd7UFGOvpXue1VqysmxZY23vDYjhU4rA5e2yBGmSjkGmlHnFrWEHGPNqHOE8ZdjhhlF/DCXY54ZFfxwlmO2GfZ+2MqxjxnefhgeZffU4gyzI65bOQ40w++IayXHsWb4bTE+ckQww8wPEznimOHkh4Mc0cyw8SP3aSWmFjZHmMTlSGFG6iNMVjmymJF6i0kpRy4z8vqRT46MZiT1I5kcec3I6EcmObKbkc6PHEdZDy3SHXETlMPSjBRH3OhyuJqRYosJLYe3GfH9iCtHBTOC+xFUjjpmRPYj3GmlmhaRjzCxylHcjGhHmEByYEa0LSaKHJhxSpDZCCFHkLkIRYQ5OV6OCLMQk8Nn5mA5Dr/+4Bw7P4cdZY+97HQc8rt0x5QDM1QOmbED5DjkOg3Yf972lmP/K3Ri59nbVY6dr82SPedwPzn2vCpvdpvJPU4ru11MNWYfYabLIZvx+U+1NX7Gz/fS5U/1Y+62IpsBIlNneKIcU79ueGLePE/fVlQefv9QX+LE/cevcS5nYjkgO8gBF0EOQA7QoRxAOUCHcgwm1Fl0I8gxktUMGz+QYxinTnj4gRxjeGmDgR/IMYBLHmT3Azm2ct2A1H4gxyZa1r5lTEyQo5/2VW8fGQrk6ERdb3V8BJCjh46VzvhzKsghU8SMZUEOkTpmIIdGKTOQQ6CaGZ5ydKziTTo+ZsY70DPcbkhnPBetaYZbOWY8Fy1rhpUcM56LVjbDR44Zz0WLm2Eix4znopjhIEfLKraMOUUd//hnqR1/izP3aaV9FWeMfMLSjNzlaF/vlZbxLWPOcDUjtxwdqzL87qTja0hE7m2lY20Gnms6PnsucsvRdyc45B0RezNybytb7gc3vpdawQwTObb0gzvQK6TfVkb1o5EizVjxkaOvHxKlzHCTY6of1cwwlGOSHwXN8JRjuB81zbCVY6AfZc1wlmOIH5XNMJdjox/FzfCXo9sPzCghR4cfmGH4JtgV2te7faQ9Vu+QXqdl1VvG1KGQHDf3F8w4422d74OV1YCzh7Fo8Srl5DhVBK5Ta1sBCeSAiyAHIAfoUA6gHKBDOYBygE64/0gNcWBbAbYV0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3T+Av1OidZwWbVYAAAAAElFTkSuQmCC">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEa0lEQVR4Xu2dzXEUMRQGxxQR4AgIAi4EQQCQCWcyIQGC4EISROAcKNdQZr327urTSDPvfa/7rLU9Urs12vHP3bsPXxaA13jDtMAlkAOQA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoxzMevv3S59AW5PjPagZ+PIEc/zh1Aj9WkOORlzbgx7Isd8X/DulNCe6/f7K9p7hF6XLcNKP4LUhdOVrMWGkfaUZROdT1Vsd7UFGOvpXue1VqysmxZY23vDYjhU4rA5e2yBGmSjkGmlHnFrWEHGPNqHOE8ZdjhhlF/DCXY54ZFfxwlmO2GfZ+2MqxjxnefhgeZffU4gyzI65bOQ40w++IayXHsWb4bTE+ckQww8wPEznimOHkh4Mc0cyw8SP3aSWmFjZHmMTlSGFG6iNMVjmymJF6i0kpRy4z8vqRT46MZiT1I5kcec3I6EcmObKbkc6PHEdZDy3SHXETlMPSjBRH3OhyuJqRYosJLYe3GfH9iCtHBTOC+xFUjjpmRPYj3GmlmhaRjzCxylHcjGhHmEByYEa0LSaKHJhxSpDZCCFHkLkIRYQ5OV6OCLMQk8Nn5mA5Dr/+4Bw7P4cdZY+97HQc8rt0x5QDM1QOmbED5DjkOg3Yf972lmP/K3Ri59nbVY6dr82SPedwPzn2vCpvdpvJPU4ru11MNWYfYabLIZvx+U+1NX7Gz/fS5U/1Y+62IpsBIlNneKIcU79ueGLePE/fVlQefv9QX+LE/cevcS5nYjkgO8gBF0EOQA7QoRxAOUCHcgwm1Fl0I8gxktUMGz+QYxinTnj4gRxjeGmDgR/IMYBLHmT3Azm2ct2A1H4gxyZa1r5lTEyQo5/2VW8fGQrk6ERdb3V8BJCjh46VzvhzKsghU8SMZUEOkTpmIIdGKTOQQ6CaGZ5ydKziTTo+ZsY70DPcbkhnPBetaYZbOWY8Fy1rhpUcM56LVjbDR44Zz0WLm2Eix4znopjhIEfLKraMOUUd//hnqR1/izP3aaV9FWeMfMLSjNzlaF/vlZbxLWPOcDUjtxwdqzL87qTja0hE7m2lY20Gnms6PnsucsvRdyc45B0RezNybytb7gc3vpdawQwTObb0gzvQK6TfVkb1o5EizVjxkaOvHxKlzHCTY6of1cwwlGOSHwXN8JRjuB81zbCVY6AfZc1wlmOIH5XNMJdjox/FzfCXo9sPzCghR4cfmGH4JtgV2te7faQ9Vu+QXqdl1VvG1KGQHDf3F8w4422d74OV1YCzh7Fo8Srl5DhVBK5Ta1sBCeSAiyAHIAfoUA6gHKBDOYBygE64/0gNcWBbAbYV0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3T+Av1OidZwWbVYAAAAAElFTkSuQmCC">
+<meta name="theme-color" content="#12355b">
+<style>
+:root{--marca:#12355b;--acento:#1668e3;--fondo:#f3f5f9;--tarjeta:#fff;--texto:#14181f;--suave:#687182;--borde:#e2e6ee}
+@media (prefers-color-scheme:dark){:root{--fondo:#0e1116;--tarjeta:#1a1f27;--texto:#f1f3f7;--suave:#9aa3b2;--borde:#2a313c}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:var(--fondo);color:var(--texto);
+ padding:0 16px calc(100px + env(safe-area-inset-bottom))}
+section{max-width:620px;margin:0 auto}
+h1{font-size:24px;margin:0;overflow-wrap:anywhere}
+.barra{margin:0 -16px 16px;padding:calc(env(safe-area-inset-top) + 18px) 16px 18px;background:var(--marca);color:#fff;border-radius:0 0 22px 22px}
+.barra .meta{color:#c5d3e6}
+input,textarea,select,button,.boton{font:inherit;font-size:16px;padding:13px 14px;border-radius:14px;border:1px solid var(--borde);width:100%;margin:5px 0;background:var(--tarjeta);color:var(--texto)}
+button,.boton{background:var(--acento);border:0;color:#fff;font-weight:600;display:block;text-align:center}
+button:active,.boton:active{opacity:.7}
+.gris{background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde)}
+.barra button{width:auto;margin:0 0 10px;padding:7px 14px;background:#ffffff26;border:0;color:#fff}
+.panel{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:12px;margin-bottom:16px}
+.panel input,.panel textarea{background:var(--fondo)}
+.fila{display:flex;align-items:center;gap:12px;text-align:left;background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde);border-radius:18px;margin:8px 0;overflow-wrap:anywhere}
+.fila .icono{font-size:24px;background:var(--fondo);border-radius:12px;padding:8px}
+.fila .nombre{flex:1;min-width:0}
+.fila .flecha{color:var(--suave);font-size:24px}
+.meta{font-size:12px;color:var(--suave);font-weight:400}
+.tarjeta{width:fit-content;max-width:85%;background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:10px 13px;margin:8px 0;overflow-wrap:anywhere}
+.tarjeta.mio{margin-left:auto;background:var(--acento);border-color:var(--acento);color:#fff}
+.tarjeta.mio .meta{color:#dbe7fc}
+.tarjeta img{display:block;width:120px;height:120px;object-fit:cover;border-radius:12px;margin-top:6px}
+.escribir{position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:6px 16px;background:var(--fondo)}
+.escribir button{width:auto;margin:5px 0}
+#mensajes{padding-bottom:70px}
+.camara{box-shadow:0 8px 20px #1668e355;font-size:18px;padding:16px}
+.cuadricula{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cuadricula button{padding:0;margin:0;background:none;color:var(--suave);font-size:12px;font-weight:400}
+.cuadricula img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:var(--borde)}
+.dia{font-size:13px;color:var(--suave);text-transform:uppercase;margin:18px 0 8px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;background:var(--tarjeta);border-top:1px solid var(--borde);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:none;color:var(--suave)}
+nav button.activo{background:var(--fondo);color:var(--acento)}
+#entrar,#unirse{padding-top:calc(env(safe-area-inset-top) + 60px);text-align:center;max-width:380px}
+.logo{width:96px;height:96px;border-radius:24px;margin-bottom:12px}
+#entrar h1,#unirse h1{margin-bottom:18px}
+#visor{position:fixed;inset:0;z-index:10;background:#000;color:#fff;display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px)}
+#visor img{flex:1;min-height:0;width:100%;object-fit:contain}
+#visor .rojo{background:#d70015;color:#fff;border:0}
+.sin{margin-top:0}
+.tarea{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--borde);overflow-wrap:anywhere}
+.tarea input{width:26px;height:26px;flex:none;margin:0;accent-color:#1a9e55}
+.tarea div{flex:1;min-width:0}
+.tarea.hecha .que{text-decoration:line-through;color:var(--suave)}
+.tarea button{width:auto;margin:0;padding:6px 10px;background:none;color:var(--suave)}
+select,input[type=date]{display:block;-webkit-appearance:none;appearance:none;min-height:48px}
+.asignar{display:flex;gap:6px}
+.asignar select,.asignar input{flex:1;min-width:0;font-size:14px;padding:6px 8px;min-height:36px;margin:4px 0 0}
+.sello{font-size:12px;border-radius:8px;padding:2px 8px;background:#ffe2a8;color:#6b4300}
+.sello.proceso{background:#cfe0ff;color:#0b3d91}
+.sello.listo{background:#c9efd6;color:#0d5c2c}
+.atrasada{color:#d70015}
+#pedir{position:fixed;inset:0;z-index:9;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+#pedir .panel{width:100%;max-width:420px}
+button:disabled{opacity:.4}
+#aviso{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:20;background:#1a9e55;color:#fff;padding:14px;border-radius:14px;font-weight:600;box-shadow:0 8px 20px #0005}
+.tarea.final{color:#d70015;font-weight:700;border:2px solid #d70015;border-radius:12px;padding:8px;margin-top:8px}
+.tarea.final .que{color:#d70015}
+.tarea.final input{accent-color:#d70015}
+.peligro{background:none;color:#d70015;border:1px solid #d70015;margin-top:28px}
+.cuenta{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.cuenta span{font-size:13px;font-weight:700;border-radius:10px;padding:5px 10px;color:#fff}
+.rojo-c{background:#d70015}.verde-c{background:#1a9e55}
+.fechas{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12px;flex:none;width:118px}
+.fechas button{width:100%;padding:6px 4px;margin:0;font-size:12px;background:var(--fondo);color:var(--texto);border:1px solid var(--borde)}
+.tarea .fechas div{flex:none;text-align:right}
+.tarea select,.tarea input[type=text]{width:100%;font-size:14px;padding:6px 8px;min-height:36px;margin:4px 0 0}
+.dos{display:flex;gap:8px}.dos>*{flex:1;min-width:0}
+.cantidad{flex:none!important;width:88px;text-align:right;font-weight:700}
+#cal,#pedir,#quien,#delDia{position:fixed;inset:0;z-index:12;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+#pedir{z-index:9}
+#cal .panel,#pedir .panel,#quien .panel,#delDia .panel{width:100%;max-width:400px;max-height:100%;overflow:auto;margin:0}
+.mes{display:flex;align-items:center;justify-content:space-between;font-weight:700}
+.mes>*::first-letter{text-transform:uppercase}
+.mes>*{display:inline-block}
+.mes button{width:48px;margin:0}
+.rejilla{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:8px 0}
+.rejilla b{font-size:12px;color:var(--suave)}
+.rejilla button{padding:9px 0;margin:0;border-radius:10px;background:var(--fondo);color:var(--texto)}
+.rejilla button.elegido{background:var(--acento);color:#fff}
+.rejilla button:disabled{background:none;opacity:.25}
+#asistente{position:fixed;inset:0;z-index:8;background:var(--fondo);overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
+#asistente>.panel{max-width:520px;margin:0 auto}
+.pregunta{border-bottom:1px solid var(--borde);padding:10px 0}
+.pregunta label{display:flex;gap:10px;align-items:center;font-weight:700}
+.pregunta label input{width:26px;height:26px;margin:0;flex:none}
+.pregunta.no .campos{display:none}
+.pregunta.final label{color:#d70015}
+nav{gap:4px;padding-left:8px;padding-right:8px}
+nav button{font-size:13px;padding-left:2px;padding-right:2px}
+#irChat{position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;padding:0;margin:0;font-size:26px;z-index:5;box-shadow:0 8px 20px #0006}
+body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+.evento{display:block;text-align:left;background:none;color:var(--texto);border-radius:0;border-bottom:1px solid var(--borde);font-weight:400;padding:10px 0;margin:0}
+.rejilla button small{display:block;font-size:9px;line-height:10px;height:10px;color:var(--acento)}
+.rejilla button.elegido small{color:#fff}
+.rejilla button.hay-mudanza{box-shadow:inset 0 0 0 2px #1a9e55}
+.rejilla button.es-hoy{font-weight:800;text-decoration:underline}
+.rejilla button.domingo{opacity:.35}
+#btnLimpiar{margin:0 0 8px}
+.marca h1{width:fit-content;margin:0 auto;text-align:center}
+.marca h1 small{display:block;text-align:right;font-size:12px;font-weight:400;color:#c5d3e6}
+#inicio{position:fixed;top:0;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));max-width:652px;padding:0 16px;display:flex;flex-direction:column}
+#inicio>.barra{margin-bottom:10px;padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:10px;flex:none}
+#eventosHome{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#quincena{flex:none;margin:8px 0;box-shadow:0 -4px 14px #0002}
+#quincena .rejilla{margin:4px 0}
+#quincena .rejilla button{padding:5px 0}
+#quincena>button{width:calc(100% - 66px);margin:4px 0 0;padding:11px}
+body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));width:50px;height:50px;font-size:22px}
+#pasoMateriales{position:fixed;inset:0;z-index:8;background:var(--fondo);overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
+#pasoMateriales>.panel{max-width:520px;margin:0 auto}
+#pasoMateriales h3{font-size:16px;margin:16px 0 4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<section id="entrar">
+  <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEa0lEQVR4Xu2dzXEUMRQGxxQR4AgIAi4EQQCQCWcyIQGC4EISROAcKNdQZr327urTSDPvfa/7rLU9Urs12vHP3bsPXxaA13jDtMAlkAOQA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoxzMevv3S59AW5PjPagZ+PIEc/zh1Aj9WkOORlzbgx7Isd8X/DulNCe6/f7K9p7hF6XLcNKP4LUhdOVrMWGkfaUZROdT1Vsd7UFGOvpXue1VqysmxZY23vDYjhU4rA5e2yBGmSjkGmlHnFrWEHGPNqHOE8ZdjhhlF/DCXY54ZFfxwlmO2GfZ+2MqxjxnefhgeZffU4gyzI65bOQ40w++IayXHsWb4bTE+ckQww8wPEznimOHkh4Mc0cyw8SP3aSWmFjZHmMTlSGFG6iNMVjmymJF6i0kpRy4z8vqRT46MZiT1I5kcec3I6EcmObKbkc6PHEdZDy3SHXETlMPSjBRH3OhyuJqRYosJLYe3GfH9iCtHBTOC+xFUjjpmRPYj3GmlmhaRjzCxylHcjGhHmEByYEa0LSaKHJhxSpDZCCFHkLkIRYQ5OV6OCLMQk8Nn5mA5Dr/+4Bw7P4cdZY+97HQc8rt0x5QDM1QOmbED5DjkOg3Yf972lmP/K3Ri59nbVY6dr82SPedwPzn2vCpvdpvJPU4ru11MNWYfYabLIZvx+U+1NX7Gz/fS5U/1Y+62IpsBIlNneKIcU79ueGLePE/fVlQefv9QX+LE/cevcS5nYjkgO8gBF0EOQA7QoRxAOUCHcgwm1Fl0I8gxktUMGz+QYxinTnj4gRxjeGmDgR/IMYBLHmT3Azm2ct2A1H4gxyZa1r5lTEyQo5/2VW8fGQrk6ERdb3V8BJCjh46VzvhzKsghU8SMZUEOkTpmIIdGKTOQQ6CaGZ5ydKziTTo+ZsY70DPcbkhnPBetaYZbOWY8Fy1rhpUcM56LVjbDR44Zz0WLm2Eix4znopjhIEfLKraMOUUd//hnqR1/izP3aaV9FWeMfMLSjNzlaF/vlZbxLWPOcDUjtxwdqzL87qTja0hE7m2lY20Gnms6PnsucsvRdyc45B0RezNybytb7gc3vpdawQwTObb0gzvQK6TfVkb1o5EizVjxkaOvHxKlzHCTY6of1cwwlGOSHwXN8JRjuB81zbCVY6AfZc1wlmOIH5XNMJdjox/FzfCXo9sPzCghR4cfmGH4JtgV2te7faQ9Vu+QXqdl1VvG1KGQHDf3F8w4422d74OV1YCzh7Fo8Srl5DhVBK5Ta1sBCeSAiyAHIAfoUA6gHKBDOYBygE64/0gNcWBbAbYV0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3T+Av1OidZwWbVYAAAAAElFTkSuQmCC" alt="">
+  <h1>Make Ready</h1>
+  <input id="correo" type="email" placeholder="Correo" autocomplete="email">
+  <input id="clave" type="password" placeholder="Contraseña (mínimo 6)">
+  <button id="btnEntrar">Entrar</button>
+  <button id="btnCrear" class="gris">Crear cuenta</button>
+</section>
+
+<section id="unirse" hidden>
+  <h1>Unirte al equipo</h1>
+  <input id="nombre" placeholder="Tu nombre">
+  <input id="codigo" placeholder="Código del equipo">
+  <button id="btnUnirse">Unirme</button>
+</section>
+
+<section id="inicio" hidden>
+  <header class="barra marca"><h1>Maintenance Tools<small>v.17</small></h1></header>
+  <div id="eventosHome">
+  <button id="btnAvisos" class="gris">🔔 Activar notificaciones</button>
+  <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
+  <div class="panel"><h2 class="dia sin">Próximos move in</h2><div id="mudanzas"></div></div>
+  </div>
+  <div class="panel" id="quincena">
+    <h2 class="dia sin" id="tituloQuincena"></h2>
+    <div class="rejilla" id="diasQuincena"></div>
+    <button id="btnAgenda">📅 Abrir calendario</button>
+  </div>
+</section>
+
+<section id="agenda" hidden>
+  <header class="barra"><button id="volverAgenda">‹ Home</button><h1>Calendario</h1></header>
+  <div class="panel">
+    <div class="mes"><button id="mesAntes" class="gris">‹</button><span id="mesAgenda"></span><button id="mesDespues" class="gris">›</button></div>
+    <div class="rejilla" id="diasAgenda"></div>
+  </div>
+  <div class="panel"><h2 class="dia sin">Día a día</h2><div id="eventos"></div></div>
+</section>
+
+<section id="vendors" hidden>
+  <header class="barra"><h1>Vendors</h1></header>
+  <div class="panel">
+    <input id="nombreVendor" placeholder="Nombre del vendor">
+    <input id="telVendor" type="tel" placeholder="Teléfono (opcional)">
+    <button id="btnVendor">＋ Agregar vendor</button>
+  </div>
+  <div id="listaVendors"></div>
+</section>
+
+<section id="vendor" hidden>
+  <header class="barra"><button id="volverVendor">‹ Vendors</button><h1 id="tituloVendor"></h1><div class="meta" id="telefono"></div></header>
+  <div class="panel"><h2 class="dia sin">Asignados</h2><div id="asignados"></div></div>
+  <div class="panel"><h2 class="dia sin">Completados</h2><div id="completados"></div></div>
+  <button id="btnBorrarVendor" class="peligro">Quitar vendor de la lista</button>
+</section>
+
+<section id="carpetas" hidden>
+  <header class="barra"><h1>Apartamentos</h1></header>
+  <button id="btnAgregar">＋ Agregar apartamento</button>
+  <div id="formulario" class="panel" hidden>
+    <input id="nuevaCarpeta" placeholder="Apartamento: 505B">
+    <input id="floorPlan" placeholder="Floor plan">
+    <div class="dos">
+      <select id="cuartos" aria-label="Bedrooms"><option value="">Bedrooms</option><option>1</option><option>2</option><option>3</option></select>
+      <select id="banos" aria-label="Bathrooms"><option value="">Bathrooms</option><option>1</option><option>2</option><option>2.5</option><option>3</option></select>
+    </div>
+    <select id="piso" aria-label="Floor"><option value="">Floor</option><option>1</option><option>2</option><option>3</option></select>
+    <button id="btnCarpeta">Crear</button>
+  </div>
+  <input id="buscar" type="search" placeholder="🔍 Buscar apartamento">
+  <div id="lista"></div>
+</section>
+
+<section id="carpeta" hidden>
+  <header class="barra"><button id="volver">‹ Apartamentos</button><h1 id="titulo"></h1></header>
+  <div class="panel">
+    <div id="estado"></div>
+    <div id="datos"></div>
+    <div id="cuentas" class="cuenta"></div>
+    <button id="btnMudanza" class="gris"></button>
+  </div>
+  <div class="panel">
+    <h2 class="dia sin">Lista de tareas <span id="cuenta"></span></h2>
+    <button id="btnPreguntas" class="gris abierto">📝 Llenar lista: vendor y fecha</button>
+    <div id="tareas"></div>
+    <div class="abierto">
+      <input id="nuevaTarea" placeholder="Nueva tarea">
+      <button id="btnTarea">＋ Agregar tarea</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2 class="dia sin" id="tituloMateriales">Materiales para pedir</h2>
+    <div id="materiales"></div>
+    <button id="btnMateriales" class="abierto">＋ Materiales</button>
+    <div id="formMaterial" hidden>
+      <div class="dos">
+        <input id="nuevoMaterial" list="sugerencias" placeholder="Vertical Blind 78x89">
+        <input id="cantidad" class="cantidad" type="number" min="1" inputmode="numeric" placeholder="Cant." aria-label="Cantidad">
+      </div>
+      <datalist id="sugerencias"></datalist>
+      <button id="btnMaterial">Agregar línea</button>
+    </div>
+  </div>
+  <label class="boton camara abierto">📷 Foto de DAÑOS
+    <input id="camaraDanos" type="file" accept="image/*" capture="environment" hidden>
+  </label>
+  <div id="fotos"></div>
+  <div id="zonaReporte">
+    <h2 class="sin" id="tituloReporte" hidden>✅ Apartamento listo</h2>
+    <button id="btnCompartir" hidden>📤 Abrir, compartir o guardar el PDF</button>
+    <button id="btnPdf" class="gris">📄 Crear reporte PDF</button>
+  </div>
+  <button id="btnEliminar" class="peligro" hidden>🗑 Eliminar apartamento</button>
+</section>
+
+<section id="chat" hidden>
+  <header class="barra"><h1>Chat del equipo</h1></header>
+  <button id="btnLimpiar" class="peligro" hidden>🧹 Limpiar chat</button>
+  <div id="mensajes"></div>
+  <div class="escribir"><input id="texto" placeholder="Escribe un mensaje"><button id="btnEnviar">Enviar</button></div>
+</section>
+
+<button id="irChat" aria-label="Chat del equipo" hidden>💬</button>
+<nav id="menu" hidden>
+  <button id="irInicio">🏠 Home</button>
+  <button id="irCarpetas">🏢 Apartamentos</button>
+  <button id="irVendors">👷 Vendors</button>
+</nav>
+
+<div id="aviso" role="status" hidden></div>
+<div id="visor" hidden>
+  <button id="cerrarVisor" class="gris">Cerrar</button>
+  <img id="grande" alt="Foto">
+  <div id="pie"></div>
+  <button id="borrar" class="rojo">Borrar foto</button>
+</div>
+
+<div id="pedir" hidden>
+  <div class="panel">
+    <h2 class="sin">Inspección final</h2>
+    <div id="pedirDanos">
+      <p>Toma fotos de los daños ya reparados:</p>
+      <div id="verDanos" class="cuadricula"></div>
+      <label class="boton">📷 Daños reparados <span id="nDanos"></span>
+        <input id="camaraReparado" type="file" accept="image/*" capture="environment" hidden>
+      </label>
+    </div>
+    <p>Toma fotos del apartamento completo:</p>
+    <label class="boton">📷 Apartamento completo <span id="nFinal"></span>
+      <input id="camaraFinal" type="file" accept="image/*" capture="environment" hidden>
+    </label>
+    <button id="terminar" disabled>✅ Terminar inspección</button>
+    <button id="cancelarPedir" class="gris">Cancelar</button>
+  </div>
+</div>
+
+<div id="asistente" hidden>
+  <div class="panel">
+    <h2 class="sin">Tareas de <span id="apto"></span></h2>
+    <p class="meta">Marca lo que lleva y pon vendor y fecha. Lo que no marques se quita de la lista.</p>
+    <div id="preguntas"></div>
+    <button id="guardarLista">Guardar lista</button>
+    <button id="luego" class="gris">Llenar después</button>
+  </div>
+</div>
+
+<div id="pasoMateriales" hidden>
+  <div class="panel">
+    <h2 class="sin">Materiales de <span id="aptoMat"></span></h2>
+    <h3>¿Lleva Blinds?</h3>
+    <div class="dos">
+      <input id="medidaBlind" list="sugerencias" placeholder="Medida: 78x89">
+      <input id="cantBlind" class="cantidad" type="number" min="1" inputmode="numeric" placeholder="Cant." aria-label="Cantidad de blinds">
+    </div>
+    <button id="btnBlind">＋ Agregar blinds</button>
+    <h3>Otros materiales</h3>
+    <div class="dos">
+      <input id="otroMaterial" list="sugerencias" placeholder="Material">
+      <input id="cantOtro" class="cantidad" type="number" min="1" inputmode="numeric" placeholder="Cant." aria-label="Cantidad">
+    </div>
+    <button id="btnOtro">＋ Agregar material</button>
+    <h3>Para pedir</h3>
+    <p class="meta">Marca cada uno cuando ya lo hayas pedido.</p>
+    <div id="listaPedir"></div>
+    <button id="finMateriales" class="gris">Terminar</button>
+  </div>
+</div>
+
+<div id="quien" hidden>
+  <div class="panel">
+    <h2 class="sin">¿Quién realizó el Make Ready?</h2>
+    <input id="nombreQuien" placeholder="Nombre">
+    <button id="guardarQuien">Marcar como listo</button>
+    <button id="cancelarQuien" class="gris">Cancelar</button>
+  </div>
+</div>
+
+<div id="delDia" hidden>
+  <div class="panel">
+    <h2 class="sin" id="tituloDia"></h2>
+    <div id="listaDia"></div>
+    <button id="cerrarDia" class="gris">Cerrar</button>
+  </div>
+</div>
+
+<div id="cal" hidden>
+  <div class="panel">
+    <h2 class="sin" id="calTitulo"></h2>
+    <div class="meta" id="calRegla"></div>
+    <div class="mes"><button id="antes" class="gris">‹</button><span id="mes"></span><button id="despues" class="gris">›</button></div>
+    <div class="rejilla" id="dias"></div>
+    <button id="calQuitar" class="gris">Quitar fecha</button>
+    <button id="calCerrar" class="gris">Cancelar</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script>
+const URL_PROYECTO = "https://ixdctpwckmxiltkyxcyf.supabase.co";
+const LLAVE_PUBLICA = "sb_publishable_vTulqy2UfO6yBCUIC8l1Dw_fe8YwZn9";
+
+const $ = id => document.getElementById(id);
+let db, actual = null, vista = "carpetas", miId = null, soyJefe = false, abierta = null, reporte = null;
+const enlacesGuardados = new Map();
+
+function revisar({ data, error }) {
+  if (error) { alert(error.message); throw error; }
+  return data;
+}
+function elemento(tipo, texto, clase) {
+  const e = document.createElement(tipo);
+  if (texto) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
+function mostrar(id) {
+  for (const s of document.querySelectorAll("section")) s.hidden = s.id !== id;
+  const fuera = id === "entrar" || id === "unirse";
+  $("menu").hidden = fuera;
+  $("irChat").hidden = fuera || id === "chat";
+  vista = id;
+  document.body.classList.toggle("home", id === "inicio");
+  $("irInicio").classList.toggle("activo", id === "inicio" || id === "agenda");
+  $("irCarpetas").classList.toggle("activo", id === "carpetas" || id === "carpeta");
+  $("irVendors").classList.toggle("activo", id === "vendors" || id === "vendor");
+}
+
+// ---------- Fechas ----------
+const iso = d => d.toLocaleDateString("en-CA");
+const hoy = () => iso(new Date());
+const aFecha = f => new Date(f + "T12:00");
+const corta = f => f ? f.slice(5, 7) + "/" + f.slice(8, 10) : "—";
+const sumar = (f, n) => { const d = aFecha(f); d.setDate(d.getDate() + n); return iso(d); };
+const faltan = f => Math.round((aFecha(f) - aFecha(hoy())) / 86400000);
+const fecha = m => new Date(m.creado).toLocaleString("es-US", { dateStyle: "medium", timeStyle: "short" });
+const falta = (que, f) => {
+  const n = faltan(f);
+  return que + (n > 1 ? ": faltan " + n + " días" : n === 1 ? ": mañana" : n === 0 ? ": hoy" : ": pasó hace " + -n + (n === -1 ? " día" : " días"));
+};
+
+// Calendario propio: los días no permitidos no se pueden tocar
+let calendario = null;
+function elegirFecha(titulo, regla, valor, permitido) {
+  return new Promise(listo => {
+    calendario = { valor, permitido, listo, mes: aFecha(valor || hoy()) };
+    calendario.mes.setDate(1);
+    $("calTitulo").textContent = titulo;
+    $("calRegla").textContent = regla;
+    $("calQuitar").hidden = !valor;
+    $("cal").hidden = false;
+    pintarMes();
+  });
+}
+function pintarMes() {
+  const m = calendario.mes;
+  $("mes").textContent = m.toLocaleDateString("es-US", { month: "long", year: "numeric" });
+  const celdas = ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"].map(d => elemento("b", d));
+  for (let i = 0; i < m.getDay(); i++) celdas.push(elemento("span"));
+  const total = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+  for (let n = 1; n <= total; n++) {
+    const f = iso(new Date(m.getFullYear(), m.getMonth(), n, 12));
+    const b = elemento("button", String(n), f === calendario.valor ? "elegido" : "");
+    b.dataset.f = f;
+    b.disabled = f < hoy() || !calendario.permitido(f);
+    b.onclick = () => cerrarCalendario(f);
+    celdas.push(b);
+  }
+  $("dias").replaceChildren(...celdas);
+}
+function cerrarCalendario(resultado) { $("cal").hidden = true; calendario.listo(resultado); }
+$("antes").onclick = () => { calendario.mes.setMonth(calendario.mes.getMonth() - 1); pintarMes(); };
+$("despues").onclick = () => { calendario.mes.setMonth(calendario.mes.getMonth() + 1); pintarMes(); };
+$("calCerrar").onclick = () => cerrarCalendario(undefined);
+$("calQuitar").onclick = () => cerrarCalendario(null);
+
+const diaTrabajo = f => ![0, 6].includes(aFecha(f).getDay());   // sin sábado ni domingo
+const diaMudanza = f => ![0, 1].includes(aFecha(f).getDay());   // sin domingo ni lunes
+
+const tipo = t => t.texto.trim().toLowerCase();
+const esMakeReady = t => tipo(t) === "make ready";
+const esLimpieza = (t, opcion) => tipo(t) === "limpieza general" || (tipo(t) === "alfombra" && opcion === "Limpieza");
+const dosDias = t => ["pintura", "resurfacing"].includes(tipo(t));
+// Sábado: solo pintura, limpieza general y trash out. Domingo: nada
+const permiteSabado = t => ["pintura", "limpieza general", "trash out"].includes(tipo(t));
+// Inspección a más tardar 3 días antes de la mudanza (si cae fin de semana, el viernes)
+const limiteInspeccion = mudanza => {
+  let f = sumar(mudanza, -3);
+  while (!diaTrabajo(f)) f = sumar(f, -1);
+  return f;
+};
+// Días que ya tienen otra tarea: pintura y resurfacing ocupan también el siguiente
+function ocupados(otras) {
+  const dias = new Set();
+  for (const { t, limite } of otras) {
+    if (!limite) continue;
+    dias.add(limite);
+    if (dosDias(t)) dias.add(sumar(limite, 1));
+  }
+  return dias;
+}
+function elegirDiaTarea(t, opcion, actualFecha, otras, mudanza) {
+  const tomados = ocupados(otras);
+  const tope = mudanza ? limiteInspeccion(mudanza) : null;
+  const sabado = permiteSabado(t);
+  const regla = (sabado ? "De lunes a sábado." : "De lunes a viernes.") + " Los días ocupados están bloqueados."
+    + (dosDias(t) ? " Ocupa 2 días." : "") + (tope ? " Máximo " + corta(tope) + "." : "");
+  return elegirFecha(t.texto, regla, actualFecha, f => {
+    const d = aFecha(f).getDay();
+    if (d === 0 || (d === 6 && !sabado)) return false;
+    if (tomados.has(f) || (dosDias(t) && tomados.has(sumar(f, 1)))) return false;
+    return !tope || f <= tope;
+  });
+}
+
+// ---------- Datos ----------
+const esFinal = t => t.texto.trim().toLowerCase() === "inspección final";
+const conOpcion = t => ["alfombra", "piso"].includes(t.texto.trim().toLowerCase());
+async function pedirTareas(id) {
+  const datos = revisar(await db.from("tareas").select("*, completo:miembros!hecha_por(nombre)").eq("carpeta_id", id).order("id"));
+  return datos.sort((a, b) => esFinal(a) - esFinal(b) || (b.creado || "").localeCompare(a.creado || "") || a.id - b.id);
+}
+const esPiso = t => t.texto.trim().toLowerCase() === "piso";
+
+// ---------- Preguntas al crear el apartamento ----------
+let preguntas = [];
+async function preguntar(c) {
+  const tareas = await pedirTareas(c.id);
+  await pedirVendores();
+  $("apto").textContent = c.nombre;
+  const hechoMakeReady = tareas.some(x => esMakeReady(x) && x.hecha);
+  const faltaMakeReady = () => !hechoMakeReady && preguntas.some(q => esMakeReady(q.t) && q.lleva.checked);
+  // Candado de las limpiezas mientras el Make Ready no esté listo
+  const candados = () => {
+    for (const q of preguntas) {
+      if (!q.dos) continue;
+      const cerrado = faltaMakeReady() && esLimpieza(q.t, q.opcion?.value);
+      q.dos.hidden = cerrado;
+      q.nota.hidden = !cerrado;
+      if (cerrado) { q.fecha = null; q.boton.textContent = "📅 Fecha"; if (q.vendor) q.vendor.value = ""; }
+    }
+  };
+  preguntas = [];
+  for (const t of tareas.filter(t => !t.hecha)) {
+    const q = { t, fecha: t.limite || null };
+    const caja = elemento("div", "", "pregunta" + (esFinal(t) ? " final" : ""));
+    const etiqueta = elemento("label");
+    q.lleva = elemento("input");
+    q.lleva.type = "checkbox";
+    q.lleva.checked = true;
+    q.lleva.disabled = esFinal(t);
+    q.lleva.onchange = () => { caja.classList.toggle("no", !q.lleva.checked); candados(); };
+    etiqueta.append(q.lleva, elemento("span", t.texto));
+    const campos = elemento("div", "", "campos");
+    if (conOpcion(t)) {
+      q.opcion = elemento("select");
+      q.opcion.setAttribute("aria-label", t.texto + ": limpieza o reemplazo");
+      q.opcion.append(new Option("Limpieza o reemplazo…", ""), new Option("Limpieza"), new Option("Reemplazo"));
+      q.opcion.value = t.opcion || "";
+      q.opcion.onchange = () => {
+        if (esPiso(t) && q.opcion.value === "Limpieza") {
+          q.lleva.checked = false;
+          q.lleva.onchange();
+          avisar("La limpieza del piso va en Limpieza General.");
+        }
+        candados();
+      };
+      campos.append(q.opcion);
+    }
+    if (!esFinal(t)) {
+      q.dos = elemento("div", "", "dos");
+      if (!esMakeReady(t)) {
+        q.vendor = selectorVendor(t.encargado, t.texto);
+        q.vendor.onchange = () => vendorElegido(q.vendor);
+        q.dos.append(q.vendor);
+      }
+      q.boton = elemento("button", q.fecha ? "📅 " + corta(q.fecha) : "📅 Fecha", "gris");
+      q.boton.onclick = async () => {
+        const otras = [
+          ...preguntas.filter(x => x !== q && x.lleva.checked).map(x => ({ t: x.t, limite: x.fecha })),
+          ...tareas.filter(x => x.hecha).map(x => ({ t: x, limite: x.limite }))];
+        const f = await elegirDiaTarea(t, q.opcion?.value, q.fecha, otras, c.mudanza);
+        if (f === undefined) return;
+        q.fecha = f;
+        q.boton.textContent = f ? "📅 " + corta(f) : "📅 Fecha";
+      };
+      q.dos.append(q.boton);
+      q.nota = elemento("div", "🔒 Se asigna cuando el Make Ready esté listo", "meta");
+      campos.append(q.dos, q.nota);
+    }
+    caja.append(etiqueta, campos);
+    q.caja = caja;
+    preguntas.push(q);
+  }
+  candados();
+  $("preguntas").replaceChildren(...preguntas.map(q => q.caja));
+  $("asistente").hidden = false;
+  $("asistente").scrollTop = 0;
+}
+$("guardarLista").onclick = async () => {
+  $("guardarLista").disabled = true;
+  try {
+    // Primero quita lo que no lleva (puede abrir el candado de las limpiezas)
+    for (const q of preguntas.filter(q => !q.lleva.checked)) {
+      revisar(await db.from("tareas").delete().eq("id", q.t.id));
+    }
+    for (const q of preguntas.filter(q => q.lleva.checked && !esFinal(q.t))) {
+      const datos = {};
+      if (q.vendor && q.vendor.value !== "+" && q.vendor.value !== (q.t.encargado || "")) datos.encargado = q.vendor.value || null;
+      if (q.fecha !== (q.t.limite || null)) datos.limite = q.fecha;
+      if (q.opcion && q.opcion.value !== (q.t.opcion || "")) datos.opcion = q.opcion.value || null;
+      if (Object.keys(datos).length) revisar(await db.from("tareas").update(datos).eq("id", q.t.id));
+    }
+    $("asistente").hidden = true;
+    cargar();
+    await abrirMateriales(actual);
+  } finally {
+    $("guardarLista").disabled = false;
+  }
+};
+$("btnPreguntas").onclick = () => preguntar(actual);
+$("luego").onclick = () => { $("asistente").hidden = true; };
+
+// ---------- Quién hizo el Make Ready ----------
+let tareaQuien = null;
+function preguntarQuien(id) {
+  cargar();
+  tareaQuien = id;
+  $("nombreQuien").value = "";
+  $("quien").hidden = false;
+  $("nombreQuien").focus();
+}
+$("guardarQuien").onclick = async () => {
+  const nombre = $("nombreQuien").value.trim();
+  if (!nombre) return alert("Escribe el nombre.");
+  $("quien").hidden = true;
+  cambiar("tareas", tareaQuien, { hecha: true, encargado: nombre });
+};
+$("cancelarQuien").onclick = () => { $("quien").hidden = true; };
+
+// ---------- Notificaciones push ----------
+const LLAVE_PUSH = "BAoR2sZ0IO5uPTUM2kxvjRR_EaoHlFtLsu6BHBQQkkKlcyzV4CMLSzN3SNswUZKSIIHY1Tl-vy7vS9BqGGPIMCQ";
+async function guardarSuscripcion() {
+  const registro = await navigator.serviceWorker.register("sw.js");
+  await navigator.serviceWorker.ready;
+  const bytes = Uint8Array.from(atob(LLAVE_PUSH.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+  const sub = await registro.pushManager.getSubscription()
+    || await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+  revisar(await db.from("suscripciones").upsert({ endpoint: sub.endpoint, usuario: miId, datos: sub.toJSON() }));
+}
+const hayPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+$("btnAvisos").onclick = async () => {
+  if (!hayPush()) return alert("En iPhone o iPad: primero toca Compartir → Agregar a inicio, abre la app desde ese ícono y vuelve a tocar este botón.");
+  try {
+    if (await Notification.requestPermission() !== "granted") return alert("Las notificaciones están bloqueadas. Actívalas en Ajustes del teléfono.");
+    await guardarSuscripcion();
+    $("btnAvisos").hidden = true;
+    avisar("🔔 Notificaciones activadas");
+  } catch (e) {
+    alert("No se pudieron activar: " + e.message);
+  }
+};
+
+let vendores = [];
+const pedirVendores = async () => (vendores = revisar(await db.from("vendores").select("*").order("nombre")));
+async function crearVendor(nombre, telefono) {
+  nombre = (nombre || "").trim();
+  if (!nombre) return null;
+  if (!vendores.some(v => v.nombre === nombre)) {
+    revisar(await db.from("vendores").insert({ nombre, telefono: telefono || null }));
+    await pedirVendores();
+  }
+  return nombre;
+}
+function selectorVendor(valor, etiqueta) {
+  const s = elemento("select");
+  s.setAttribute("aria-label", "Vendor de " + etiqueta);
+  const nombres = vendores.map(v => v.nombre);
+  if (valor && !nombres.includes(valor)) nombres.push(valor);
+  s.append(new Option("Vendor…", ""), ...nombres.map(n => new Option(n)), new Option("➕ Nuevo vendor", "+"));
+  s.value = valor || "";
+  return s;
+}
+// Si eligen "Nuevo vendor", pide el nombre y lo guarda
+async function vendorElegido(s) {
+  if (s.value !== "+") return s.value;
+  const nombre = await crearVendor(prompt("Nombre del nuevo vendor:"));
+  if (nombre) s.add(new Option(nombre), s.options.length - 1);
+  return (s.value = nombre || "");
+}
+const pedirMateriales = async id => revisar(await db.from("materiales").select("*").eq("carpeta_id", id).order("id"));
+
+let relojAviso;
+function avisar(texto) {
+  $("aviso").textContent = texto;
+  $("aviso").hidden = false;
+  clearTimeout(relojAviso);
+  relojAviso = setTimeout(() => { $("aviso").hidden = true; }, 6000);
+}
+
+async function iniciar() {
+  const { data } = await db.auth.getSession();
+  if (!data.session) return mostrar("entrar");
+  const yo = revisar(await db.from("miembros").select("*").eq("id", data.session.user.id));
+  if (!yo.length) return mostrar("unirse");
+  miId = data.session.user.id;
+  soyJefe = !!yo[0].jefe;
+  $("btnLimpiar").hidden = !soyJefe;
+  mostrar("inicio");
+  cargar();
+  if (hayPush() && Notification.permission === "granted") {
+    guardarSuscripcion().then(() => { $("btnAvisos").hidden = true; }).catch(() => {});
+  }
+  const canal = db.channel("equipo")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "mensajes" }, p => {
+      if (p.new.autor !== miId && p.new.texto) avisar(p.new.texto);
+    });
+  for (const table of ["mensajes", "carpetas", "tareas", "materiales", "vendores"])
+    canal.on("postgres_changes", { event: "*", schema: "public", table }, cargar);
+  canal.subscribe();
+}
+
+function cargar() {
+  if (vista === "inicio" || vista === "agenda") cargarInicio();
+  if (vista === "vendors" || vista === "vendor") cargarVendors();
+  if (vista === "carpetas") cargarCarpetas();
+  if (vista === "carpeta") cargarCarpeta();
+  if (vista === "chat") cargarChat();
+}
+
+function etiquetaEstado(estado) {
+  return elemento("span", estado, { "En proceso": "sello proceso", "Listo": "sello listo" }[estado] || "sello");
+}
+function cuentas(c) {
+  const lista = [];
+  if (!c.cerrada && c.mudanza) lista.push(elemento("span", falta("Inspección", limiteInspeccion(c.mudanza)), "rojo-c"));
+  if (c.mudanza) lista.push(elemento("span", falta("Mudanza", c.mudanza), "verde-c"));
+  return lista;
+}
+
+async function cargarCarpetas() {
+  const datos = revisar(await db.from("carpetas").select("*").order("nombre"));
+  datos.sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { numeric: true, sensitivity: "base" }));
+  $("lista").replaceChildren(...datos.map(c => {
+    const b = elemento("button", "", "fila");
+    b.dataset.nombre = c.nombre.toLowerCase();
+    const centro = elemento("div", "", "nombre");
+    const linea = elemento("div", "", "cuenta");
+    linea.append(etiquetaEstado(c.estado), ...cuentas(c));
+    centro.append(elemento("div", c.nombre), linea);
+    b.append(elemento("span", "🏢", "icono"), centro, elemento("span", "›", "flecha"));
+    b.onclick = () => abrir(c);
+    return b;
+  }));
+  filtrar();
+}
+function filtrar() {
+  const busca = $("buscar").value.trim().toLowerCase();
+  for (const b of $("lista").children) b.hidden = !b.dataset.nombre.includes(busca);
+}
+
+function abrir(c) {
+  actual = c;
+  reporte = null;
+  for (const id of ["tareas", "materiales", "fotos", "datos", "cuentas", "estado"]) $(id).replaceChildren();
+  $("cuenta").textContent = "";
+  for (const id of ["nuevaTarea", "nuevoMaterial", "cantidad"]) $(id).value = "";
+  $("titulo").textContent = c.nombre;
+  $("btnCompartir").hidden = true;
+  ubicarReporte(c);
+  $("formMaterial").hidden = true;
+  $("btnEliminar").hidden = !soyJefe;
+  mostrar("carpeta");
+  scrollTo(0, 0);
+  cargar();
+}
+
+// Cuando está Listo, el reporte pasa a la parte de arriba
+function ubicarReporte(c) {
+  const zona = $("zonaReporte");
+  if (c.cerrada) $("carpeta").querySelector("header").after(zona);
+  else $("btnEliminar").before(zona);
+  zona.className = c.cerrada ? "panel" : "";
+  $("tituloReporte").hidden = !c.cerrada;
+  if ($("btnPdf").textContent !== "Creando PDF…") $("btnPdf").textContent = textoPdf();
+}
+
+let turno = 0;
+async function cargarCarpeta() {
+  const miTurno = ++turno, id = actual.id;
+  const [c] = revisar(await db.from("carpetas").select("*").eq("id", id));
+  if (miTurno !== turno) return;
+  if (!c) { mostrar("carpetas"); return cargar(); }
+  actual = c;
+  await pedirVendores();
+  const tareas = await pedirTareas(id);
+  const materiales = await pedirMateriales(id);
+  const fotos = revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", id)
+    .order("creado", { ascending: false })).filter(m => m.foto);
+  await enlazar(fotos);
+  if (miTurno !== turno) return;
+
+  $("estado").replaceChildren(etiquetaEstado(c.estado));
+  $("datos").replaceChildren(...[["Floor plan", c.floor_plan], ["Bedrooms", c.cuartos], ["Bathrooms", c.banos], ["Floor", c.piso]]
+    .map(([k, v]) => elemento("div", k + ": " + (v || "—"))));
+  $("cuentas").replaceChildren(...cuentas(c));
+  $("btnMudanza").textContent = c.mudanza ? "📅 Mudanza: " + corta(c.mudanza) : "📅 Agregar fecha de move in";
+  $("btnMudanza").disabled = c.cerrada;
+  for (const e of document.querySelectorAll(".abierto")) e.hidden = c.cerrada;
+  if (c.cerrada) $("formMaterial").hidden = true;
+  ubicarReporte(c);
+
+  // No redibuja la lista mientras alguien está escribiendo un nombre
+  if (!document.activeElement?.matches("#tareas input[type=text]")) pintarTareas(c, tareas);
+  $("tituloMateriales").textContent = c.cerrada ? "Materiales usados" : "Materiales para pedir";
+  pintarMateriales(c, materiales);
+  pintarFotos(fotos);
+}
+
+async function cambiar(tabla, id, datos) {
+  const r = await db.from(tabla).update(datos).eq("id", id);
+  if (r.error) alert(r.error.message);
+  cargar();
+}
+function botonQuitar(tabla, id) {
+  const b = elemento("button", "✕");
+  b.setAttribute("aria-label", "Borrar");
+  b.onclick = async () => {
+    if (!confirm("¿Borrar de la lista?")) return;
+    revisar(await db.from(tabla).delete().eq("id", id));
+    cargar();
+  };
+  return b;
+}
+
+function pintarTareas(c, tareas) {
+  const faltaMakeReady = tareas.some(x => esMakeReady(x) && !x.hecha);
+  $("cuenta").textContent = tareas.length ? "· " + tareas.filter(t => t.hecha).length + " de " + tareas.length : "";
+  $("tareas").replaceChildren(...tareas.map(t => {
+    const fila = elemento("div", "", "tarea" + (t.hecha ? " hecha" : "") + (esFinal(t) ? " final" : ""));
+    const marca = elemento("input");
+    marca.type = "checkbox";
+    marca.checked = t.hecha;
+    const bloqueada = faltaMakeReady && esLimpieza(t, t.opcion) && !t.hecha;
+    marca.disabled = c.cerrada || bloqueada;
+    marca.setAttribute("aria-label", t.texto);
+    marca.onchange = () => {
+      if (marca.checked && conOpcion(t) && !t.opcion) {
+        marca.checked = false;
+        return alert("Primero elige Limpieza o Reemplazo.");
+      }
+      if (marca.checked && esFinal(t)) {
+        marca.checked = false;
+        if (tareas.some(x => !x.hecha && x.id !== t.id)) return alert("Primero completa todas las tareas.");
+        return pedirFotos(t.id);
+      }
+      if (marca.checked && esMakeReady(t)) {
+        marca.checked = false;
+        return preguntarQuien(t.id);
+      }
+      cambiar("tareas", t.id, { hecha: marca.checked });
+    };
+
+    const centro = elemento("div");
+    centro.append(elemento("div", t.texto, "que"));
+    if (conOpcion(t)) {
+      if (c.cerrada) centro.append(elemento("div", t.opcion || "", "meta"));
+      else {
+        const op = elemento("select");
+        op.setAttribute("aria-label", t.texto + ": limpieza o reemplazo");
+        op.append(new Option("Elegir…", ""), new Option("Limpieza"), new Option("Reemplazo"));
+        op.value = t.opcion || "";
+        op.disabled = t.hecha;
+        op.onchange = async () => {
+          if (!esPiso(t) || op.value !== "Limpieza") {
+            const datos = { opcion: op.value || null };
+            if (faltaMakeReady && esLimpieza(t, op.value)) datos.limite = datos.encargado = null;
+            return cambiar("tareas", t.id, datos);
+          }
+          revisar(await db.from("tareas").delete().eq("id", t.id));
+          avisar("La limpieza del piso va en Limpieza General.");
+          cargar();
+        };
+        centro.append(op);
+      }
+    }
+    if (bloqueada) centro.append(elemento("div", "🔒 Después del Make Ready", "meta"));
+    if (esMakeReady(t)) {
+      if (t.hecha && t.encargado) centro.append(elemento("div", "Realizado por " + t.encargado, "meta"));
+    } else if (!esFinal(t)) {
+      if (!c.cerrada && !bloqueada) {
+        const quien = selectorVendor(t.encargado, t.texto);
+        quien.onchange = async () => cambiar("tareas", t.id, { encargado: (await vendorElegido(quien)) || null });
+        centro.append(quien);
+      } else if (t.encargado) centro.append(elemento("div", t.encargado, "meta"));
+    }
+    if (t.asignado_en && !esFinal(t)) centro.append(elemento("div", "Asignado " + corta(t.asignado_en), "meta"));
+
+    const fechas = elemento("div", "", "fechas");
+    if (!esFinal(t)) {
+      fechas.append(elemento("div", "Schedule"));
+      if (c.cerrada || bloqueada) fechas.append(elemento("div", corta(t.limite)));
+      else {
+        const b = elemento("button", t.limite ? corta(t.limite) : "Elegir fecha");
+        b.onclick = async () => {
+          const otras = tareas.filter(x => x.id !== t.id).map(x => ({ t: x, limite: x.limite }));
+          const f = await elegirDiaTarea(t, t.opcion, t.limite, otras, c.mudanza);
+          if (f !== undefined) cambiar("tareas", t.id, { limite: f });
+        };
+        fechas.append(b);
+      }
+    }
+    if (t.hecha) fechas.append(elemento("div", "Completed " + corta(iso(new Date(t.hecha_en)))));
+
+    fila.append(marca, centro, fechas);
+    if (!c.cerrada && !esFinal(t)) fila.append(botonQuitar("tareas", t.id));
+    return fila;
+  }));
+}
+
+function filaMaterial(c, m, refrescar) {
+  const fila = elemento("div", "", "tarea" + (m.comprado ? " hecha" : ""));
+  const marca = elemento("input");
+  marca.type = "checkbox";
+  marca.checked = !!m.comprado;
+  marca.disabled = c.cerrada;
+  marca.setAttribute("aria-label", "Pedido: " + m.texto);
+  marca.onchange = async () => {
+    const r = await db.from("materiales").update({ comprado: marca.checked }).eq("id", m.id);
+    if (r.error) alert(r.error.message);
+    refrescar();
+  };
+  const centro = elemento("div");
+  centro.append(elemento("div", m.texto, "que"), elemento("div", m.comprado ? "Pedido" : "Por pedir", "meta"));
+  fila.append(marca, centro, elemento("div", String(m.cantidad), "cantidad"));
+  if (!c.cerrada) {
+    const quitar = elemento("button", "✕");
+    quitar.setAttribute("aria-label", "Borrar");
+    quitar.onclick = async () => {
+      if (!confirm("¿Borrar de la lista?")) return;
+      revisar(await db.from("materiales").delete().eq("id", m.id));
+      refrescar();
+    };
+    fila.append(quitar);
+  }
+  return fila;
+}
+function pintarMateriales(c, materiales) {
+  $("materiales").replaceChildren(...materiales.map(m => filaMaterial(c, m, cargar)));
+}
+
+// ---------- Paso de materiales al llenar la lista ----------
+let aptoMateriales = null;
+async function pintarPedir() {
+  const c = aptoMateriales;
+  const lista = await pedirMateriales(c.id);
+  $("listaPedir").replaceChildren(...(lista.length ? lista.map(m => filaMaterial(c, m, pintarPedir))
+    : [vacio("Todavía no hay materiales.")]));
+}
+async function sugerirMateriales() {
+  const usados = revisar(await db.from("materiales").select("texto"));
+  $("sugerencias").replaceChildren(...[...new Set(usados.map(m => m.texto))].sort().map(t => new Option(t)));
+}
+async function abrirMateriales(c) {
+  aptoMateriales = c;
+  $("aptoMat").textContent = c.nombre;
+  for (const id of ["medidaBlind", "cantBlind", "otroMaterial", "cantOtro"]) $(id).value = "";
+  $("listaPedir").replaceChildren();
+  $("pasoMateriales").hidden = false;
+  $("pasoMateriales").scrollTop = 0;
+  await pintarPedir();
+  await sugerirMateriales();
+}
+async function agregarPedir(texto, campoCantidad, limpiar) {
+  const cantidad = parseInt($(campoCantidad).value || "1", 10);
+  if (!texto || !(cantidad > 0)) return alert("Escribe el material y la cantidad.");
+  revisar(await db.from("materiales").insert({ carpeta_id: aptoMateriales.id, texto, cantidad }));
+  $(limpiar).value = $(campoCantidad).value = "";
+  await pintarPedir();
+  cargar();
+}
+$("btnBlind").onclick = () => {
+  const medida = $("medidaBlind").value.trim();
+  // Si eligen una sugerencia que ya dice Blinds, no lo repite
+  const texto = /blind/i.test(medida) ? medida : "Blinds " + medida;
+  agregarPedir(medida && texto, "cantBlind", "medidaBlind");
+};
+$("btnOtro").onclick = () => agregarPedir($("otroMaterial").value.trim(), "cantOtro", "otroMaterial");
+$("finMateriales").onclick = () => { $("pasoMateriales").hidden = true; cargar(); };
+
+// ---------- Fotos ----------
+const GRUPOS = [["antes", "Daños"], ["despues", "Daños reparados"], ["final", "Apartamento completo"], [null, "Otras fotos"]];
+async function enlazar(datos) {
+  const nuevas = datos.filter(m => m.foto && !(enlacesGuardados.get(m.foto)?.vence > Date.now())).map(m => m.foto);
+  if (!nuevas.length) return;
+  for (const x of revisar(await db.storage.from("fotos").createSignedUrls(nuevas, 3600)))
+    enlacesGuardados.set(x.path, { url: x.signedUrl, vence: Date.now() + 3000000 });
+}
+function miniatura(m) {
+  const b = elemento("button");
+  const img = elemento("img");
+  img.src = enlacesGuardados.get(m.foto)?.url;
+  img.loading = "lazy";
+  img.alt = "Foto de " + m.miembros.nombre;
+  b.append(img, elemento("div", fecha(m)));
+  b.onclick = () => ver(m);
+  return b;
+}
+function pintarFotos(fotos) {
+  const partes = [];
+  for (const [tipo, titulo] of GRUPOS) {
+    const grupo = fotos.filter(m => (m.tipo || null) === tipo);
+    if (!grupo.length) continue;
+    const rejilla = elemento("div", "", "cuadricula");
+    rejilla.append(...grupo.map(miniatura));
+    partes.push(elemento("h2", titulo, "dia"), rejilla);
+  }
+  $("fotos").replaceChildren(...partes);
+}
+function ver(m) {
+  abierta = m;
+  $("grande").src = enlacesGuardados.get(m.foto)?.url;
+  $("pie").textContent = m.miembros.nombre + " · " + fecha(m);
+  $("borrar").hidden = m.autor !== miId || actual.cerrada;
+  $("visor").hidden = false;
+}
+$("cerrarVisor").onclick = () => { $("visor").hidden = true; };
+$("borrar").onclick = async () => {
+  if (!confirm("¿Borrar esta foto? No se puede deshacer.")) return;
+  const borradas = revisar(await db.from("mensajes").delete().eq("id", abierta.id).select("id"));
+  if (!borradas.length) return alert("No se pudo borrar la foto.");
+  revisar(await db.storage.from("fotos").remove([abierta.foto]));
+  $("visor").hidden = true;
+  cargar();
+};
+async function reducir(archivo) {
+  const img = await createImageBitmap(archivo);
+  const escala = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const lienzo = document.createElement("canvas");
+  lienzo.width = img.width * escala;
+  lienzo.height = img.height * escala;
+  lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
+  return new Promise(ok => lienzo.toBlob(ok, "image/jpeg", 0.8));
+}
+async function subirFoto(e, tipo) {
+  const archivo = e.target.files[0];
+  if (!archivo) return false;
+  const destino = actual.id;
+  const ruta = destino + "/" + Date.now() + "-" + Math.random().toString(36).slice(2) + ".jpg";
+  revisar(await db.storage.from("fotos").upload(ruta, await reducir(archivo), { contentType: "image/jpeg" }));
+  revisar(await db.from("mensajes").insert({ carpeta_id: destino, foto: ruta, tipo }));
+  e.target.value = "";
+  cargar();
+  return true;
+}
+$("camaraDanos").onchange = e => subirFoto(e, "antes");
+
+// ---------- Inspección final ----------
+let inspeccion = null;
+function estadoInspeccion() {
+  $("nDanos").textContent = inspeccion.despues ? "(" + inspeccion.despues + ")" : "";
+  $("nFinal").textContent = inspeccion.final ? "(" + inspeccion.final + ")" : "";
+  $("terminar").disabled = !inspeccion.final || (inspeccion.hayDanos && !inspeccion.despues);
+}
+async function pedirFotos(tareaId) {
+  const fotos = revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", actual.id)).filter(m => m.foto);
+  await enlazar(fotos);
+  const danos = fotos.filter(m => m.tipo === "antes");
+  inspeccion = { tareaId, hayDanos: danos.length > 0,
+    despues: fotos.filter(m => m.tipo === "despues").length, final: fotos.filter(m => m.tipo === "final").length };
+  $("pedirDanos").hidden = !danos.length;
+  $("verDanos").replaceChildren(...danos.map(miniatura));
+  estadoInspeccion();
+  $("pedir").hidden = false;
+}
+async function fotoInspeccion(e, tipo) {
+  if (await subirFoto(e, tipo)) { inspeccion[tipo]++; estadoInspeccion(); }
+}
+$("camaraReparado").onchange = e => fotoInspeccion(e, "despues");
+$("camaraFinal").onchange = e => fotoInspeccion(e, "final");
+$("terminar").onclick = async () => {
+  revisar(await db.from("tareas").update({ hecha: true }).eq("id", inspeccion.tareaId));
+  $("pedir").hidden = true;
+  actual.cerrada = true;
+  actual.estado = "Listo";
+  ubicarReporte(actual);
+  scrollTo(0, 0);
+  cargar();
+  avisar("✅ " + actual.nombre + " listo. Creando el reporte PDF…");
+  await generarReporte();
+};
+$("cancelarPedir").onclick = () => { $("pedir").hidden = true; };
+
+// ---------- Reporte PDF ----------
+async function crearPdf() {
+  const [c] = revisar(await db.from("carpetas").select("*").eq("id", actual.id));
+  const tareas = (await pedirTareas(c.id)).sort((a, b) => esFinal(a) - esFinal(b)
+    || (a.limite || "9999").localeCompare(b.limite || "9999") || a.id - b.id);
+  const materiales = await pedirMateriales(c.id);
+  const fotos = revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", c.id).order("creado")).filter(m => m.foto);
+  await enlazar(fotos);
+
+  const pdf = new jspdf.jsPDF({ unit: "mm", format: "letter" });
+  const limpio = t => String(t ?? "").replace(/[^\x20-\xff\n]/g, " ");
+  const AZUL = [18, 53, 91], GRIS = [110, 118, 132], LINEA = [214, 219, 228], FONDO = [243, 245, 249], VERDE = [20, 122, 70], AMBAR = [176, 112, 0];
+  const X = 16, ANCHO = 184, FIN = 260;
+  let y = 0;
+  const dia = v => v ? (v.length === 10 ? aFecha(v) : new Date(v)).toLocaleDateString("es-US", { month: "2-digit", day: "2-digit", year: "numeric" }) : "-";
+  const letra = (tamano, negrita, color = [20, 24, 31]) => {
+    pdf.setFontSize(tamano);
+    pdf.setFont("helvetica", negrita ? "bold" : "normal");
+    pdf.setTextColor(...color);
+  };
+  const espacio = alto => { if (y + alto <= FIN) return false; pdf.addPage(); y = 22; return true; };
+  const seccion = (titulo, minimo = 20) => {
+    y += 5;
+    espacio(minimo);
+    letra(11, true, AZUL);
+    pdf.text(limpio(titulo).toUpperCase(), X, y);
+    pdf.setDrawColor(...AZUL); pdf.setLineWidth(0.6);
+    pdf.line(X, y + 2, X + ANCHO, y + 2);
+    y += 4;
+  };
+  const tabla = (columnas, filas) => {
+    const cabeza = () => {
+      pdf.setFillColor(...FONDO);
+      pdf.rect(X, y, ANCHO, 7, "F");
+      letra(8, true, GRIS);
+      let x = X;
+      for (const [titulo, ancho] of columnas) { pdf.text(titulo.toUpperCase(), x + 2, y + 4.8); x += ancho; }
+      y += 7;
+    };
+    espacio(16);
+    cabeza();
+    for (const fila of filas) {
+      letra(9, false);
+      const celdas = fila.map((v, i) => pdf.splitTextToSize(limpio(v), columnas[i][1] - 4));
+      const alto = Math.max(...celdas.map(l => l.length)) * 4 + 3.5;
+      if (espacio(alto)) cabeza();
+      letra(9, false);
+      let x = X;
+      celdas.forEach((lineas, i) => { pdf.text(lineas, x + 2, y + 4.8); x += columnas[i][1]; });
+      y += alto;
+      pdf.setDrawColor(...LINEA); pdf.setLineWidth(0.2);
+      pdf.line(X, y, X + ANCHO, y);
+    }
+  };
+
+  // Membrete
+  const titulo = c.cerrada ? "Reporte final de Make Ready" : "Reporte de avance de Make Ready";
+  const numero = "MR-" + c.nombre.replace(/[^A-Za-z0-9]/g, "") + "-" + hoy().replace(/-/g, "");
+  pdf.setFillColor(...AZUL);
+  pdf.rect(0, 0, 216, 32, "F");
+  letra(19, true, [255, 255, 255]);
+  pdf.text("MAINTENANCE TOOLS", X, 15);
+  letra(11, false, [197, 211, 230]);
+  pdf.text(titulo, X, 23);
+  letra(9, false, [197, 211, 230]);
+  pdf.text("Reporte No. " + limpio(numero), X + ANCHO, 15, { align: "right" });
+  pdf.text("Emitido: " + dia(hoy()), X + ANCHO, 23, { align: "right" });
+
+  // Apartamento y estado
+  y = 40;
+  letra(8, true, GRIS);
+  pdf.text("APARTAMENTO", X, y);
+  letra(26, true, AZUL);
+  pdf.text(limpio(c.nombre), X, y + 11);
+  pdf.setFillColor(...(c.cerrada ? VERDE : AMBAR));
+  pdf.roundedRect(X + ANCHO - 62, y - 3, 62, 16, 2, 2, "F");
+  letra(12, true, [255, 255, 255]);
+  pdf.text(c.cerrada ? "LISTO PARA MOVE IN" : limpio(c.estado).toUpperCase(), X + ANCHO - 31, y + 7, { align: "center" });
+  y += 18;
+
+  const final = tareas.find(esFinal);
+  const abierto = tareas.map(t => t.creado).filter(Boolean).sort()[0];
+  const datos = [["Floor plan", c.floor_plan], ["Bedrooms", c.cuartos], ["Bathrooms", c.banos], ["Piso", c.piso],
+    ["Abierto", dia(abierto)], ["Inspección", final?.hecha ? dia(final.hecha_en) : "Pendiente"],
+    ["Move in", c.mudanza ? dia(c.mudanza) : "Sin fecha"], ["Tareas", tareas.filter(t => t.hecha).length + " de " + tareas.length]];
+  pdf.setFillColor(...FONDO);
+  pdf.roundedRect(X, y, ANCHO, 30, 2, 2, "F");
+  datos.forEach(([k, v], i) => {
+    const x = X + 4 + (i % 4) * 46, f = y + 7 + Math.floor(i / 4) * 14;
+    letra(7.5, true, GRIS);
+    pdf.text(k.toUpperCase(), x, f);
+    letra(11, true);
+    pdf.text(pdf.splitTextToSize(limpio(v || "-"), 42)[0], x, f + 5.5);
+  });
+  y += 32;
+
+  seccion("Trabajos realizados");
+  tabla([["Trabajo", 54], ["Vendor / Realizado por", 52], ["Programado", 26], ["Completado", 26], ["Estado", 26]],
+    tareas.map(t => [t.texto + (t.opcion ? " (" + t.opcion + ")" : ""),
+      t.encargado || t.completo?.nombre || "-",
+      esFinal(t) ? "-" : dia(t.limite), t.hecha ? dia(t.hecha_en) : "-", t.hecha ? "Completado" : "Pendiente"]));
+
+  seccion(c.cerrada ? "Materiales usados" : "Materiales");
+  if (materiales.length) tabla([["Material", 130], ["Cantidad", 26], ["Pedido", 28]],
+    materiales.map(m => [m.texto, m.cantidad, m.comprado ? "Sí" : "No"]));
+  else { y += 5; letra(9, false, GRIS); pdf.text("No se registraron materiales.", X, y); y += 2; }
+
+  // Fotos: dos por fila, numeradas
+  let n = 0;
+  for (const [tipoFoto, nombreGrupo] of GRUPOS) {
+    const grupo = fotos.filter(m => (m.tipo || null) === tipoFoto);
+    if (!grupo.length) continue;
+    seccion("Fotos: " + nombreGrupo, 84);
+    y += 2;
+    for (let i = 0; i < grupo.length; i += 2) {
+      espacio(78);
+      for (const [columna, m] of grupo.slice(i, i + 2).entries()) {
+        const x = X + columna * 94;
+        const blob = await (await fetch(enlacesGuardados.get(m.foto).url)).blob();
+        const jpg = new Uint8Array(await (await reducir(blob)).arrayBuffer());
+        const medida = pdf.getImageProperties(jpg);
+        const escala = Math.min(86 / medida.width, 64 / medida.height);
+        const w = medida.width * escala, h = medida.height * escala;
+        pdf.setFillColor(...FONDO);
+        pdf.rect(x, y, 90, 68, "F");
+        pdf.addImage(jpg, "JPEG", x + (90 - w) / 2, y + (68 - h) / 2, w, h);
+        letra(8, false, GRIS);
+        pdf.text(limpio("Foto " + ++n + "  |  " + m.miembros.nombre + "  |  " + fecha(m)), x, y + 72.5);
+      }
+      y += 77;
+    }
+  }
+
+  // Firmas
+  seccion("Certificación", 58);
+  y += 4;
+  letra(9.5, false);
+  const texto = c.cerrada
+    ? "Se certifica que los trabajos listados fueron completados y que el apartamento pasó la inspección final"
+      + (final?.completo?.nombre ? ", registrada por " + final.completo.nombre : "") + " el " + dia(final?.hecha_en) + "."
+    : "Reporte preliminar: el apartamento todavía no ha pasado la inspección final.";
+  const lineas = pdf.splitTextToSize(limpio(texto), ANCHO);
+  pdf.text(lineas, X, y);
+  y += lineas.length * 4.5 + 20;
+  pdf.setDrawColor(...GRIS); pdf.setLineWidth(0.3);
+  for (const [x, cargo] of [[X, "Services Manager"], [X + 100, "Property Manager"]]) {
+    pdf.line(x, y, x + 84, y);
+    letra(9, true);
+    pdf.text(cargo, x, y + 5);
+    letra(8, false, GRIS);
+    pdf.text("Firma y fecha", x, y + 9.5);
+  }
+
+  // Pie de página en todas las hojas
+  const total = pdf.getNumberOfPages();
+  for (let p = 1; p <= total; p++) {
+    pdf.setPage(p);
+    pdf.setDrawColor(...LINEA); pdf.setLineWidth(0.2);
+    pdf.line(X, 268, X + ANCHO, 268);
+    letra(8, false, GRIS);
+    pdf.text(limpio("Maintenance Tools  |  Apartamento " + c.nombre + "  |  " + numero), X, 273);
+    pdf.text("Página " + p + " de " + total, X + ANCHO, 273, { align: "right" });
+  }
+  return new File([pdf.output("blob")], "Reporte Make Ready " + c.nombre.replace(/[^\p{L}\p{N} ]/gu, "") + " " + hoy() + ".pdf", { type: "application/pdf" });
+}
+const textoPdf = () => actual?.cerrada ? "📄 Crear reporte final (PDF)" : "📄 Crear reporte PDF";
+async function generarReporte() {
+  const id = actual.id;
+  reporte = null;
+  $("btnCompartir").hidden = true;
+  $("btnPdf").textContent = "Creando PDF…";
+  try {
+    const archivo = await crearPdf();
+    if (actual.id === id) {
+      reporte = archivo;
+      $("btnCompartir").hidden = false;
+      $("btnCompartir").scrollIntoView({ block: "nearest" });
+    }
+  } catch (e) {
+    alert("No se pudo crear el PDF: " + e.message);
+  }
+  $("btnPdf").textContent = textoPdf();
+}
+$("btnPdf").onclick = generarReporte;
+$("btnCompartir").onclick = async () => {
+  if (navigator.canShare?.({ files: [reporte] })) {
+    try { await navigator.share({ files: [reporte] }); } catch (e) {}
+  } else {
+    const a = elemento("a");
+    a.href = URL.createObjectURL(reporte);
+    a.download = reporte.name;
+    a.click();
+  }
+};
+
+// ---------- Chat: solo mensajes y avisos, sin fotos ----------
+let turnoChat = 0;
+async function cargarChat() {
+  const miTurno = ++turnoChat;
+  const datos = revisar(await db.from("mensajes").select("*, miembros(nombre)").is("foto", null)
+    .order("creado", { ascending: false }).limit(50));
+  if (miTurno !== turnoChat) return;
+  $("mensajes").replaceChildren(...datos.reverse().filter(m => m.texto).map(m => {
+    const t = elemento("div", "", m.autor === miId ? "tarjeta mio" : "tarjeta");
+    t.append(elemento("div", m.miembros.nombre + " · " + fecha(m), "meta"), elemento("div", m.texto));
+    return t;
+  }));
+  scrollTo(0, document.body.scrollHeight);
+}
+
+// ---------- Home y calendario ----------
+let eventos = [], mesVisto = null, turnoInicio = 0;
+const diaLargo = f => aFecha(f).toLocaleDateString("es-US", { weekday: "long", month: "short", day: "numeric" });
+function filaEvento(texto, detalle, carpeta, clase) {
+  const b = elemento("button", "", "evento");
+  b.append(elemento("div", texto, clase), elemento("div", detalle, "meta"));
+  b.onclick = () => { $("delDia").hidden = true; abrir(carpeta); };
+  return b;
+}
+const filaTarea = e => filaEvento((e.hecha ? "✅ " : "🔧 ") + e.carpeta.nombre + " · " + e.texto,
+  diaLargo(e.f) + (e.encargado ? " · " + e.encargado : "") + (!e.hecha && e.f < hoy() ? " · Atrasada" : ""),
+  e.carpeta, !e.hecha && e.f < hoy() ? "atrasada" : "");
+const filaMudanza = e => filaEvento("🚚 Move in " + e.carpeta.nombre, diaLargo(e.f) + " · " + falta("Mudanza", e.f), e.carpeta);
+const vacio = texto => elemento("div", texto, "meta");
+
+async function cargarInicio() {
+  const miTurno = ++turnoInicio;
+  const carpetas = revisar(await db.from("carpetas").select("*"));
+  const tareas = revisar(await db.from("tareas").select("*"));
+  if (miTurno !== turnoInicio) return;
+  const porId = new Map(carpetas.map(c => [c.id, c]));
+  eventos = [
+    ...tareas.filter(t => t.limite && porId.has(t.carpeta_id)).map(t => ({ ...t, f: t.limite, carpeta: porId.get(t.carpeta_id) })),
+    ...carpetas.filter(c => c.mudanza).map(c => ({ mudanza: true, f: c.mudanza, carpeta: c }))
+  ].sort((a, b) => a.f.localeCompare(b.f));
+
+  const fin = sumar(hoy(), 6);
+  const semana = eventos.filter(e => !e.mudanza && !e.hecha && e.f <= fin);
+  $("semana").replaceChildren(...(semana.length ? semana.map(filaTarea) : [vacio("No hay trabajos programados esta semana.")]));
+  const proximas = eventos.filter(e => e.mudanza && e.f >= hoy()).slice(0, 10);
+  $("mudanzas").replaceChildren(...(proximas.length ? proximas.map(filaMudanza) : [vacio("No hay move in próximos.")]));
+  pintarQuincena();
+  if (vista === "agenda") pintarAgenda();
+  if (!$("delDia").hidden) abrirDia($("delDia").dataset.f);
+}
+const encabezado = () => ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"].map(d => elemento("b", d));
+const filaDe = e => e.mudanza ? filaMudanza(e) : filaTarea(e);
+function celdaDia(f) {
+  const suyos = eventos.filter(e => e.f === f);
+  const b = elemento("button", String(aFecha(f).getDate()),
+    [f === hoy() ? "es-hoy" : "", aFecha(f).getDay() === 0 ? "domingo" : "", suyos.some(e => e.mudanza) ? "hay-mudanza" : ""].join(" "));
+  b.append(elemento("small", "•".repeat(Math.min(suyos.length, 4))));
+  b.dataset.f = f;
+  b.onclick = () => abrirDia(f);
+  return b;
+}
+function abrirDia(f) {
+  const suyos = eventos.filter(e => e.f === f);
+  $("delDia").dataset.f = f;
+  $("tituloDia").textContent = diaLargo(f);
+  $("listaDia").replaceChildren(...(suyos.length ? suyos.map(filaDe)
+    : [vacio(aFecha(f).getDay() === 0 ? "Domingo: no se trabaja." : "Nada programado.")]));
+  $("delDia").hidden = false;
+}
+$("cerrarDia").onclick = () => { $("delDia").hidden = true; };
+
+// Dos semanas, empezando en la semana actual
+function pintarQuincena() {
+  const inicio = sumar(hoy(), -aFecha(hoy()).getDay());
+  const dias = Array.from({ length: 14 }, (_, i) => sumar(inicio, i));
+  $("tituloQuincena").textContent = "Quincena · " + corta(dias[0]) + " al " + corta(dias[13]);
+  $("diasQuincena").replaceChildren(...encabezado(), ...dias.map(celdaDia));
+}
+function pintarAgenda() {
+  const m = mesVisto;
+  $("mesAgenda").textContent = m.toLocaleDateString("es-US", { month: "long", year: "numeric" });
+  const celdas = encabezado();
+  for (let i = 0; i < m.getDay(); i++) celdas.push(elemento("span"));
+  const total = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+  for (let n = 1; n <= total; n++) celdas.push(celdaDia(iso(new Date(m.getFullYear(), m.getMonth(), n, 12))));
+  $("diasAgenda").replaceChildren(...celdas);
+  const mes = iso(m).slice(0, 7);
+  const lista = [];
+  let dia = "";
+  for (const e of eventos.filter(e => e.f.startsWith(mes))) {
+    if (e.f !== dia) { dia = e.f; lista.push(elemento("h2", diaLargo(dia), "dia")); }
+    lista.push(filaDe(e));
+  }
+  $("eventos").replaceChildren(...(lista.length ? lista : [vacio("Nada programado este mes.")]));
+}
+$("btnAgenda").onclick = () => {
+  mesVisto = aFecha(hoy());
+  mesVisto.setDate(1);
+  mostrar("agenda");
+  scrollTo(0, 0);
+  pintarAgenda();
+  cargar();
+};
+$("mesAntes").onclick = () => { mesVisto.setMonth(mesVisto.getMonth() - 1); pintarAgenda(); };
+$("mesDespues").onclick = () => { mesVisto.setMonth(mesVisto.getMonth() + 1); pintarAgenda(); };
+
+// ---------- Vendors ----------
+let vendorActual = null, turnoVendors = 0;
+async function cargarVendors() {
+  const miTurno = ++turnoVendors;
+  await pedirVendores();
+  const tareas = revisar(await db.from("tareas").select("*"));
+  const carpetas = revisar(await db.from("carpetas").select("*"));
+  if (miTurno !== turnoVendors) return;
+  const suyas = v => tareas.filter(t => t.encargado === v.nombre && tipo(t) !== "make ready");
+  $("listaVendors").replaceChildren(...vendores.map(v => {
+    const b = elemento("button", "", "fila");
+    const centro = elemento("div", "", "nombre");
+    const hechas = suyas(v).filter(t => t.hecha).length;
+    centro.append(elemento("div", v.nombre), elemento("div", (suyas(v).length - hechas) + " asignados · " + hechas + " completados", "meta"));
+    b.append(elemento("span", "👷", "icono"), centro, elemento("span", "›", "flecha"));
+    b.onclick = () => { vendorActual = v; $("asignados").replaceChildren(); $("completados").replaceChildren(); mostrar("vendor"); scrollTo(0, 0); cargar(); };
+    return b;
+  }));
+  if (vista !== "vendor") return;
+  $("tituloVendor").textContent = vendorActual.nombre;
+  $("telefono").textContent = vendorActual.telefono || "";
+  const porId = new Map(carpetas.map(c => [c.id, c]));
+  for (const [caja, hecha] of [["asignados", false], ["completados", true]]) {
+    const lista = suyas(vendorActual).filter(t => t.hecha === hecha && porId.has(t.carpeta_id))
+      .sort((a, b) => (a.limite || "9999").localeCompare(b.limite || "9999"));
+    $(caja).replaceChildren(...(lista.length ? lista.map(t => filaEvento(porId.get(t.carpeta_id).nombre + " · " + t.texto,
+      "Asignado " + corta(t.asignado_en) + " · Schedule " + corta(t.limite) + (t.hecha ? " · Completed " + corta(iso(new Date(t.hecha_en))) : ""),
+      porId.get(t.carpeta_id))) : [vacio("Nada todavía.")]));
+  }
+}
+$("btnVendor").onclick = async () => {
+  if (!(await crearVendor($("nombreVendor").value, $("telVendor").value.trim()))) return alert("Escribe el nombre del vendor.");
+  $("nombreVendor").value = $("telVendor").value = "";
+  cargar();
+};
+$("btnBorrarVendor").onclick = async () => {
+  if (!confirm("¿Quitar a " + vendorActual.nombre + " de la lista?")) return;
+  revisar(await db.from("vendores").delete().eq("id", vendorActual.id));
+  mostrar("vendors");
+  cargar();
+};
+$("irInicio").onclick = $("volverAgenda").onclick = () => { mostrar("inicio"); cargar(); };
+$("irVendors").onclick = $("volverVendor").onclick = () => { mostrar("vendors"); cargar(); };
+
+$("btnLimpiar").onclick = async () => {
+  if (!confirm("¿Borrar todos los mensajes del chat para todo el equipo? Las fotos no se borran. No se puede deshacer.")) return;
+  const borrados = revisar(await db.from("mensajes").delete().is("foto", null).select("id"));
+  cargar();
+  if (!borrados.length) alert("No se borró ningún mensaje.");
+};
+
+// ---------- Botones ----------
+$("btnEntrar").onclick = async () => {
+  revisar(await db.auth.signInWithPassword({ email: $("correo").value.trim(), password: $("clave").value }));
+  iniciar();
+};
+$("btnCrear").onclick = async () => {
+  revisar(await db.auth.signUp({ email: $("correo").value.trim(), password: $("clave").value }));
+  iniciar();
+};
+$("btnUnirse").onclick = async () => {
+  revisar(await db.rpc("unirse", { p_codigo: $("codigo").value.trim(), p_nombre: $("nombre").value.trim() }));
+  iniciar();
+};
+$("btnAgregar").onclick = () => {
+  $("formulario").hidden = !$("formulario").hidden;
+  if (!$("formulario").hidden) $("nuevaCarpeta").focus();
+};
+$("btnCarpeta").onclick = async () => {
+  const campos = ["nuevaCarpeta", "floorPlan", "cuartos", "banos", "piso"];
+  const [nombre, floor_plan, cuartos, banos, piso] = campos.map(id => $(id).value.trim());
+  if (!nombre || !floor_plan || !cuartos || !banos || !piso) return alert("Llena todos los datos del apartamento.");
+  const nuevas = revisar(await db.from("carpetas").insert({ nombre, floor_plan, cuartos, banos, piso: Number(piso) }).select("*"));
+  for (const id of campos) $(id).value = "";
+  $("formulario").hidden = true;
+  avisar("🏠 Apartamento abierto: " + nombre);
+  abrir(nuevas[0]);
+  preguntar(nuevas[0]);
+};
+$("btnMudanza").onclick = async () => {
+  const c = actual;
+  const ultimo = (await pedirTareas(c.id)).map(t => t.limite && (dosDias(t) ? sumar(t.limite, 1) : t.limite))
+    .filter(Boolean).sort().pop();
+  const minimo = [sumar(hoy(), 3), ultimo && sumar(ultimo, 3)].filter(Boolean).sort().pop();
+  const f = await elegirFecha("Fecha de move in",
+    "Sin domingos ni lunes. Desde " + corta(minimo) + " (3 días para la inspección).",
+    c.mudanza, f => diaMudanza(f) && f >= minimo);
+  if (f !== undefined) cambiar("carpetas", c.id, { mudanza: f });
+};
+$("btnTarea").onclick = async () => {
+  const texto = $("nuevaTarea").value.trim();
+  if (!texto) return;
+  revisar(await db.from("tareas").insert({ carpeta_id: actual.id, texto }));
+  $("nuevaTarea").value = "";
+  cargar();
+};
+// Los materiales usados antes aparecen como sugerencia
+$("btnMateriales").onclick = async () => {
+  $("formMaterial").hidden = !$("formMaterial").hidden;
+  if ($("formMaterial").hidden) return;
+  $("nuevoMaterial").focus();
+  await sugerirMateriales();
+};
+$("btnMaterial").onclick = async () => {
+  const texto = $("nuevoMaterial").value.trim(), cantidad = parseInt($("cantidad").value || "1", 10);
+  if (!texto || !(cantidad > 0)) return alert("Escribe el material y la cantidad.");
+  revisar(await db.from("materiales").insert({ carpeta_id: actual.id, texto, cantidad }));
+  $("nuevoMaterial").value = $("cantidad").value = "";
+  $("nuevoMaterial").focus();
+  cargar();
+};
+$("btnEnviar").onclick = async () => {
+  const texto = $("texto").value.trim();
+  if (!texto) return;
+  revisar(await db.from("mensajes").insert({ texto }));
+  $("texto").value = "";
+  cargar();
+};
+$("btnEliminar").onclick = async () => {
+  const c = actual;
+  if (!confirm("¿Eliminar " + c.nombre + " con todas sus fotos, tareas y materiales? No se puede deshacer.")) return;
+  const rutas = revisar(await db.from("mensajes").select("foto").eq("carpeta_id", c.id)).map(m => m.foto).filter(Boolean);
+  const borradas = revisar(await db.from("carpetas").delete().eq("id", c.id).select("id"));
+  if (!borradas.length) return alert("No se pudo eliminar la carpeta.");
+  if (rutas.length) revisar(await db.storage.from("fotos").remove(rutas));
+  mostrar("carpetas");
+  cargar();
+};
+$("buscar").oninput = filtrar;
+$("volver").onclick = $("irCarpetas").onclick = () => { mostrar("carpetas"); cargar(); };
+$("irChat").onclick = () => { mostrar("chat"); cargar(); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden && miId) cargar(); });
+
+// Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
+const VERSION = 17;
+async function revisarVersion() {
+  try {
+    const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
+    const nueva = Number(texto.match(/const VERSION = (\d+);/)?.[1]);
+    if (nueva > VERSION && new URLSearchParams(location.search).get("v") !== String(nueva)) location.replace("?v=" + nueva);
+  } catch (e) {}
+}
+revisarVersion();
+
+db = supabase.createClient(URL_PROYECTO, LLAVE_PUBLICA);
+iniciar();
+</script>
+</body>
+</html>
