@@ -7,31 +7,59 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Make Ready">
 <title>Make Ready</title>
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEa0lEQVR4Xu2dzXEUMRQGxxQR4AgIAi4EQQCQCWcyIQGC4EISROAcKNdQZr327urTSDPvfa/7rLU9Urs12vHP3bsPXxaA13jDtMAlkAOQA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoxzMevv3S59AW5PjPagZ+PIEc/zh1Aj9WkOORlzbgx7Isd8X/DulNCe6/f7K9p7hF6XLcNKP4LUhdOVrMWGkfaUZROdT1Vsd7UFGOvpXue1VqysmxZY23vDYjhU4rA5e2yBGmSjkGmlHnFrWEHGPNqHOE8ZdjhhlF/DCXY54ZFfxwlmO2GfZ+2MqxjxnefhgeZffU4gyzI65bOQ40w++IayXHsWb4bTE+ckQww8wPEznimOHkh4Mc0cyw8SP3aSWmFjZHmMTlSGFG6iNMVjmymJF6i0kpRy4z8vqRT46MZiT1I5kcec3I6EcmObKbkc6PHEdZDy3SHXETlMPSjBRH3OhyuJqRYosJLYe3GfH9iCtHBTOC+xFUjjpmRPYj3GmlmhaRjzCxylHcjGhHmEByYEa0LSaKHJhxSpDZCCFHkLkIRYQ5OV6OCLMQk8Nn5mA5Dr/+4Bw7P4cdZY+97HQc8rt0x5QDM1QOmbED5DjkOg3Yf972lmP/K3Ri59nbVY6dr82SPedwPzn2vCpvdpvJPU4ru11MNWYfYabLIZvx+U+1NX7Gz/fS5U/1Y+62IpsBIlNneKIcU79ueGLePE/fVlQefv9QX+LE/cevcS5nYjkgO8gBF0EOQA7QoRxAOUCHcgwm1Fl0I8gxktUMGz+QYxinTnj4gRxjeGmDgR/IMYBLHmT3Azm2ct2A1H4gxyZa1r5lTEyQo5/2VW8fGQrk6ERdb3V8BJCjh46VzvhzKsghU8SMZUEOkTpmIIdGKTOQQ6CaGZ5ydKziTTo+ZsY70DPcbkhnPBetaYZbOWY8Fy1rhpUcM56LVjbDR44Zz0WLm2Eix4znopjhIEfLKraMOUUd//hnqR1/izP3aaV9FWeMfMLSjNzlaF/vlZbxLWPOcDUjtxwdqzL87qTja0hE7m2lY20Gnms6PnsucsvRdyc45B0RezNybytb7gc3vpdawQwTObb0gzvQK6TfVkb1o5EizVjxkaOvHxKlzHCTY6of1cwwlGOSHwXN8JRjuB81zbCVY6AfZc1wlmOIH5XNMJdjox/FzfCXo9sPzCghR4cfmGH4JtgV2te7faQ9Vu+QXqdl1VvG1KGQHDf3F8w4422d74OV1YCzh7Fo8Srl5DhVBK5Ta1sBCeSAiyAHIAfoUA6gHKBDOYBygE64/0gNcWBbAbYV0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3T+Av1OidZwWbVYAAAAAElFTkSuQmCC">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEa0lEQVR4Xu2dzXEUMRQGxxQR4AgIAi4EQQCQCWcyIQGC4EISROAcKNdQZr327urTSDPvfa/7rLU9Urs12vHP3bsPXxaA13jDtMAlkAOQA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoxzMevv3S59AW5PjPagZ+PIEc/zh1Aj9WkOORlzbgx7Isd8X/DulNCe6/f7K9p7hF6XLcNKP4LUhdOVrMWGkfaUZROdT1Vsd7UFGOvpXue1VqysmxZY23vDYjhU4rA5e2yBGmSjkGmlHnFrWEHGPNqHOE8ZdjhhlF/DCXY54ZFfxwlmO2GfZ+2MqxjxnefhgeZffU4gyzI65bOQ40w++IayXHsWb4bTE+ckQww8wPEznimOHkh4Mc0cyw8SP3aSWmFjZHmMTlSGFG6iNMVjmymJF6i0kpRy4z8vqRT46MZiT1I5kcec3I6EcmObKbkc6PHEdZDy3SHXETlMPSjBRH3OhyuJqRYosJLYe3GfH9iCtHBTOC+xFUjjpmRPYj3GmlmhaRjzCxylHcjGhHmEByYEa0LSaKHJhxSpDZCCFHkLkIRYQ5OV6OCLMQk8Nn5mA5Dr/+4Bw7P4cdZY+97HQc8rt0x5QDM1QOmbED5DjkOg3Yf972lmP/K3Ri59nbVY6dr82SPedwPzn2vCpvdpvJPU4ru11MNWYfYabLIZvx+U+1NX7Gz/fS5U/1Y+62IpsBIlNneKIcU79ueGLePE/fVlQefv9QX+LE/cevcS5nYjkgO8gBF0EOQA7QoRxAOUCHcgwm1Fl0I8gxktUMGz+QYxinTnj4gRxjeGmDgR/IMYBLHmT3Azm2ct2A1H4gxyZa1r5lTEyQo5/2VW8fGQrk6ERdb3V8BJCjh46VzvhzKsghU8SMZUEOkTpmIIdGKTOQQ6CaGZ5ydKziTTo+ZsY70DPcbkhnPBetaYZbOWY8Fy1rhpUcM56LVjbDR44Zz0WLm2Eix4znopjhIEfLKraMOUUd//hnqR1/izP3aaV9FWeMfMLSjNzlaF/vlZbxLWPOcDUjtxwdqzL87qTja0hE7m2lY20Gnms6PnsucsvRdyc45B0RezNybytb7gc3vpdawQwTObb0gzvQK6TfVkb1o5EizVjxkaOvHxKlzHCTY6of1cwwlGOSHwXN8JRjuB81zbCVY6AfZc1wlmOIH5XNMJdjox/FzfCXo9sPzCghR4cfmGH4JtgV2te7faQ9Vu+QXqdl1VvG1KGQHDf3F8w4422d74OV1YCzh7Fo8Srl5DhVBK5Ta1sBCeSAiyAHIAfoUA6gHKBDOYBygE64/0gNcWBbAbYV0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3T+Av1OidZwWbVYAAAAAElFTkSuQmCC">
+<meta name="theme-color" content="#12355b">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#f2f2f7;color:#111;
- padding:env(safe-area-inset-top) 12px calc(90px + env(safe-area-inset-bottom))}
-h1{font-size:22px}
-input,textarea,button,.boton{font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid #ccc;width:100%;margin:4px 0}
-button,.boton{background:#0a6cff;color:#fff;border:0;display:block;text-align:center}
-.gris{background:#ddd;color:#111}
-.tarjeta{background:#fff;border-radius:12px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
-.tarjeta img{display:block;width:120px;height:120px;object-fit:cover;border-radius:8px;margin-top:6px}
-.meta{font-size:12px;color:#666}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;background:#fff;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-.cuadricula{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.cuadricula button{padding:0;margin:0;background:none;color:#666;font-size:12px}
-.cuadricula img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:#ddd}
-.dia{font-size:15px;margin:14px 0 6px}
+:root{--marca:#12355b;--acento:#1668e3;--fondo:#f3f5f9;--tarjeta:#fff;--texto:#14181f;--suave:#687182;--borde:#e2e6ee}
+@media (prefers-color-scheme:dark){:root{--fondo:#0e1116;--tarjeta:#1a1f27;--texto:#f1f3f7;--suave:#9aa3b2;--borde:#2a313c}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:var(--fondo);color:var(--texto);
+ padding:0 16px calc(100px + env(safe-area-inset-bottom))}
+section{max-width:620px;margin:0 auto}
+h1{font-size:24px;margin:0;overflow-wrap:anywhere}
+.barra{margin:0 -16px 16px;padding:calc(env(safe-area-inset-top) + 18px) 16px 18px;background:var(--marca);color:#fff;border-radius:0 0 22px 22px}
+.barra .meta{color:#c5d3e6}
+input,textarea,button,.boton{font:inherit;font-size:16px;padding:13px 14px;border-radius:14px;border:1px solid var(--borde);width:100%;margin:5px 0;background:var(--tarjeta);color:var(--texto)}
+button,.boton{background:var(--acento);border:0;color:#fff;font-weight:600;display:block;text-align:center}
+button:active,.boton:active{opacity:.7}
+.gris{background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde)}
+.barra button{width:auto;margin:0 0 10px;padding:7px 14px;background:#ffffff26;border:0;color:#fff}
+.panel{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:12px;margin-bottom:16px}
+.panel input,.panel textarea{background:var(--fondo)}
+.fila{display:flex;align-items:center;gap:12px;text-align:left;background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde);border-radius:18px;margin:8px 0;overflow-wrap:anywhere}
+.fila .icono{font-size:24px;background:var(--fondo);border-radius:12px;padding:8px}
+.fila .nombre{flex:1;min-width:0}
+.fila .flecha{color:var(--suave);font-size:24px}
+.meta{font-size:12px;color:var(--suave);font-weight:400}
+.tarjeta{width:fit-content;max-width:85%;background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:10px 13px;margin:8px 0;overflow-wrap:anywhere}
+.tarjeta.mio{margin-left:auto;background:var(--acento);border-color:var(--acento);color:#fff}
+.tarjeta.mio .meta{color:#dbe7fc}
+.tarjeta img{display:block;width:120px;height:120px;object-fit:cover;border-radius:12px;margin-top:6px}
+.escribir{position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:6px 16px;background:var(--fondo)}
+.escribir button{width:auto;margin:5px 0}
+#mensajes{padding-bottom:70px}
+.camara{box-shadow:0 8px 20px #1668e355;font-size:18px;padding:16px}
+.cuadricula{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cuadricula button{padding:0;margin:0;background:none;color:var(--suave);font-size:12px;font-weight:400}
+.cuadricula img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:var(--borde)}
+.dia{font-size:13px;color:var(--suave);text-transform:uppercase;margin:18px 0 8px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;background:var(--tarjeta);border-top:1px solid var(--borde);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:none;color:var(--suave)}
+nav button.activo{background:var(--fondo);color:var(--acento)}
+#entrar,#unirse{padding-top:calc(env(safe-area-inset-top) + 60px);text-align:center;max-width:380px}
+.logo{width:96px;height:96px;border-radius:24px;margin-bottom:12px}
+#entrar h1,#unirse h1{margin-bottom:18px}
 #visor{position:fixed;inset:0;z-index:10;background:#000;color:#fff;display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px)}
 #visor img{flex:1;min-height:0;width:100%;object-fit:contain}
-#visor .rojo{background:#d70015}
+#visor .rojo{background:#d70015;color:#fff;border:0}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 
 <section id="entrar">
+  <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEa0lEQVR4Xu2dzXEUMRQGxxQR4AgIAi4EQQCQCWcyIQGC4EISROAcKNdQZr327urTSDPvfa/7rLU9Urs12vHP3bsPXxaA13jDtMAlkAOQA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoxzMevv3S59AW5PjPagZ+PIEc/zh1Aj9WkOORlzbgx7Isd8X/DulNCe6/f7K9p7hF6XLcNKP4LUhdOVrMWGkfaUZROdT1Vsd7UFGOvpXue1VqysmxZY23vDYjhU4rA5e2yBGmSjkGmlHnFrWEHGPNqHOE8ZdjhhlF/DCXY54ZFfxwlmO2GfZ+2MqxjxnefhgeZffU4gyzI65bOQ40w++IayXHsWb4bTE+ckQww8wPEznimOHkh4Mc0cyw8SP3aSWmFjZHmMTlSGFG6iNMVjmymJF6i0kpRy4z8vqRT46MZiT1I5kcec3I6EcmObKbkc6PHEdZDy3SHXETlMPSjBRH3OhyuJqRYosJLYe3GfH9iCtHBTOC+xFUjjpmRPYj3GmlmhaRjzCxylHcjGhHmEByYEa0LSaKHJhxSpDZCCFHkLkIRYQ5OV6OCLMQk8Nn5mA5Dr/+4Bw7P4cdZY+97HQc8rt0x5QDM1QOmbED5DjkOg3Yf972lmP/K3Ri59nbVY6dr82SPedwPzn2vCpvdpvJPU4ru11MNWYfYabLIZvx+U+1NX7Gz/fS5U/1Y+62IpsBIlNneKIcU79ueGLePE/fVlQefv9QX+LE/cevcS5nYjkgO8gBF0EOQA7QoRxAOUCHcgwm1Fl0I8gxktUMGz+QYxinTnj4gRxjeGmDgR/IMYBLHmT3Azm2ct2A1H4gxyZa1r5lTEyQo5/2VW8fGQrk6ERdb3V8BJCjh46VzvhzKsghU8SMZUEOkTpmIIdGKTOQQ6CaGZ5ydKziTTo+ZsY70DPcbkhnPBetaYZbOWY8Fy1rhpUcM56LVjbDR44Zz0WLm2Eix4znopjhIEfLKraMOUUd//hnqR1/izP3aaV9FWeMfMLSjNzlaF/vlZbxLWPOcDUjtxwdqzL87qTja0hE7m2lY20Gnms6PnsucsvRdyc45B0RezNybytb7gc3vpdawQwTObb0gzvQK6TfVkb1o5EizVjxkaOvHxKlzHCTY6of1cwwlGOSHwXN8JRjuB81zbCVY6AfZc1wlmOIH5XNMJdjox/FzfCXo9sPzCghR4cfmGH4JtgV2te7faQ9Vu+QXqdl1VvG1KGQHDf3F8w4422d74OV1YCzh7Fo8Srl5DhVBK5Ta1sBCeSAiyAHIAfoUA6gHKBDOYBygE64/0gNcWBbAbYV0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3QoB1AO0KEcQDlAh3IA5QAdygGUA3T+Av1OidZwWbVYAAAAAElFTkSuQmCC" alt="">
   <h1>Make Ready</h1>
   <input id="correo" type="email" placeholder="Correo" autocomplete="email">
   <input id="clave" type="password" placeholder="Contraseña (mínimo 6)">
@@ -47,28 +75,31 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;background:#fff;
 </section>
 
 <section id="carpetas" hidden>
-  <h1>Apartamentos <small class="meta">versión 3</small></h1>
-  <input id="nuevaCarpeta" placeholder="Nuevo: Edificio 2 Apto 204">
-  <button id="btnCarpeta">Crear carpeta</button>
+  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 4</div></header>
+  <div class="panel">
+    <input id="nuevaCarpeta" placeholder="Nuevo: Edificio 2 Apto 204">
+    <button id="btnCarpeta">＋ Crear carpeta</button>
+  </div>
+  <input id="buscar" type="search" placeholder="🔍 Buscar apartamento">
   <div id="lista"></div>
 </section>
 
 <section id="carpeta" hidden>
-  <button id="volver" class="gris">‹ Apartamentos</button>
-  <h1 id="titulo"></h1>
-  <textarea id="info" rows="3" placeholder="Información del apartamento"></textarea>
-  <button id="btnInfo" class="gris">Guardar información</button>
-  <label class="boton">📷 Tomar foto
+  <header class="barra"><button id="volver">‹ Apartamentos</button><h1 id="titulo"></h1></header>
+  <div class="panel">
+    <textarea id="info" rows="3" placeholder="Información del apartamento"></textarea>
+    <button id="btnInfo" class="gris">Guardar información</button>
+  </div>
+  <label class="boton camara">📷 Tomar foto
     <input id="camara" type="file" accept="image/*" capture="environment" hidden>
   </label>
   <div id="fotos"></div>
 </section>
 
 <section id="chat" hidden>
-  <h1>Chat del equipo</h1>
+  <header class="barra"><h1>Chat del equipo</h1></header>
   <div id="mensajes"></div>
-  <input id="texto" placeholder="Escribe un mensaje">
-  <button id="btnEnviar">Enviar</button>
+  <div class="escribir"><input id="texto" placeholder="Escribe un mensaje"><button id="btnEnviar">Enviar</button></div>
 </section>
 
 <nav id="menu" hidden>
@@ -102,6 +133,8 @@ function mostrar(id) {
   for (const s of document.querySelectorAll("section")) s.hidden = s.id !== id;
   $("menu").hidden = id === "entrar" || id === "unirse";
   vista = id;
+  $("irCarpetas").classList.toggle("activo", id !== "chat");
+  $("irChat").classList.toggle("activo", id === "chat");
 }
 
 function elemento(tipo, texto, clase) {
@@ -134,10 +167,18 @@ function cargar() {
 async function cargarCarpetas() {
   const datos = revisar(await db.from("carpetas").select("*").order("nombre"));
   $("lista").replaceChildren(...datos.map(c => {
-    const b = elemento("button", "📁 " + c.nombre, "gris");
+    const b = elemento("button", "", "fila");
+    b.dataset.nombre = c.nombre.toLowerCase();
+    b.append(elemento("span", "📁", "icono"), elemento("span", c.nombre, "nombre"), elemento("span", "›", "flecha"));
     b.onclick = () => abrir(c);
     return b;
   }));
+  filtrar();
+}
+
+function filtrar() {
+  const busca = $("buscar").value.trim().toLowerCase();
+  for (const b of $("lista").children) b.hidden = !b.dataset.nombre.includes(busca);
 }
 
 function abrir(c) {
@@ -209,7 +250,7 @@ async function cargarMensajes(caja, carpetaId) {
   }
 
   caja.replaceChildren(...datos.reverse().map(m => {
-    const t = elemento("div", "", "tarjeta");
+    const t = elemento("div", "", m.autor === miId ? "tarjeta mio" : "tarjeta");
     t.append(elemento("div", m.miembros.nombre + " · " + fecha(m), "meta"));
     if (m.texto) t.append(elemento("div", m.texto));
     if (m.foto) {
@@ -220,8 +261,10 @@ async function cargarMensajes(caja, carpetaId) {
     }
     return t;
   }));
+  scrollTo(0, document.body.scrollHeight);
 }
 
+$("buscar").oninput = filtrar;
 $("cerrarVisor").onclick = () => { $("visor").hidden = true; };
 $("borrar").onclick = async () => {
   if (!confirm("¿Borrar esta foto? No se puede deshacer.")) return;
