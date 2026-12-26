@@ -114,6 +114,19 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .rejilla button.es-hoy{font-weight:800;text-decoration:underline}
 .rejilla button.domingo{opacity:.35}
 #btnLimpiar{margin:0 0 8px}
+.marca h1{width:fit-content;margin:0 auto;text-align:center}
+.marca h1 small{display:block;text-align:right;font-size:12px;font-weight:400;color:#c5d3e6}
+#inicio{position:fixed;top:0;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));max-width:652px;padding:0 16px;display:flex;flex-direction:column}
+#inicio>.barra{margin-bottom:10px;padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:10px;flex:none}
+#eventosHome{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#quincena{flex:none;margin:8px 0;box-shadow:0 -4px 14px #0002}
+#quincena .rejilla{margin:4px 0}
+#quincena .rejilla button{padding:5px 0}
+#quincena>button{width:calc(100% - 66px);margin:4px 0 0;padding:11px}
+body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));width:50px;height:50px;font-size:22px}
+#pasoMateriales{position:fixed;inset:0;z-index:8;background:var(--fondo);overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
+#pasoMateriales>.panel{max-width:520px;margin:0 auto}
+#pasoMateriales h3{font-size:16px;margin:16px 0 4px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -136,11 +149,13 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra"><h1>Home</h1><div class="meta">Make Ready · versión 15</div></header>
+  <header class="barra marca"><h1>Maintenance Tools<small>v.16</small></h1></header>
+  <div id="eventosHome">
   <button id="btnAvisos" class="gris">🔔 Activar notificaciones</button>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
   <div class="panel"><h2 class="dia sin">Próximos move in</h2><div id="mudanzas"></div></div>
-  <div class="panel">
+  </div>
+  <div class="panel" id="quincena">
     <h2 class="dia sin" id="tituloQuincena"></h2>
     <div class="rejilla" id="diasQuincena"></div>
     <button id="btnAgenda">📅 Abrir calendario</button>
@@ -174,14 +189,14 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 </section>
 
 <section id="carpetas" hidden>
-  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 15</div></header>
+  <header class="barra"><h1>Apartamentos</h1></header>
   <button id="btnAgregar">＋ Agregar apartamento</button>
   <div id="formulario" class="panel" hidden>
     <input id="nuevaCarpeta" placeholder="Apartamento: 505B">
     <input id="floorPlan" placeholder="Floor plan">
     <div class="dos">
-      <select id="cuartos" aria-label="Bedrooms"><option value="">Bedrooms</option><option>Studio</option><option>1</option><option>2</option><option>3</option></select>
-      <select id="banos" aria-label="Bathrooms"><option value="">Bathrooms</option><option>1</option><option>1.5</option><option>2</option><option>2.5</option></select>
+      <select id="cuartos" aria-label="Bedrooms"><option value="">Bedrooms</option><option>1</option><option>2</option><option>3</option></select>
+      <select id="banos" aria-label="Bathrooms"><option value="">Bathrooms</option><option>1</option><option>2</option><option>2.5</option><option>3</option></select>
     </div>
     <select id="piso" aria-label="Floor"><option value="">Floor</option><option>1</option><option>2</option><option>3</option></select>
     <button id="btnCarpeta">Crear</button>
@@ -226,7 +241,7 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
   <div id="fotos"></div>
   <button id="btnPdf">📄 Crear reporte PDF</button>
   <button id="btnCompartir" class="gris" hidden>Compartir o guardar el PDF</button>
-  <button id="btnEliminar" class="peligro" hidden>🗑 Eliminar carpeta</button>
+  <button id="btnEliminar" class="peligro" hidden>🗑 Eliminar apartamento</button>
 </section>
 
 <section id="chat" hidden>
@@ -239,7 +254,7 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 <button id="irChat" aria-label="Chat del equipo" hidden>💬</button>
 <nav id="menu" hidden>
   <button id="irInicio">🏠 Home</button>
-  <button id="irCarpetas">📁 Apartamentos</button>
+  <button id="irCarpetas">🏢 Apartamentos</button>
   <button id="irVendors">👷 Vendors</button>
 </nav>
 
@@ -277,6 +292,28 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
     <div id="preguntas"></div>
     <button id="guardarLista">Guardar lista</button>
     <button id="luego" class="gris">Llenar después</button>
+  </div>
+</div>
+
+<div id="pasoMateriales" hidden>
+  <div class="panel">
+    <h2 class="sin">Materiales de <span id="aptoMat"></span></h2>
+    <h3>¿Lleva Blinds?</h3>
+    <div class="dos">
+      <input id="medidaBlind" list="sugerencias" placeholder="Medida: 78x89">
+      <input id="cantBlind" class="cantidad" type="number" min="1" inputmode="numeric" placeholder="Cant." aria-label="Cantidad de blinds">
+    </div>
+    <button id="btnBlind">＋ Agregar blinds</button>
+    <h3>Otros materiales</h3>
+    <div class="dos">
+      <input id="otroMaterial" list="sugerencias" placeholder="Material">
+      <input id="cantOtro" class="cantidad" type="number" min="1" inputmode="numeric" placeholder="Cant." aria-label="Cantidad">
+    </div>
+    <button id="btnOtro">＋ Agregar material</button>
+    <h3>Para pedir</h3>
+    <p class="meta">Marca cada uno cuando ya lo hayas pedido.</p>
+    <div id="listaPedir"></div>
+    <button id="finMateriales" class="gris">Terminar</button>
   </div>
 </div>
 
@@ -334,6 +371,7 @@ function mostrar(id) {
   $("menu").hidden = fuera;
   $("irChat").hidden = fuera || id === "chat";
   vista = id;
+  document.body.classList.toggle("home", id === "inicio");
   $("irInicio").classList.toggle("activo", id === "inicio" || id === "agenda");
   $("irCarpetas").classList.toggle("activo", id === "carpetas" || id === "carpeta");
   $("irVendors").classList.toggle("activo", id === "vendors" || id === "vendor");
@@ -526,6 +564,7 @@ $("guardarLista").onclick = async () => {
     }
     $("asistente").hidden = true;
     cargar();
+    await abrirMateriales(actual);
   } finally {
     $("guardarLista").disabled = false;
   }
@@ -660,7 +699,7 @@ async function cargarCarpetas() {
     const linea = elemento("div", "", "cuenta");
     linea.append(etiquetaEstado(c.estado), ...cuentas(c));
     centro.append(elemento("div", c.nombre), linea);
-    b.append(elemento("span", "📁", "icono"), centro, elemento("span", "›", "flecha"));
+    b.append(elemento("span", "🏢", "icono"), centro, elemento("span", "›", "flecha"));
     b.onclick = () => abrir(c);
     return b;
   }));
@@ -818,14 +857,75 @@ function pintarTareas(c, tareas) {
   }));
 }
 
-function pintarMateriales(c, materiales) {
-  $("materiales").replaceChildren(...materiales.map(m => {
-    const fila = elemento("div", "", "tarea");
-    fila.append(elemento("div", m.texto), elemento("div", String(m.cantidad), "cantidad"));
-    if (!c.cerrada) fila.append(botonQuitar("materiales", m.id));
-    return fila;
-  }));
+function filaMaterial(c, m, refrescar) {
+  const fila = elemento("div", "", "tarea" + (m.comprado ? " hecha" : ""));
+  const marca = elemento("input");
+  marca.type = "checkbox";
+  marca.checked = !!m.comprado;
+  marca.disabled = c.cerrada;
+  marca.setAttribute("aria-label", "Pedido: " + m.texto);
+  marca.onchange = async () => {
+    const r = await db.from("materiales").update({ comprado: marca.checked }).eq("id", m.id);
+    if (r.error) alert(r.error.message);
+    refrescar();
+  };
+  const centro = elemento("div");
+  centro.append(elemento("div", m.texto, "que"), elemento("div", m.comprado ? "Pedido" : "Por pedir", "meta"));
+  fila.append(marca, centro, elemento("div", String(m.cantidad), "cantidad"));
+  if (!c.cerrada) {
+    const quitar = elemento("button", "✕");
+    quitar.setAttribute("aria-label", "Borrar");
+    quitar.onclick = async () => {
+      if (!confirm("¿Borrar de la lista?")) return;
+      revisar(await db.from("materiales").delete().eq("id", m.id));
+      refrescar();
+    };
+    fila.append(quitar);
+  }
+  return fila;
 }
+function pintarMateriales(c, materiales) {
+  $("materiales").replaceChildren(...materiales.map(m => filaMaterial(c, m, cargar)));
+}
+
+// ---------- Paso de materiales al llenar la lista ----------
+let aptoMateriales = null;
+async function pintarPedir() {
+  const c = aptoMateriales;
+  const lista = await pedirMateriales(c.id);
+  $("listaPedir").replaceChildren(...(lista.length ? lista.map(m => filaMaterial(c, m, pintarPedir))
+    : [vacio("Todavía no hay materiales.")]));
+}
+async function sugerirMateriales() {
+  const usados = revisar(await db.from("materiales").select("texto"));
+  $("sugerencias").replaceChildren(...[...new Set(usados.map(m => m.texto))].sort().map(t => new Option(t)));
+}
+async function abrirMateriales(c) {
+  aptoMateriales = c;
+  $("aptoMat").textContent = c.nombre;
+  for (const id of ["medidaBlind", "cantBlind", "otroMaterial", "cantOtro"]) $(id).value = "";
+  $("listaPedir").replaceChildren();
+  $("pasoMateriales").hidden = false;
+  $("pasoMateriales").scrollTop = 0;
+  await pintarPedir();
+  await sugerirMateriales();
+}
+async function agregarPedir(texto, campoCantidad, limpiar) {
+  const cantidad = parseInt($(campoCantidad).value || "1", 10);
+  if (!texto || !(cantidad > 0)) return alert("Escribe el material y la cantidad.");
+  revisar(await db.from("materiales").insert({ carpeta_id: aptoMateriales.id, texto, cantidad }));
+  $(limpiar).value = $(campoCantidad).value = "";
+  await pintarPedir();
+  cargar();
+}
+$("btnBlind").onclick = () => {
+  const medida = $("medidaBlind").value.trim();
+  // Si eligen una sugerencia que ya dice Blinds, no lo repite
+  const texto = /blind/i.test(medida) ? medida : "Blinds " + medida;
+  agregarPedir(medida && texto, "cantBlind", "medidaBlind");
+};
+$("btnOtro").onclick = () => agregarPedir($("otroMaterial").value.trim(), "cantOtro", "otroMaterial");
+$("finMateriales").onclick = () => { $("pasoMateriales").hidden = true; cargar(); };
 
 // ---------- Fotos ----------
 const GRUPOS = [["antes", "Daños"], ["despues", "Daños reparados"], ["final", "Apartamento completo"], [null, "Otras fotos"]];
@@ -1223,8 +1323,7 @@ $("btnMateriales").onclick = async () => {
   $("formMaterial").hidden = !$("formMaterial").hidden;
   if ($("formMaterial").hidden) return;
   $("nuevoMaterial").focus();
-  const usados = revisar(await db.from("materiales").select("texto"));
-  $("sugerencias").replaceChildren(...[...new Set(usados.map(m => m.texto))].sort().map(t => new Option(t)));
+  await sugerirMateriales();
 };
 $("btnMaterial").onclick = async () => {
   const texto = $("nuevoMaterial").value.trim(), cantidad = parseInt($("cantidad").value || "1", 10);
@@ -1257,7 +1356,7 @@ $("irChat").onclick = () => { mostrar("chat"); cargar(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && miId) cargar(); });
 
 // Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
-const VERSION = 15;
+const VERSION = 16;
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
