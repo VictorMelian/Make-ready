@@ -69,6 +69,10 @@ select,input[type=date]{display:block;-webkit-appearance:none;appearance:none;mi
 #pedir{position:fixed;inset:0;z-index:9;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
 #pedir .panel{width:100%;max-width:420px}
 button:disabled{opacity:.4}
+#aviso{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:20;background:#1a9e55;color:#fff;padding:14px;border-radius:14px;font-weight:600;box-shadow:0 8px 20px #0005}
+.tarea.final{color:#d70015;font-weight:700;border:2px solid #d70015;border-radius:12px;padding:8px;margin-top:8px}
+.tarea.final .que{color:#d70015}
+.tarea.final input{accent-color:#d70015}
 .peligro{background:none;color:#d70015;border:1px solid #d70015;margin-top:28px}
 [hidden]{display:none!important}
 </style>
@@ -92,18 +96,14 @@ button:disabled{opacity:.4}
 </section>
 
 <section id="carpetas" hidden>
-  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 8</div></header>
-  <div class="panel">
-    <input id="nuevaCarpeta" placeholder="Nuevo: Edificio 2 Apto 204">
-    <button id="btnCarpeta">＋ Crear carpeta</button>
+  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 9</div></header>
+  <button id="btnAgregar">＋ Agregar apartamento</button>
+  <div id="formulario" class="panel" hidden>
+    <input id="nuevaCarpeta" placeholder="Apartamento: 505B">
+    <button id="btnCarpeta">Crear</button>
   </div>
   <input id="buscar" type="search" placeholder="🔍 Buscar apartamento">
   <div id="lista"></div>
-  <div class="panel">
-    <h2 class="dia sin">Lista base de tareas (una por línea)</h2>
-    <textarea id="plantilla" rows="6"></textarea>
-    <button id="btnPlantilla" class="gris">Guardar lista base</button>
-  </div>
 </section>
 
 <section id="carpeta" hidden>
@@ -117,7 +117,6 @@ button:disabled{opacity:.4}
     <div id="tareas"></div>
     <input id="nuevaTarea" placeholder="Nueva tarea: pintar sala">
     <button id="btnTarea">＋ Agregar tarea</button>
-    <button id="btnBase" class="gris">Agregar lista base</button>
   </div>
   <div class="panel">
     <h2 class="dia sin">Materiales</h2>
@@ -152,6 +151,7 @@ button:disabled{opacity:.4}
   <button id="irChat">💬 Chat</button>
 </nav>
 
+<div id="aviso" role="status" hidden></div>
 <div id="visor" hidden>
   <button id="cerrarVisor" class="gris">Cerrar</button>
   <img id="grande" alt="Foto">
@@ -211,13 +211,23 @@ async function iniciar() {
   soyJefe = !!yo[0].jefe;
   mostrar("carpetas");
   cargar();
-  $("plantilla").value = revisar(await db.from("plantilla").select("tareas"))[0]?.tareas || "";
   db.channel("equipo")
     .on("postgres_changes", { event: "*", schema: "public", table: "mensajes" }, cargar)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "mensajes" }, p => {
+      if (p.new.autor !== miId && p.new.texto?.startsWith("🏠")) avisar(p.new.texto);
+    })
     .on("postgres_changes", { event: "*", schema: "public", table: "carpetas" }, cargar)
     .on("postgres_changes", { event: "*", schema: "public", table: "tareas" }, cargar)
     .on("postgres_changes", { event: "*", schema: "public", table: "materiales" }, cargar)
     .subscribe();
+}
+
+let relojAviso;
+function avisar(texto) {
+  $("aviso").textContent = texto;
+  $("aviso").hidden = false;
+  clearTimeout(relojAviso);
+  relojAviso = setTimeout(() => { $("aviso").hidden = true; }, 6000);
 }
 
 function cargar() {
@@ -297,9 +307,14 @@ async function cambiar(tabla, id, datos) {
   cargar();
 }
 
-const pedirTareas = id => db.from("tareas")
-  .select("*, completo:miembros!hecha_por(nombre), encargado:miembros!asignado(nombre)")
-  .eq("carpeta_id", id).order("id");
+const esFinal = t => t.texto.trim().toLowerCase() === "inspección final";
+const pedirTareas = async id => {
+  const r = await db.from("tareas")
+    .select("*, completo:miembros!hecha_por(nombre), encargado:miembros!asignado(nombre)")
+    .eq("carpeta_id", id).order("id");
+  r.data?.sort((a, b) => esFinal(a) - esFinal(b) || (b.creado || "").localeCompare(a.creado || "") || a.id - b.id);
+  return r;
+};
 
 let turnoTareas = 0;
 async function cargarTareas() {
@@ -309,7 +324,7 @@ async function cargarTareas() {
   if (miTurno !== turnoTareas) return;
   $("cuenta").textContent = datos.length ? "· " + datos.filter(t => t.hecha).length + " de " + datos.length : "";
   $("tareas").replaceChildren(...datos.map(t => {
-    const fila = elemento("div", "", t.hecha ? "tarea hecha" : "tarea");
+    const fila = elemento("div", "", (t.hecha ? "tarea hecha" : "tarea") + (esFinal(t) ? " final" : ""));
     const detalle = elemento("div");
     const atrasada = !t.hecha && t.limite && t.limite < hoy();
     detalle.append(elemento("div", t.texto, "que"),
@@ -329,9 +344,9 @@ async function cargarTareas() {
     asignar.append(quien, para);
     detalle.append(asignar);
     fila.append(casilla(t.hecha, t.texto, v => {
-      if (v && t.texto.trim().toLowerCase() === "inspección final") return pedirFotos(t.id);
+      if (v && esFinal(t)) return pedirFotos(t.id);
       cambiar("tareas", t.id, { hecha: v });
-    }), detalle, botonQuitar("tareas", t.id));
+    }), detalle, ...(esFinal(t) ? [] : [botonQuitar("tareas", t.id)]));
     return fila;
   }));
 }
@@ -440,6 +455,15 @@ $("btnEliminar").onclick = async () => {
   mostrar("carpetas");
   cargar();
 };
+$("btnAgregar").onclick = () => {
+  $("formulario").hidden = !$("formulario").hidden;
+  if (!$("formulario").hidden) $("nuevaCarpeta").focus();
+};
+$("info").onchange = async () => { // se guarda solo en la nube
+  const c = actual;
+  c.info = $("info").value;
+  revisar(await db.from("carpetas").update({ info: c.info }).eq("id", c.id));
+};
 $("buscar").oninput = filtrar;
 $("cerrarVisor").onclick = () => { $("visor").hidden = true; };
 $("borrar").onclick = async () => {
@@ -479,6 +503,9 @@ $("btnCarpeta").onclick = async () => {
   if (!nombre) return;
   const nuevas = revisar(await db.from("carpetas").insert({ nombre }).select("*"));
   $("nuevaCarpeta").value = "";
+  $("formulario").hidden = true;
+  revisar(await db.from("mensajes").insert({ texto: "🏠 Apartamento agregado: " + nombre }));
+  avisar("🏠 Apartamento agregado: " + nombre);
   abrir(nuevas[0]); // se abre con la lista de tareas
 };
 $("btnInfo").onclick = async () => {
@@ -543,17 +570,6 @@ $("btnMaterial").onclick = async () => {
   $("nuevoMaterial").value = "";
   cargar();
 };
-$("btnPlantilla").onclick = async () => {
-  revisar(await db.from("plantilla").update({ tareas: $("plantilla").value }).eq("id", 1));
-  alert("Lista base guardada");
-};
-$("btnBase").onclick = async () => {
-  const tengo = revisar(await pedirTareas(actual.id)).map(t => t.texto);
-  const nuevas = $("plantilla").value.split("\n").map(x => x.trim()).filter(x => x && !tengo.includes(x));
-  if (nuevas.length) revisar(await db.from("tareas").insert(nuevas.map(texto => ({ carpeta_id: actual.id, texto }))));
-  cargar();
-};
-
 // Reporte en PDF
 let reporte = null;
 async function crearPdf() {
