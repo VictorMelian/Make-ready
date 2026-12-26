@@ -16,7 +16,7 @@ input,textarea,button,.boton{font:inherit;font-size:16px;padding:12px;border-rad
 button,.boton{background:#0a6cff;color:#fff;border:0;display:block;text-align:center}
 .gris{background:#ddd;color:#111}
 .tarjeta{background:#fff;border-radius:12px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
-.tarjeta img{width:100%;border-radius:8px;margin-top:6px}
+.tarjeta img{display:block;width:120px;height:120px;object-fit:cover;border-radius:8px;margin-top:6px}
 .meta{font-size:12px;color:#666}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;background:#fff;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
 .cuadricula{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
@@ -47,7 +47,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;background:#fff;
 </section>
 
 <section id="carpetas" hidden>
-  <h1>Apartamentos</h1>
+  <h1>Apartamentos <small class="meta">versión 3</small></h1>
   <input id="nuevaCarpeta" placeholder="Nuevo: Edificio 2 Apto 204">
   <button id="btnCarpeta">Crear carpeta</button>
   <div id="lista"></div>
