@@ -53,6 +53,12 @@ nav button.activo{background:var(--fondo);color:var(--acento)}
 #visor{position:fixed;inset:0;z-index:10;background:#000;color:#fff;display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px)}
 #visor img{flex:1;min-height:0;width:100%;object-fit:contain}
 #visor .rojo{background:#d70015;color:#fff;border:0}
+.sin{margin-top:0}
+.tarea{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--borde);overflow-wrap:anywhere}
+.tarea input{width:26px;height:26px;flex:none;margin:0;accent-color:#1a9e55}
+.tarea div{flex:1;min-width:0}
+.tarea.hecha .que{text-decoration:line-through;color:var(--suave)}
+.tarea button{width:auto;margin:0;padding:6px 10px;background:none;color:var(--suave)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -75,7 +81,7 @@ nav button.activo{background:var(--fondo);color:var(--acento)}
 </section>
 
 <section id="carpetas" hidden>
-  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 4</div></header>
+  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 5</div></header>
   <div class="panel">
     <input id="nuevaCarpeta" placeholder="Nuevo: Edificio 2 Apto 204">
     <button id="btnCarpeta">＋ Crear carpeta</button>
@@ -89,6 +95,12 @@ nav button.activo{background:var(--fondo);color:var(--acento)}
   <div class="panel">
     <textarea id="info" rows="3" placeholder="Información del apartamento"></textarea>
     <button id="btnInfo" class="gris">Guardar información</button>
+  </div>
+  <div class="panel">
+    <h2 class="dia sin">Lista de tareas <span id="cuenta"></span></h2>
+    <div id="tareas"></div>
+    <input id="nuevaTarea" placeholder="Nueva tarea: pintar sala">
+    <button id="btnTarea">＋ Agregar tarea</button>
   </div>
   <label class="boton camara">📷 Tomar foto
     <input id="camara" type="file" accept="image/*" capture="environment" hidden>
@@ -155,12 +167,13 @@ async function iniciar() {
   db.channel("equipo")
     .on("postgres_changes", { event: "*", schema: "public", table: "mensajes" }, cargar)
     .on("postgres_changes", { event: "*", schema: "public", table: "carpetas" }, cargar)
+    .on("postgres_changes", { event: "*", schema: "public", table: "tareas" }, cargar)
     .subscribe();
 }
 
 function cargar() {
   if (vista === "carpetas") cargarCarpetas();
-  if (vista === "carpeta") cargarMensajes($("fotos"), actual.id);
+  if (vista === "carpeta") { cargarTareas(); cargarMensajes($("fotos"), actual.id); }
   if (vista === "chat") cargarMensajes($("mensajes"), null);
 }
 
@@ -186,8 +199,42 @@ function abrir(c) {
   $("titulo").textContent = c.nombre;
   $("info").value = c.info;
   $("fotos").replaceChildren();
+  $("tareas").replaceChildren();
+  $("cuenta").textContent = "";
+  $("nuevaTarea").value = "";
   mostrar("carpeta");
   cargar();
+}
+
+let turnoTareas = 0;
+async function cargarTareas() {
+  const miTurno = ++turnoTareas;
+  const datos = revisar(await db.from("tareas").select("*, miembros(nombre)").eq("carpeta_id", actual.id).order("id"));
+  if (miTurno !== turnoTareas) return;
+  $("cuenta").textContent = datos.length ? "· " + datos.filter(t => t.hecha).length + " de " + datos.length : "";
+  $("tareas").replaceChildren(...datos.map(t => {
+    const fila = elemento("div", "", t.hecha ? "tarea hecha" : "tarea");
+    const marca = elemento("input");
+    marca.type = "checkbox";
+    marca.checked = t.hecha;
+    marca.setAttribute("aria-label", t.texto);
+    marca.onchange = async () => {
+      revisar(await db.from("tareas").update({ hecha: marca.checked }).eq("id", t.id));
+      cargar();
+    };
+    const detalle = elemento("div");
+    detalle.append(elemento("div", t.texto, "que"),
+      elemento("div", t.hecha ? "✅ " + t.miembros.nombre + " · " + fecha({ creado: t.hecha_en }) : "Sin completar", "meta"));
+    const quitar = elemento("button", "✕");
+    quitar.setAttribute("aria-label", "Borrar tarea");
+    quitar.onclick = async () => {
+      if (!confirm("¿Borrar esta tarea?")) return;
+      revisar(await db.from("tareas").delete().eq("id", t.id));
+      cargar();
+    };
+    fila.append(marca, detalle, quitar);
+    return fila;
+  }));
 }
 
 // En una carpeta: cuadrícula por día. En el chat: mensajes y avisos de fotos.
@@ -264,6 +311,13 @@ async function cargarMensajes(caja, carpetaId) {
   scrollTo(0, document.body.scrollHeight);
 }
 
+$("btnTarea").onclick = async () => {
+  const texto = $("nuevaTarea").value.trim();
+  if (!texto) return;
+  revisar(await db.from("tareas").insert({ carpeta_id: actual.id, texto }));
+  $("nuevaTarea").value = "";
+  cargar();
+};
 $("buscar").oninput = filtrar;
 $("cerrarVisor").onclick = () => { $("visor").hidden = true; };
 $("borrar").onclick = async () => {
