@@ -20,7 +20,7 @@ section{max-width:620px;margin:0 auto}
 h1{font-size:24px;margin:0;overflow-wrap:anywhere}
 .barra{margin:0 -16px 16px;padding:calc(env(safe-area-inset-top) + 18px) 16px 18px;background:var(--marca);color:#fff;border-radius:0 0 22px 22px}
 .barra .meta{color:#c5d3e6}
-input,textarea,button,.boton{font:inherit;font-size:16px;padding:13px 14px;border-radius:14px;border:1px solid var(--borde);width:100%;margin:5px 0;background:var(--tarjeta);color:var(--texto)}
+input,textarea,select,button,.boton{font:inherit;font-size:16px;padding:13px 14px;border-radius:14px;border:1px solid var(--borde);width:100%;margin:5px 0;background:var(--tarjeta);color:var(--texto)}
 button,.boton{background:var(--acento);border:0;color:#fff;font-weight:600;display:block;text-align:center}
 button:active,.boton:active{opacity:.7}
 .gris{background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde)}
@@ -59,6 +59,16 @@ nav button.activo{background:var(--fondo);color:var(--acento)}
 .tarea div{flex:1;min-width:0}
 .tarea.hecha .que{text-decoration:line-through;color:var(--suave)}
 .tarea button{width:auto;margin:0;padding:6px 10px;background:none;color:var(--suave)}
+select,input[type=date]{display:block;-webkit-appearance:none;appearance:none;min-height:48px}
+.asignar{display:flex;gap:6px}
+.asignar select,.asignar input{flex:1;min-width:0;font-size:14px;padding:6px 8px;min-height:36px;margin:4px 0 0}
+.sello{font-size:12px;border-radius:8px;padding:2px 8px;background:#ffe2a8;color:#6b4300}
+.sello.proceso{background:#cfe0ff;color:#0b3d91}
+.sello.listo{background:#c9efd6;color:#0d5c2c}
+.atrasada{color:#d70015}
+#pedir{position:fixed;inset:0;z-index:9;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+#pedir .panel{width:100%;max-width:420px}
+button:disabled{opacity:.4}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -81,31 +91,52 @@ nav button.activo{background:var(--fondo);color:var(--acento)}
 </section>
 
 <section id="carpetas" hidden>
-  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 5</div></header>
+  <header class="barra"><h1>Apartamentos</h1><div class="meta">Make Ready · versión 7</div></header>
   <div class="panel">
     <input id="nuevaCarpeta" placeholder="Nuevo: Edificio 2 Apto 204">
     <button id="btnCarpeta">＋ Crear carpeta</button>
   </div>
   <input id="buscar" type="search" placeholder="🔍 Buscar apartamento">
   <div id="lista"></div>
+  <div class="panel">
+    <h2 class="dia sin">Lista base de tareas (una por línea)</h2>
+    <textarea id="plantilla" rows="6"></textarea>
+    <button id="btnPlantilla" class="gris">Guardar lista base</button>
+  </div>
 </section>
 
 <section id="carpeta" hidden>
   <header class="barra"><button id="volver">‹ Apartamentos</button><h1 id="titulo"></h1></header>
   <div class="panel">
-    <textarea id="info" rows="3" placeholder="Información del apartamento"></textarea>
-    <button id="btnInfo" class="gris">Guardar información</button>
+    <label class="meta">Estado<select id="estado"><option>Pendiente</option><option>En proceso</option><option>Listo</option></select></label>
+    <label class="meta">Fecha de mudanza<input id="mudanza" type="date"></label>
   </div>
   <div class="panel">
     <h2 class="dia sin">Lista de tareas <span id="cuenta"></span></h2>
     <div id="tareas"></div>
     <input id="nuevaTarea" placeholder="Nueva tarea: pintar sala">
     <button id="btnTarea">＋ Agregar tarea</button>
+    <button id="btnBase" class="gris">Agregar lista base</button>
   </div>
-  <label class="boton camara">📷 Tomar foto
-    <input id="camara" type="file" accept="image/*" capture="environment" hidden>
+  <div class="panel">
+    <h2 class="dia sin">Materiales</h2>
+    <div id="materiales"></div>
+    <input id="nuevoMaterial" placeholder="Ejemplo: 2 galones de pintura blanca">
+    <button id="btnMaterial">＋ Agregar material</button>
+  </div>
+  <label class="boton camara">📷 Foto ANTES
+    <input id="camaraAntes" type="file" accept="image/*" capture="environment" hidden>
+  </label>
+  <label class="boton camara">📷 Foto DESPUÉS
+    <input id="camaraDespues" type="file" accept="image/*" capture="environment" hidden>
   </label>
   <div id="fotos"></div>
+  <div class="panel">
+    <textarea id="info" rows="3" placeholder="Información del apartamento"></textarea>
+    <button id="btnInfo" class="gris">Guardar información</button>
+  </div>
+  <button id="btnPdf">📄 Crear reporte PDF</button>
+  <button id="btnCompartir" class="gris" hidden>Compartir o guardar el PDF</button>
 </section>
 
 <section id="chat" hidden>
@@ -126,7 +157,20 @@ nav button.activo{background:var(--fondo);color:var(--acento)}
   <button id="borrar" class="rojo">Borrar foto</button>
 </div>
 
+<div id="pedir" hidden>
+  <div class="panel">
+    <h2 class="sin">Inspección final</h2>
+    <p id="pedirTexto">Toma las fotos del apartamento terminado para completar la inspección.</p>
+    <label class="boton">📷 Tomar foto
+      <input id="camaraFinal" type="file" accept="image/*" capture="environment" hidden>
+    </label>
+    <button id="terminar" disabled>✅ Terminar inspección</button>
+    <button id="cancelarPedir" class="gris">Cancelar</button>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script>
 // PEGA AQUÍ los dos datos de tu proyecto de Supabase
 const URL_PROYECTO = "https://ixdctpwckmxiltkyxcyf.supabase.co";
@@ -164,25 +208,37 @@ async function iniciar() {
   miId = data.session.user.id;
   mostrar("carpetas");
   cargar();
+  $("plantilla").value = revisar(await db.from("plantilla").select("tareas"))[0]?.tareas || "";
   db.channel("equipo")
     .on("postgres_changes", { event: "*", schema: "public", table: "mensajes" }, cargar)
     .on("postgres_changes", { event: "*", schema: "public", table: "carpetas" }, cargar)
     .on("postgres_changes", { event: "*", schema: "public", table: "tareas" }, cargar)
+    .on("postgres_changes", { event: "*", schema: "public", table: "materiales" }, cargar)
     .subscribe();
 }
 
 function cargar() {
   if (vista === "carpetas") cargarCarpetas();
-  if (vista === "carpeta") { cargarTareas(); cargarMensajes($("fotos"), actual.id); }
+  if (vista === "carpeta") { cargarTareas(); cargarMateriales(); cargarMensajes($("fotos"), actual.id); }
   if (vista === "chat") cargarMensajes($("mensajes"), null);
 }
 
+const dia = f => new Date(f + "T00:00").toLocaleDateString("es-US", { dateStyle: "medium" });
+const hoy = () => new Date().toLocaleDateString("en-CA");
+
 async function cargarCarpetas() {
   const datos = revisar(await db.from("carpetas").select("*").order("nombre"));
+  const orden = c => (c.estado === "Listo" ? "1" : "0") + (c.mudanza || "9999");
+  datos.sort((a, b) => orden(a).localeCompare(orden(b)));
   $("lista").replaceChildren(...datos.map(c => {
     const b = elemento("button", "", "fila");
     b.dataset.nombre = c.nombre.toLowerCase();
-    b.append(elemento("span", "📁", "icono"), elemento("span", c.nombre, "nombre"), elemento("span", "›", "flecha"));
+    const centro = elemento("div", "", "nombre");
+    const clase = { "Pendiente": "sello", "En proceso": "sello proceso", "Listo": "sello listo" }[c.estado];
+    const linea = elemento("div");
+    linea.append(elemento("span", c.estado, clase), elemento("span", c.mudanza ? " Mudanza: " + dia(c.mudanza) : "", "meta"));
+    centro.append(elemento("div", c.nombre), linea);
+    b.append(elemento("span", "📁", "icono"), centro, elemento("span", "›", "flecha"));
     b.onclick = () => abrir(c);
     return b;
   }));
@@ -198,6 +254,12 @@ function abrir(c) {
   actual = c;
   $("titulo").textContent = c.nombre;
   $("info").value = c.info;
+  $("estado").value = c.estado;
+  $("mudanza").value = c.mudanza || "";
+  $("materiales").replaceChildren();
+  $("nuevoMaterial").value = "";
+  reporte = null;
+  $("btnCompartir").hidden = true;
   $("fotos").replaceChildren();
   $("tareas").replaceChildren();
   $("cuenta").textContent = "";
@@ -206,33 +268,82 @@ function abrir(c) {
   cargar();
 }
 
+function casilla(marcada, etiqueta, alCambiar) {
+  const c = elemento("input");
+  c.type = "checkbox";
+  c.checked = marcada;
+  c.setAttribute("aria-label", etiqueta);
+  c.onchange = () => alCambiar(c.checked);
+  return c;
+}
+
+function botonQuitar(tabla, id) {
+  const b = elemento("button", "✕");
+  b.setAttribute("aria-label", "Borrar");
+  b.onclick = async () => {
+    if (!confirm("¿Borrar de la lista?")) return;
+    revisar(await db.from(tabla).delete().eq("id", id));
+    cargar();
+  };
+  return b;
+}
+
+async function cambiar(tabla, id, datos) {
+  revisar(await db.from(tabla).update(datos).eq("id", id));
+  cargar();
+}
+
+const pedirTareas = id => db.from("tareas")
+  .select("*, completo:miembros!hecha_por(nombre), encargado:miembros!asignado(nombre)")
+  .eq("carpeta_id", id).order("id");
+
 let turnoTareas = 0;
 async function cargarTareas() {
   const miTurno = ++turnoTareas;
-  const datos = revisar(await db.from("tareas").select("*, miembros(nombre)").eq("carpeta_id", actual.id).order("id"));
+  const datos = revisar(await pedirTareas(actual.id));
+  const equipo = revisar(await db.from("miembros").select("id, nombre").order("nombre"));
   if (miTurno !== turnoTareas) return;
   $("cuenta").textContent = datos.length ? "· " + datos.filter(t => t.hecha).length + " de " + datos.length : "";
   $("tareas").replaceChildren(...datos.map(t => {
     const fila = elemento("div", "", t.hecha ? "tarea hecha" : "tarea");
-    const marca = elemento("input");
-    marca.type = "checkbox";
-    marca.checked = t.hecha;
-    marca.setAttribute("aria-label", t.texto);
-    marca.onchange = async () => {
-      revisar(await db.from("tareas").update({ hecha: marca.checked }).eq("id", t.id));
-      cargar();
-    };
     const detalle = elemento("div");
+    const atrasada = !t.hecha && t.limite && t.limite < hoy();
     detalle.append(elemento("div", t.texto, "que"),
-      elemento("div", t.hecha ? "✅ " + t.miembros.nombre + " · " + fecha({ creado: t.hecha_en }) : "Sin completar", "meta"));
-    const quitar = elemento("button", "✕");
-    quitar.setAttribute("aria-label", "Borrar tarea");
-    quitar.onclick = async () => {
-      if (!confirm("¿Borrar esta tarea?")) return;
-      revisar(await db.from("tareas").delete().eq("id", t.id));
-      cargar();
-    };
-    fila.append(marca, detalle, quitar);
+      elemento("div", t.hecha ? "✅ " + t.completo.nombre + " · " + fecha({ creado: t.hecha_en })
+        : atrasada ? "Atrasada" : "Sin completar", atrasada ? "meta atrasada" : "meta"));
+    const asignar = elemento("div", "", "asignar");
+    const quien = elemento("select");
+    quien.setAttribute("aria-label", "Asignar a");
+    quien.append(new Option("Sin asignar", ""), ...equipo.map(m => new Option(m.nombre, m.id)));
+    quien.value = t.asignado || "";
+    quien.onchange = () => cambiar("tareas", t.id, { asignado: quien.value || null });
+    const para = elemento("input");
+    para.type = "date";
+    para.setAttribute("aria-label", "Fecha límite");
+    para.value = t.limite || "";
+    para.onchange = () => cambiar("tareas", t.id, { limite: para.value || null });
+    asignar.append(quien, para);
+    detalle.append(asignar);
+    fila.append(casilla(t.hecha, t.texto, v => {
+      if (v && t.texto.trim().toLowerCase() === "inspección final") return pedirFotos(t.id);
+      cambiar("tareas", t.id, { hecha: v });
+    }), detalle, botonQuitar("tareas", t.id));
+    return fila;
+  }));
+}
+
+const pedirMateriales = id => db.from("materiales").select("*").eq("carpeta_id", id).order("id");
+
+let turnoMateriales = 0;
+async function cargarMateriales() {
+  const miTurno = ++turnoMateriales;
+  const datos = revisar(await pedirMateriales(actual.id));
+  if (miTurno !== turnoMateriales) return;
+  $("materiales").replaceChildren(...datos.map(m => {
+    const fila = elemento("div", "", m.comprado ? "tarea hecha" : "tarea");
+    const detalle = elemento("div");
+    detalle.append(elemento("div", m.texto, "que"), elemento("div", m.comprado ? "Comprado" : "Falta comprar", "meta"));
+    fila.append(casilla(m.comprado, m.texto, v => cambiar("materiales", m.id, { comprado: v })), detalle, botonQuitar("materiales", m.id));
     return fila;
   }));
 }
@@ -276,21 +387,18 @@ async function cargarMensajes(caja, carpetaId) {
   if (miTurno !== turno) return;
 
   if (carpetaId) {
-    // Línea de tiempo: lo más nuevo primero
     const partes = [];
-    let dia = "", cuadricula;
-    for (const m of datos.filter(m => m.foto)) {
-      const suDia = new Date(m.creado).toLocaleDateString("es-US", { dateStyle: "full" });
-      if (suDia !== dia) {
-        dia = suDia;
-        cuadricula = elemento("div", "", "cuadricula");
-        partes.push(elemento("h2", dia, "dia"), cuadricula);
+    for (const [tipo, titulo] of [["antes", "Antes"], ["despues", "Después"], ["final", "Inspección final"], [null, "Otras fotos"]]) {
+      const grupo = datos.filter(m => m.foto && (m.tipo || null) === tipo);
+      if (!grupo.length) continue;
+      const cuadricula = elemento("div", "", "cuadricula");
+      for (const m of grupo) {
+        const boton = elemento("button");
+        boton.append(miniatura(m), elemento("div", fecha(m)));
+        boton.onclick = () => ver(m);
+        cuadricula.append(boton);
       }
-      const boton = elemento("button");
-      const hora = new Date(m.creado).toLocaleTimeString("es-US", { timeStyle: "short" });
-      boton.append(miniatura(m), elemento("div", hora));
-      boton.onclick = () => ver(m);
-      cuadricula.append(boton);
+      partes.push(elemento("h2", titulo, "dia"), cuadricula);
     }
     caja.replaceChildren(...partes);
     return;
@@ -355,25 +463,174 @@ $("btnUnirse").onclick = async () => {
 $("btnCarpeta").onclick = async () => {
   const nombre = $("nuevaCarpeta").value.trim();
   if (!nombre) return;
-  revisar(await db.from("carpetas").insert({ nombre }));
+  const nuevas = revisar(await db.from("carpetas").insert({ nombre }).select("*"));
   $("nuevaCarpeta").value = "";
-  cargar();
+  abrir(nuevas[0]); // se abre con la lista de tareas
 };
 $("btnInfo").onclick = async () => {
   actual.info = $("info").value;
   revisar(await db.from("carpetas").update({ info: actual.info }).eq("id", actual.id));
   alert("Guardado");
 };
-$("camara").onchange = async e => {
+// La inspección final solo se completa después de tomar fotos
+let inspeccion = null;
+function pedirFotos(tareaId) {
+  cargar(); // deja la casilla sin marcar mientras tanto
+  inspeccion = { tareaId, fotos: 0 };
+  $("pedirTexto").textContent = "Toma las fotos del apartamento terminado para completar la inspección.";
+  $("terminar").disabled = true;
+  $("pedir").hidden = false;
+}
+$("camaraFinal").onchange = async e => {
+  if (!e.target.files[0]) return;
+  $("pedirTexto").textContent = "Subiendo foto…";
+  await subirFoto(e, "final");
+  inspeccion.fotos++;
+  $("pedirTexto").textContent = "Fotos tomadas: " + inspeccion.fotos + ". Toma más o termina la inspección.";
+  $("terminar").disabled = false;
+};
+$("terminar").onclick = async () => {
+  revisar(await db.from("tareas").update({ hecha: true }).eq("id", inspeccion.tareaId));
+  actual.estado = "Listo";
+  $("estado").value = "Listo";
+  revisar(await db.from("carpetas").update({ estado: "Listo" }).eq("id", actual.id));
+  $("pedir").hidden = true;
+  cargar();
+  generarReporte(); // apartamento listo: crea el PDF solo
+};
+$("cancelarPedir").onclick = () => { $("pedir").hidden = true; };
+
+async function subirFoto(e, tipo) {
   const archivo = e.target.files[0];
   if (!archivo) return;
   const destino = actual.id;
   const ruta = destino + "/" + Date.now() + "-" + Math.random().toString(36).slice(2) + ".jpg";
   revisar(await db.storage.from("fotos").upload(ruta, await reducir(archivo), { contentType: "image/jpeg" }));
-  revisar(await db.from("mensajes").insert({ carpeta_id: destino, foto: ruta }));
+  revisar(await db.from("mensajes").insert({ carpeta_id: destino, foto: ruta, tipo }));
   e.target.value = "";
   cargar();
+}
+$("camaraAntes").onchange = e => subirFoto(e, "antes");
+$("camaraDespues").onchange = e => subirFoto(e, "despues");
+
+$("estado").onchange = async () => {
+  actual.estado = $("estado").value;
+  revisar(await db.from("carpetas").update({ estado: actual.estado }).eq("id", actual.id));
+  if (actual.estado === "Listo") generarReporte();
 };
+$("mudanza").onchange = async () => {
+  actual.mudanza = $("mudanza").value || null;
+  revisar(await db.from("carpetas").update({ mudanza: actual.mudanza }).eq("id", actual.id));
+};
+$("btnMaterial").onclick = async () => {
+  const texto = $("nuevoMaterial").value.trim();
+  if (!texto) return;
+  revisar(await db.from("materiales").insert({ carpeta_id: actual.id, texto }));
+  $("nuevoMaterial").value = "";
+  cargar();
+};
+$("btnPlantilla").onclick = async () => {
+  revisar(await db.from("plantilla").update({ tareas: $("plantilla").value }).eq("id", 1));
+  alert("Lista base guardada");
+};
+$("btnBase").onclick = async () => {
+  const tengo = revisar(await pedirTareas(actual.id)).map(t => t.texto);
+  const nuevas = $("plantilla").value.split("\n").map(x => x.trim()).filter(x => x && !tengo.includes(x));
+  if (nuevas.length) revisar(await db.from("tareas").insert(nuevas.map(texto => ({ carpeta_id: actual.id, texto }))));
+  cargar();
+};
+
+// Reporte en PDF
+let reporte = null;
+async function crearPdf() {
+  const c = actual;
+  const tareas = revisar(await pedirTareas(c.id));
+  const materiales = revisar(await pedirMateriales(c.id));
+  const fotos = revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", c.id).order("creado"))
+    .filter(m => m.foto);
+  await enlazar(fotos);
+
+  const pdf = new jspdf.jsPDF({ unit: "mm", format: "letter" });
+  let y = 18;
+  const espacio = alto => { if (y + alto > 265) { pdf.addPage(); y = 18; } };
+  const escribir = (texto, tamano = 11, negrita = false) => {
+    pdf.setFontSize(tamano);
+    pdf.setFont("helvetica", negrita ? "bold" : "normal");
+    for (const linea of pdf.splitTextToSize(texto.replace(/[^\x20-\xff\n]/g, ""), 180)) {
+      espacio(tamano / 2);
+      pdf.text(linea, 18, y);
+      y += tamano / 2;
+    }
+  };
+
+  escribir("Reporte Make Ready: " + c.nombre, 18, true);
+  escribir("Estado: " + c.estado + (c.mudanza ? "   Mudanza: " + dia(c.mudanza) : ""));
+  escribir("Fecha del reporte: " + dia(hoy()));
+  if (c.info) { y += 3; escribir("Información", 13, true); escribir(c.info); }
+  y += 3; escribir("Tareas", 13, true);
+  for (const t of tareas) {
+    escribir((t.hecha ? "[X] " : "[  ] ") + t.texto
+      + (t.encargado ? " - Asignada a " + t.encargado.nombre : "")
+      + (t.hecha ? " - Completada por " + t.completo.nombre + ", " + dia(new Date(t.hecha_en).toLocaleDateString("en-CA"))
+        : t.limite ? " - Para " + dia(t.limite) : ""));
+  }
+  y += 3; escribir("Materiales", 13, true);
+  for (const m of materiales) escribir((m.comprado ? "[X] " : "[  ] ") + m.texto);
+
+  for (const [tipo, titulo] of [["antes", "Fotos: antes"], ["despues", "Fotos: después"], ["final", "Fotos: inspección final"], [null, "Otras fotos"]]) {
+    const grupo = fotos.filter(m => (m.tipo || null) === tipo);
+    if (!grupo.length) continue;
+    y += 4; espacio(90); escribir(titulo, 13, true);
+    let columna = 0;
+    for (const m of grupo) {
+      if (columna === 0) espacio(82);
+      const blob = await (await fetch(enlacesGuardados.get(m.foto).url)).blob();
+      const jpg = new Uint8Array(await (await reducir(blob)).arrayBuffer());
+      const medida = pdf.getImageProperties(jpg);
+      const escala = Math.min(87 / medida.width, 74 / medida.height);
+      const x = 18 + columna * 93;
+      pdf.addImage(jpg, "JPEG", x, y, medida.width * escala, medida.height * escala);
+      pdf.setFontSize(9);
+      pdf.setFont("helvetica", "normal");
+      pdf.text(m.miembros.nombre + " - " + fecha(m).replace(/[^\x20-\xff]/g, " "), x, y + 78);
+      columna = 1 - columna;
+      if (columna === 0) y += 84;
+    }
+    if (columna) y += 84;
+  }
+  return new File([pdf.output("blob")], "Make Ready " + c.nombre.replace(/[^\p{L}\p{N} ]/gu, "") + ".pdf", { type: "application/pdf" });
+}
+
+async function generarReporte() {
+  const id = actual.id;
+  reporte = null;
+  $("btnCompartir").hidden = true;
+  $("btnPdf").textContent = "Creando PDF…";
+  try {
+    const archivo = await crearPdf();
+    if (actual.id === id) {
+      reporte = archivo;
+      $("btnCompartir").hidden = false;
+      $("btnCompartir").scrollIntoView({ block: "center" });
+    }
+  } catch (e) {
+    alert("No se pudo crear el PDF: " + e.message);
+  }
+  $("btnPdf").textContent = "📄 Crear reporte PDF";
+}
+$("btnPdf").onclick = generarReporte;
+// Compartir va en un segundo toque porque el celular lo exige
+$("btnCompartir").onclick = async () => {
+  if (navigator.canShare?.({ files: [reporte] })) {
+    try { await navigator.share({ files: [reporte] }); } catch (e) {}
+  } else {
+    const a = elemento("a");
+    a.href = URL.createObjectURL(reporte);
+    a.download = reporte.name;
+    a.click();
+  }
+};
+
 $("btnEnviar").onclick = async () => {
   const texto = $("texto").value.trim();
   if (!texto) return;
