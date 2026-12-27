@@ -154,7 +154,18 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
 .evento.trabajo>div{flex:1;min-width:0}
 .evento.trabajo button{width:auto;margin:0;padding:6px 11px;background:var(--fondo);color:var(--texto);border:1px solid var(--borde)}
 #telefono{font-size:18px;font-weight:700;color:var(--acento)}
-#btnAgregarVendor{margin-top:16px}
+#btnAgregarVendor{position:fixed;left:16px;bottom:calc(82px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;padding:0;margin:0;font-size:30px;line-height:58px;z-index:5;box-shadow:0 8px 20px #0006}
+.buscando{padding-right:66px!important}
+.buscando input{margin:0}
+.accionesA{margin-bottom:8px}
+.accionesA button{margin:0;padding:13px 6px;font-size:15px}
+.persona{padding:12px 0;border-bottom:1px solid var(--borde)}
+.persona .que{font-weight:700}
+.persona label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;margin:6px 0}
+.persona .dos button{font-size:14px;padding:9px}
+.hechas{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--borde)}
+.hechas>div{flex:1;min-width:0}
+.hechas button{width:auto;margin:0;flex:none;padding:9px 14px}
 .llamar{display:inline-block;margin:4px 0;padding:5px 10px;border:1px solid var(--borde);border-radius:10px;color:var(--acento);font-weight:600;font-size:13px;text-decoration:none}
 .linea{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--borde)}
 progress{display:block;width:100%;height:14px;margin:8px 0}
@@ -181,7 +192,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1>Maintenance Tools<small>v.1.0.2</small></h1></header>
+  <header class="barra marca"><h1>Maintenance Tools<small>v.1.0.3</small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -209,7 +220,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 <section id="vendors" hidden>
   <header class="barra"><h1>Vendors</h1></header>
   <div id="listaVendors"></div>
-  <button id="btnAgregarVendor">＋ Agregar vendor</button>
+  <button id="btnAgregarVendor" aria-label="Agregar vendor">＋</button>
 </section>
 
 <section id="vendor" hidden>
@@ -224,9 +235,11 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="carpetas" hidden>
-  <header class="barra"><h1>Apartamentos</h1></header>
-  <button id="btnAgregar">＋ Agregar apartamento</button>
-  <button id="btnCompras" class="gris">🛒 Lista de compras</button>
+  <header class="barra buscando"><input id="buscar" type="search" placeholder="🔍 Buscar apartamento"></header>
+  <div class="dos accionesA">
+    <button id="btnAgregar">＋ Agregar apartamento</button>
+    <button id="btnCompras" class="gris">🛒 Lista de compras</button>
+  </div>
   <div id="formulario" class="panel" hidden>
     <input id="nuevaCarpeta" placeholder="Apartamento: 505B">
     <input id="floorPlan" placeholder="Floor plan">
@@ -237,7 +250,6 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <select id="piso" aria-label="Floor"><option value="">Floor</option><option>1</option><option>2</option><option>3</option></select>
     <button id="btnCarpeta">Crear</button>
   </div>
-  <input id="buscar" type="search" placeholder="🔍 Buscar apartamento">
   <div id="lista"></div>
 </section>
 
@@ -272,6 +284,13 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 <section id="compras" hidden>
   <header class="barra"><button id="volverCompras">‹ Apartamentos</button><h1>Lista de compras</h1></header>
   <p class="meta">Marca cada uno cuando ya lo hayas pedido.</p>
+  <div class="panel">
+    <div class="dos">
+      <input id="compraTexto" placeholder="Agregar a mano: material">
+      <input id="compraCant" class="cantidad" type="number" min="1" inputmode="numeric" placeholder="Cant." aria-label="Cantidad">
+    </div>
+    <button id="btnCompraManual">＋ Agregar a la lista</button>
+  </div>
   <div class="panel" id="listaCompras"></div>
   <button id="enviarCompras" hidden>📤 Enviar lista</button>
 </section>
@@ -439,6 +458,14 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <input id="nombreQuien" placeholder="Nombre">
     <button id="guardarQuien">Marcar como listo</button>
     <button id="cancelarQuien" class="gris">Cancelar</button>
+  </div>
+</div>
+
+<div id="pregunta" class="flota" hidden>
+  <div class="panel">
+    <h2 class="sin">¿Se completaron las tareas?</h2>
+    <div id="listaPregunta"></div>
+    <button id="cerrarPregunta" class="gris">Todavía no, cerrar</button>
   </div>
 </div>
 
@@ -641,6 +668,17 @@ const PATRONES = [
   [/^¿Eliminar (.*) con todas sus fotos, tareas y materiales\? No se puede deshacer\.$/, "Delete $1 with all its photos, tasks and materials? This can't be undone."],
   [/^Sin domingos ni lunes\. Desde (.*) \(3 días para la inspección\)\.$/, "No Sundays or Mondays. From $1 (3 days for the inspection)."]
 ];
+Object.assign(INGLES, {
+  "Agregar a mano: material": "Add manually: material", "＋ Agregar a la lista": "＋ Add to list", "Manual": "Manual",
+  "Escribe el material.": "Write the material.", "¿Borrar lo agregado a mano?": "Delete the manually added items?",
+  "Activo": "Active", "Puede agregar al calendario": "Can add to calendar", "Guardado": "Saved", "Eliminar usuario": "Delete user",
+  "Agregó": "Added by", "¿Se completaron las tareas?": "Were the tasks completed?", "Todavía no, cerrar": "Not yet, close",
+  "✓ Sí": "✓ Yes", "Abrir": "Open", "Hoy": "Today", "Todo al día": "All caught up",
+  "No tienes permiso para agregar al calendario": "You don't have permission to add to the calendar",
+  "Revisa tu correo para confirmar la cuenta y luego toca Entrar.": "Check your email to confirm the account, then tap Sign in."
+});
+PATRONES.push([/^¿Eliminar la cuenta de (.*)\? No se puede deshacer\.$/, "Delete $1's account? This can't be undone."]);
+
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
   const [, antes, t, despues] = String(texto).match(/^(\s*)([\s\S]*?)(\s*)$/);
@@ -787,6 +825,7 @@ function ocupados(otras) {
   return dias;
 }
 function elegirDiaTarea(t, opcion, actualFecha, otras, mudanza) {
+  if (!puedoAgendar()) { alert("No tienes permiso para agregar al calendario"); return Promise.resolve(undefined); }
   const tomados = ocupados(otras);
   const tope = mudanza ? limiteInspeccion(mudanza) : null;
   const sabado = permiteSabado(t);
@@ -1053,15 +1092,17 @@ async function cargarCompras() {
   const miTurno = ++turnoCompras;
   const carpetas = revisar(await db.from("carpetas").select("*")).filter(c => !c.mudado && !c.cerrada);
   const materiales = revisar(await db.from("materiales").select("*"));
+  const manuales = revisar(await db.from("compras").select("*"));
   if (miTurno !== turnoCompras) return;
   const porId = new Map(carpetas.map(c => [c.id, c]));
   const grupos = new Map();
-  for (const m of materiales.filter(m => !m.comprado && porId.has(m.carpeta_id))) {
+  const todos = [...materiales.filter(m => porId.has(m.carpeta_id)), ...manuales.map(m => ({ ...m, manual: true }))];
+  for (const m of todos.filter(m => !m.comprado)) {
     const clave = m.texto.trim().toLowerCase();
-    const g = grupos.get(clave) || { texto: m.texto.trim(), total: 0, ids: [], aptos: new Map() };
-    const apto = porId.get(m.carpeta_id).nombre;
+    const g = grupos.get(clave) || { texto: m.texto.trim(), total: 0, ids: [], manuales: [], aptos: new Map() };
+    const apto = m.manual ? tr("Manual") + (m.creado_nombre ? " - " + m.creado_nombre : "") : porId.get(m.carpeta_id).nombre;
     g.total += m.cantidad;
-    g.ids.push(m.id);
+    (m.manual ? g.manuales : g.ids).push(m.id);
     g.aptos.set(apto, (g.aptos.get(apto) || 0) + m.cantidad);
     grupos.set(clave, g);
   }
@@ -1074,12 +1115,23 @@ async function cargarCompras() {
     marca.setAttribute("aria-label", "Pedido: " + g.texto);
     marca.onchange = async () => {
       marca.disabled = true;
-      revisar(await db.from("materiales").update({ comprado: true }).in("id", g.ids));
+      if (g.ids.length) revisar(await db.from("materiales").update({ comprado: true }).in("id", g.ids));
+      if (g.manuales.length) revisar(await db.from("compras").update({ comprado: true }).in("id", g.manuales));
       cargar();
     };
     const centro = elemento("div");
     centro.append(elemento("div", g.texto, "que"), elemento("div", reparto(g), "meta"));
     fila.append(marca, centro, elemento("div", String(g.total), "cantidad"));
+    if (g.manuales.length) {
+      const quitar = elemento("button", "✕");
+      quitar.setAttribute("aria-label", "Borrar");
+      quitar.onclick = async () => {
+        if (!confirm("¿Borrar lo agregado a mano?")) return;
+        revisar(await db.from("compras").delete().in("id", g.manuales));
+        cargar();
+      };
+      fila.append(quitar);
+    }
     return fila;
   }) : [vacio("No hay nada por pedir.")]));
   $("enviarCompras").hidden = !lista.length;
@@ -1091,6 +1143,18 @@ async function cargarCompras() {
     } catch (e) {}
   };
 }
+$("btnCompraManual").onclick = async () => {
+  const texto = $("compraTexto").value.trim();
+  if (!texto) return alert("Escribe el material.");
+  $("btnCompraManual").disabled = true;
+  try {
+    revisar(await db.from("compras").insert({ texto, cantidad: Math.max(1, parseInt($("compraCant").value, 10) || 1) }));
+    $("compraTexto").value = $("compraCant").value = "";
+    cargar();
+  } finally {
+    $("btnCompraManual").disabled = false;
+  }
+};
 $("btnCompras").onclick = () => { mostrar("compras"); scrollTo(0, 0); cargar(); };
 $("volverCompras").onclick = () => { mostrar("carpetas"); cargar(); };
 
@@ -1099,22 +1163,47 @@ async function cargarEquipo() {
   const gente = revisar(await db.from("miembros").select("*")).sort((a, b) => a.nombre.localeCompare(b.nombre));
   const codigo = revisar(await db.rpc("codigo_equipo"));
   $("codigoActual").textContent = codigo || "";
-  $("listaEquipo").replaceChildren(...gente.map(p => {
-    const fila = elemento("div", "", "tarea");
-    const centro = elemento("div");
+  // No redibujar mientras el admin está escribiendo un cargo
+  if ($("listaEquipo").contains(document.activeElement) && document.activeElement.type === "text") return;
+  $("listaEquipo").replaceChildren(...gente.filter(p => !p.eliminado).map(p => {
+    const fila = elemento("div", "", "persona");
     const nombre = elemento("div", p.nombre, "que");
     nombre.setAttribute("data-no-tr", "");
-    centro.append(nombre, elemento("div", p.jefe ? "Admin" : p.activo === false ? "Sin acceso" : p.cargo || "Equipo", "meta"));
-    fila.append(centro);
-    if (!p.jefe) {
-      const b = elemento("button", p.activo === false ? "Devolver acceso" : "Quitar acceso", p.activo === false ? "" : "atrasada");
-      b.onclick = async () => {
-        if (p.activo !== false && !confirm("¿Quitar el acceso a " + p.nombre + "?")) return;
-        revisar(await db.rpc("cambiar_acceso", { p_id: p.id, p_activo: p.activo === false }));
-        cargarEquipo();
+    fila.append(nombre, elemento("div", p.jefe ? "Admin" : p.activo === false ? "Sin acceso" : "Activo", "meta"));
+    if (p.jefe) return fila;
+    if (p.activo !== false) {
+      const cargo = elemento("input");
+      cargo.type = "text";
+      cargo.value = p.cargo || "";
+      cargo.placeholder = "Cargo";
+      const permiso = elemento("input", "", "interruptor");
+      permiso.type = "checkbox";
+      permiso.checked = p.puede_agendar !== false;
+      const etiqueta = elemento("label");
+      etiqueta.append(elemento("span", "Puede agregar al calendario"), permiso);
+      const guardar = async () => {
+        revisar(await db.rpc("editar_miembro", { p_id: p.id, p_cargo: cargo.value.trim(), p_puede: permiso.checked }));
+        p.cargo = cargo.value.trim();
+        avisar("Guardado");
       };
-      fila.append(b);
+      cargo.onchange = permiso.onchange = guardar;
+      fila.append(cargo, etiqueta);
     }
+    const acceso = elemento("button", p.activo === false ? "Devolver acceso" : "Quitar acceso", "gris");
+    acceso.onclick = async () => {
+      if (p.activo !== false && !confirm("¿Quitar el acceso a " + p.nombre + "?")) return;
+      revisar(await db.rpc("cambiar_acceso", { p_id: p.id, p_activo: p.activo === false }));
+      cargarEquipo();
+    };
+    const fuera = elemento("button", "Eliminar usuario", "gris atrasada");
+    fuera.onclick = async () => {
+      if (!confirm("¿Eliminar la cuenta de " + p.nombre + "? No se puede deshacer.")) return;
+      revisar(await db.rpc("eliminar_usuario", { p_id: p.id }));
+      cargarEquipo();
+    };
+    const botones = elemento("div", "", "dos");
+    botones.append(acceso, fuera);
+    fila.append(botones);
     return fila;
   }));
 }
@@ -1337,7 +1426,7 @@ function filaTrabajo(e) {
   const fila = elemento("div", "", "evento trabajo");
   const centro = elemento("div");
   centro.append(elemento("div", (e.hecho ? "✅ " : "🗓 ") + e.trabajo, atrasado ? "atrasada" : ""),
-    elemento("div", [diaLargo(e.f), e.vendor, e.nota, atrasado ? "Atrasada" : ""].filter(Boolean).join(" · "), "meta"));
+    elemento("div", [diaLargo(e.f), e.vendor, e.nota, e.creado_nombre ? tr("Agregó") + ": " + e.creado_nombre : "", atrasado ? "Atrasada" : ""].filter(Boolean).join(" · "), "meta"));
   const hecho = elemento("button", e.hecho ? "↺" : "✓");
   hecho.setAttribute("aria-label", "Hecho");
   hecho.onclick = async () => { revisar(await db.from("trabajos").update({ hecho: !e.hecho }).eq("id", e.id)); cargar(); };
@@ -1350,7 +1439,8 @@ function filaTrabajo(e) {
   };
   const llamar = !e.hecho && enlaceLlamar(e.vendor);
   if (llamar) centro.append(llamar);
-  fila.append(centro, hecho, borrar);
+  fila.append(centro, hecho);
+  if (puedoAgendar()) fila.append(borrar);
   return fila;
 }
 function pintarVendorsTrabajo(elegido) {
@@ -1456,6 +1546,16 @@ function avisar(texto) {
   relojAviso = setTimeout(() => { $("aviso").hidden = true; }, 6000);
 }
 
+const puedoAgendar = () => soyJefe || yoSoy.puede_agendar !== false;
+const aplicarPermiso = () => { $("btnNuevoTrabajo").hidden = !puedoAgendar(); };
+async function releerPermiso() {
+  const { data } = await db.from("miembros").select("*").eq("id", miId);
+  if (!data?.length) return;
+  if (data[0].activo === false) return location.reload();
+  yoSoy = data[0];
+  aplicarPermiso();
+}
+
 async function iniciar() {
   const { data } = await db.auth.getSession();
   if (!data.session) return mostrar("entrar");
@@ -1469,16 +1569,18 @@ async function iniciar() {
   miId = data.session.user.id;
   soyJefe = !!yo[0].jefe;
   yoSoy = yo[0];
+  aplicarPermiso();
   $("btnLimpiar").hidden = !soyJefe;
   $("soloAdmin").hidden = !soyJefe;
   mostrar("inicio");
   cargar();
+  revisarPregunta();
   if (avisosActivos()) guardarSuscripcion().catch(() => {});
   const canal = db.channel("equipo")
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "mensajes" }, p => {
       if (p.new.autor !== miId && p.new.texto && !silenciado()) avisar(p.new.texto);
     });
-  for (const table of ["mensajes", "carpetas", "tareas", "materiales", "vendores", "trabajos", "documentos"])
+  for (const table of ["mensajes", "carpetas", "tareas", "materiales", "vendores", "trabajos", "documentos", "compras"])
     canal.on("postgres_changes", { event: "*", schema: "public", table }, cargar);
   canal.subscribe();
 }
@@ -2210,7 +2312,7 @@ function filaEvento(texto, detalle, carpeta, clase) {
   return b;
 }
 const filaTarea = e => filaEvento((e.hecha ? "✅ " : "🔧 ") + e.carpeta.nombre + " · " + e.texto,
-  diaLargo(e.f) + (e.encargado ? " · " + e.encargado : "") + (!e.hecha && e.f < hoy() ? " · Atrasada" : ""),
+  diaLargo(e.f) + (e.encargado ? " · " + e.encargado : "") + (e.programado_nombre ? " · " + tr("Agregó") + ": " + e.programado_nombre : "") + (!e.hecha && e.f < hoy() ? " · Atrasada" : ""),
   e.carpeta, !e.hecha && e.f < hoy() ? "atrasada" : "");
 const filaMudanza = e => filaEvento("🚚 Move in " + e.carpeta.nombre, diaLargo(e.f) + " · " + falta("Mudanza", e.f), e.carpeta);
 const vacio = texto => elemento("div", texto, "meta");
@@ -2264,7 +2366,8 @@ $("cerrarDia").onclick = () => { $("delDia").hidden = true; };
 function pintarQuincena() {
   const inicio = sumar(hoy(), -aFecha(hoy()).getDay());
   const dias = Array.from({ length: 14 }, (_, i) => sumar(inicio, i));
-  $("tituloQuincena").textContent = "Quincena · " + corta(dias[0]) + " al " + corta(dias[13]);
+  const mes = aFecha(hoy()).toLocaleDateString(LOC, { month: "long" });
+  $("tituloQuincena").textContent = mes[0].toUpperCase() + mes.slice(1) + " · " + corta(dias[0]) + " – " + corta(dias[13]);
   $("diasQuincena").replaceChildren(...encabezado(), ...dias.map(celdaDia));
 }
 function pintarAgenda() {
@@ -2294,6 +2397,68 @@ $("btnAgenda").onclick = () => {
 };
 $("mesAntes").onclick = () => { mesVisto.setMonth(mesVisto.getMonth() - 1); pintarAgenda(); };
 $("mesDespues").onclick = () => { mesVisto.setMonth(mesVisto.getMonth() + 1); pintarAgenda(); };
+
+// ---------- ¿Se completaron las tareas? (12 PM y 5 PM) ----------
+const turnoPregunta = () => {
+  const h = new Date().getHours();
+  if (new Date().getDay() === 0 || h < 12) return null;
+  return hoy() + (h < 17 ? " mediodia" : " tarde");
+};
+let preguntando = false;
+async function pendientesDeHoy() {
+  const carpetas = revisar(await db.from("carpetas").select("*")).filter(c => !c.mudado && !c.cerrada);
+  const porId = new Map(carpetas.map(c => [c.id, c]));
+  const tareas = revisar(await db.from("tareas").select("*"))
+    .filter(t => !t.hecha && t.limite && t.limite <= hoy() && porId.has(t.carpeta_id))
+    .map(t => ({ t, carpeta: porId.get(t.carpeta_id), f: t.limite }));
+  const otros = revisar(await db.from("trabajos").select("*"))
+    .filter(t => !t.hecho && t.fecha <= hoy()).map(t => ({ t, f: t.fecha, otro: true }));
+  return [...tareas, ...otros].sort((a, b) => a.f.localeCompare(b.f));
+}
+function filaPregunta(x) {
+  const fila = elemento("div", "", "hechas");
+  const centro = elemento("div");
+  const t = x.t;
+  centro.append(elemento("div", x.otro ? t.trabajo : x.carpeta.nombre + " · " + t.texto),
+    elemento("div", [x.f < hoy() ? "Atrasada" : "Hoy", x.otro ? t.vendor : t.encargado].filter(Boolean).map(tr).join(" · "), "meta"));
+  // Estas necesitan más datos (fotos o limpieza/reemplazo): se abren en el apartamento
+  const abrirla = !x.otro && (tipo(t) === "inspección final" || (["alfombra", "piso"].includes(tipo(t)) && !t.opcion));
+  const b = elemento("button", abrirla ? "Abrir" : "✓ Sí");
+  b.onclick = async () => {
+    if (abrirla) { $("pregunta").hidden = true; return abrir(x.carpeta); }
+    if (!x.otro && esMakeReady(t)) { $("pregunta").hidden = true; return preguntarQuien(t.id); }
+    b.disabled = true;
+    try {
+      if (x.otro) revisar(await db.from("trabajos").update({ hecho: true }).eq("id", t.id));
+      else revisar(await db.from("tareas").update({ hecha: true }).eq("id", t.id));
+      fila.remove();
+      if (!$("listaPregunta").children.length) { $("pregunta").hidden = true; avisar("Todo al día"); }
+      cargar();
+    } finally {
+      b.disabled = false;
+    }
+  };
+  fila.append(centro, b);
+  return fila;
+}
+async function revisarPregunta() {
+  const turno = turnoPregunta();
+  if (!turno || preguntando || !$("pregunta").hidden) return;
+  // No interrumpir otra ventana abierta
+  if (["asistente", "pasoMateriales", "pedir", "quien", "cal", "formTrabajo", "formVendor", "lector", "visor"].some(id => !$(id).hidden)) return;
+  try { if (localStorage.getItem("preguntado") === turno) return; } catch (e) {}
+  preguntando = true;
+  try {
+    const lista = await pendientesDeHoy();
+    if (!lista.length) return;
+    try { localStorage.setItem("preguntado", turno); } catch (e) {}
+    $("listaPregunta").replaceChildren(...lista.map(filaPregunta));
+    $("pregunta").hidden = false;
+  } finally {
+    preguntando = false;
+  }
+}
+$("cerrarPregunta").onclick = () => { $("pregunta").hidden = true; };
 
 // ---------- Vendors ----------
 let vendorActual = null, turnoVendors = 0;
@@ -2359,7 +2524,8 @@ $("btnEntrar").onclick = async () => {
   iniciar();
 };
 $("btnCrear").onclick = async () => {
-  revisar(await db.auth.signUp({ email: $("correo").value.trim(), password: $("clave").value }));
+  const alta = revisar(await db.auth.signUp({ email: $("correo").value.trim(), password: $("clave").value }));
+  if (!alta?.session) return alert("Revisa tu correo para confirmar la cuenta y luego toca Entrar.");
   iniciar();
 };
 $("btnUnirse").onclick = async () => {
@@ -2439,10 +2605,11 @@ $("buscar").oninput = filtrar;
 $("irCarpetas").onclick = () => { mostrar("carpetas"); cargar(); };
 $("volver").onclick = () => { mostrar("carpetas"); cargar(); };
 $("irChat").onclick = () => { mostrar("chat"); cargar(); };
-document.addEventListener("visibilitychange", () => { if (!document.hidden && miId) cargar(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && miId) { releerPermiso(); cargar(); revisarPregunta(); } });
+setInterval(() => { if (!document.hidden && miId) revisarPregunta(); }, 60000);
 
 // Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
-const VERSION = 23; // número interno para actualizar; el que se ve es v.1.0.2
+const VERSION = 24; // número interno para actualizar; el que se ve es v.1.0.3
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
