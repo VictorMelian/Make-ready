@@ -125,7 +125,9 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 #quincena{flex:none;margin:8px 0;box-shadow:0 -4px 14px #0002}
 #quincena .rejilla{margin:4px 0}
 #quincena .rejilla button{padding:5px 0}
-#quincena>button{width:calc(100% - 66px);margin:4px 0 0;padding:11px}
+.accionesQ{display:flex;gap:8px;width:calc(100% - 66px);margin-top:4px}
+.accionesQ button{margin:0;padding:11px}
+#btnNuevoTrabajo{width:64px;flex:none;font-size:20px;line-height:20px}
 body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));width:50px;height:50px;font-size:22px}
 #pasoMateriales{position:fixed;inset:0;z-index:8;background:var(--fondo);overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
 #pasoMateriales>.panel{max-width:520px;margin:0 auto}
@@ -134,6 +136,25 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
 .parte span{flex:1;min-width:0}
 .parte input{margin:3px 0}
 .parte .medida{width:120px;flex:none}
+.flota{position:fixed;inset:0;z-index:11;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.flota .panel{width:100%;max-width:400px;max-height:100%;overflow:auto;margin:0}
+#lector{position:fixed;inset:0;z-index:10;background:var(--fondo);overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 20px)}
+.barraLector{display:flex;align-items:center;gap:12px}
+.barraLector button{width:auto;margin:0;padding:8px 14px}
+#hojasDoc canvas{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--borde);border-radius:8px;margin:8px 0}
+.ajuste{padding:12px 14px;width:100%;box-sizing:border-box}
+.interruptor{-webkit-appearance:none;appearance:none;width:52px!important;height:30px;min-height:0;flex:none;margin:0!important;padding:0!important;border-radius:15px;background:var(--borde);position:relative}
+.interruptor::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005}
+.interruptor:checked{background:#1a9e55}
+.interruptor:checked::after{left:25px}
+.idiomas{display:flex;gap:4px;flex:none}
+.idiomas button{width:auto;margin:0;padding:8px 10px;font-size:13px;background:var(--fondo);color:var(--texto);border:1px solid var(--borde)}
+.idiomas button.elegido{background:var(--acento);color:#fff}
+.evento.trabajo{display:flex;align-items:center;gap:6px}
+.evento.trabajo>div{flex:1;min-width:0}
+.evento.trabajo button{width:auto;margin:0;padding:6px 11px;background:var(--fondo);color:var(--texto);border:1px solid var(--borde)}
+#telefono{font-size:18px;font-weight:700;color:var(--acento)}
+#btnAgregarVendor{margin-top:16px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -156,7 +177,7 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1>Maintenance Tools<small>v.20</small></h1></header>
+  <header class="barra marca"><h1>Maintenance Tools<small>v.21</small></h1></header>
   <div id="eventosHome">
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
   <div class="panel"><h2 class="dia sin">Próximos move in</h2><div id="mudanzas"></div></div>
@@ -164,7 +185,10 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
   <div class="panel" id="quincena">
     <h2 class="dia sin" id="tituloQuincena"></h2>
     <div class="rejilla" id="diasQuincena"></div>
-    <button id="btnAgenda">📅 Abrir calendario</button>
+    <div class="accionesQ">
+      <button id="btnAgenda">📅 Abrir</button>
+      <button id="btnNuevoTrabajo" aria-label="Nuevo schedule">＋</button>
+    </div>
   </div>
 </section>
 
@@ -179,16 +203,16 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
 
 <section id="vendors" hidden>
   <header class="barra"><h1>Vendors</h1></header>
-  <div class="panel">
-    <input id="nombreVendor" placeholder="Nombre del vendor">
-    <input id="telVendor" type="tel" placeholder="Teléfono (opcional)">
-    <button id="btnVendor">＋ Agregar vendor</button>
-  </div>
   <div id="listaVendors"></div>
+  <button id="btnAgregarVendor">＋ Agregar vendor</button>
 </section>
 
 <section id="vendor" hidden>
-  <header class="barra"><button id="volverVendor">‹ Vendors</button><h1 id="tituloVendor"></h1><div class="meta" id="telefono"></div></header>
+  <header class="barra"><button id="volverVendor">‹ Vendors</button><h1 id="tituloVendor"></h1></header>
+  <div class="panel">
+    <div data-no-tr><a id="telefono"></a><div id="serviciosVendor" class="meta"></div></div>
+    <button id="btnEditarVendor" class="gris">Editar</button>
+  </div>
   <div class="panel"><h2 class="dia sin">Asignados</h2><div id="asignados"></div></div>
   <div class="panel"><h2 class="dia sin">Completados</h2><div id="completados"></div></div>
   <button id="btnBorrarVendor" class="peligro">Quitar vendor de la lista</button>
@@ -212,28 +236,32 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
 </section>
 
 <section id="miCuenta" hidden>
-  <header class="barra"><button id="volverCuenta">‹ Home</button><h1 id="yoNombre"></h1><div class="meta" id="yoCargo"></div></header>
-  <button id="irReportes" class="fila"><span class="icono">📄</span><span class="nombre">Ver PDF<span class="meta" style="display:block">Reportes de mudanza</span></span><span class="flecha">›</span></button>
-  <div class="panel">
-    <h2 class="dia sin">Notificaciones</h2>
-    <p class="meta" id="estadoAvisos"></p>
-    <button id="btnAvisos"></button>
-  </div>
-  <div class="panel">
-    <h2 class="dia sin">Perfil</h2>
+  <header class="barra"><button id="volverCuenta">‹ Home</button><h1 id="yoNombre" data-no-tr></h1><div class="meta" id="yoCargo" data-no-tr></div></header>
+  <button id="btnEditarPerfil" class="fila" aria-expanded="false"><span class="icono">✏️</span><span class="nombre">Editar perfil</span><span class="flecha">›</span></button>
+  <div class="panel" id="editarPerfil" hidden>
     <label class="meta" for="perfilNombre">Nombre</label>
     <input id="perfilNombre" autocomplete="name">
     <label class="meta" for="perfilCargo">Cargo</label>
     <input id="perfilCargo" placeholder="Services Manager">
     <button id="btnPerfil">Guardar perfil</button>
   </div>
+  <label class="fila ajuste"><span class="icono">🔔</span><span class="nombre">Notificaciones<span class="meta" id="estadoAvisos" style="display:block"></span></span><input type="checkbox" id="btnAvisos" class="interruptor" aria-label="Notificaciones"></label>
+  <div class="fila ajuste"><span class="icono">🌐</span><span class="nombre">Idioma</span>
+    <span class="idiomas" data-no-tr><button id="idiomaEs">Español</button><button id="idiomaEn">English</button></span>
+  </div>
+  <button id="irDocumentos" class="fila"><span class="icono">🗂</span><span class="nombre">Documentos</span><span class="flecha">›</span></button>
   <button id="btnSalir" class="peligro">Sign out</button>
 </section>
 
-<section id="reportes" hidden>
-  <header class="barra"><button id="volverReportes">‹ Cuenta</button><h1>Reportes de mudanza</h1></header>
-  <input id="buscarReporte" type="search" placeholder="🔍 Buscar apartamento">
-  <div id="listaReportes"></div>
+<section id="documentos" hidden>
+  <header class="barra"><button id="volverDocumentos">‹ Cuenta</button><h1>Documentos</h1></header>
+  <button id="carpetaMakeReady" class="fila"><span class="icono">📁</span><span class="nombre">Make Ready<span class="meta" style="display:block">PDF de mudanzas</span></span><span class="flecha">›</span></button>
+</section>
+
+<section id="docsMakeReady" hidden>
+  <header class="barra"><button id="volverDocsMR">‹ Documentos</button><h1>Make Ready</h1></header>
+  <input id="buscarDoc" type="search" placeholder="🔍 Buscar apartamento">
+  <div id="listaDocs"></div>
 </section>
 
 <section id="carpeta" hidden>
@@ -372,6 +400,40 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
   </div>
 </div>
 
+<div id="lector" hidden>
+  <div class="barraLector"><button id="cerrarDoc" class="gris">Cerrar</button><b id="tituloDoc" data-no-tr></b></div>
+  <div id="hojasDoc"></div>
+  <button id="compartirDoc" hidden>📤 Abrir, compartir o guardar el PDF</button>
+  <button id="borrarDoc" class="peligro" hidden>🗑 Eliminar PDF</button>
+</div>
+
+<div id="formTrabajo" class="flota" hidden>
+  <div class="panel">
+    <h2 class="sin">Nuevo schedule</h2>
+    <label class="meta" for="fechaTrabajo">Fecha</label>
+    <input id="fechaTrabajo" type="date">
+    <label class="meta" for="vendorTrabajo">Vendor</label>
+    <select id="vendorTrabajo"></select>
+    <label class="meta" for="tipoTrabajo">Tipo de trabajo</label>
+    <input id="tipoTrabajo" list="tiposTrabajo">
+    <datalist id="tiposTrabajo" data-no-tr></datalist>
+    <input id="notaTrabajo" placeholder="Nota o lugar (opcional)">
+    <button id="guardarTrabajo">Guardar</button>
+    <button id="cancelarTrabajo" class="gris">Cancelar</button>
+  </div>
+</div>
+
+<div id="formVendor" class="flota" hidden>
+  <div class="panel">
+    <h2 class="sin" id="tituloFormVendor">Agregar vendor</h2>
+    <input id="nombreVendor" placeholder="Nombre del vendor">
+    <input id="telVendor" type="tel" placeholder="Teléfono">
+    <input id="servVendor" placeholder="Servicios">
+    <button id="btnVendor">Guardar</button>
+    <button id="cancelarVendor" class="gris">Cancelar</button>
+  </div>
+</div>
+
 <div id="cal" hidden>
   <div class="panel">
     <h2 class="sin" id="calTitulo"></h2>
@@ -392,6 +454,177 @@ const LLAVE_PUBLICA = "sb_publishable_vTulqy2UfO6yBCUIC8l1Dw_fe8YwZn9";
 const $ = id => document.getElementById(id);
 let db, actual = null, vista = "carpetas", miId = null, soyJefe = false, abierta = null, reporte = null;
 const enlacesGuardados = new Map();
+
+// ---------- Idioma ----------
+const IDIOMA = (() => { try { return localStorage.getItem("idioma") === "en" ? "en" : "es"; } catch (e) { return "es"; } })();
+const LOC = IDIOMA === "en" ? "en-US" : "es-US";
+const INGLES = {
+  "Entrar": "Sign in", "Crear cuenta": "Create account", "Unirte al equipo": "Join the team", "Unirme": "Join",
+  "Correo": "Email", "Contraseña (mínimo 6)": "Password (at least 6)", "Tu nombre": "Your name", "Código del equipo": "Team code",
+  "Esta semana": "This week", "Próximos move in": "Upcoming move-ins", "📅 Abrir": "📅 Open", "Abrir": "Open",
+  "Calendario": "Calendar", "Día a día": "Day by day", "Nuevo schedule": "New schedule", "Quincena": "Two weeks",
+  "Do": "Su", "Lu": "Mo", "Ma": "Tu", "Mi": "We", "Ju": "Th", "Vi": "Fr", "Sá": "Sa",
+  "Agregar vendor": "Add vendor", "Editar vendor": "Edit vendor", "Editar": "Edit", "Nombre del vendor": "Vendor name",
+  "Teléfono": "Phone", "Teléfono (opcional)": "Phone (optional)", "Servicios": "Services", "Guardar": "Save",
+  "Asignados": "Assigned", "Completados": "Completed", "Quitar vendor de la lista": "Remove vendor from list",
+  "Apartamentos": "Apartments", "Agregar apartamento": "Add apartment", "Crear": "Create", "Apartamento: 505B": "Apartment: 505B",
+  "Buscar apartamento": "Search apartment", "Mi cuenta": "My account", "Editar perfil": "Edit profile",
+  "Nombre": "Name", "Cargo": "Job title", "Guardar perfil": "Save profile", "Notificaciones": "Notifications",
+  "Idioma": "Language", "Documentos": "Documents", "PDF de mudanzas": "Move-in PDFs", "Cuenta": "Account",
+  "Buscar": "Search", "Eliminar PDF": "Delete PDF", "Guardar PDF": "Save PDF", "Sin guardar": "Not saved yet",
+  "Aquí aparecen los PDF cuando completas una mudanza.": "PDFs show up here when you complete a move-in.",
+  "Lista de tareas": "Task list", "Llenar lista: vendor y fecha": "Fill in list: vendor and date", "Agregar tarea": "Add task",
+  "Nueva tarea": "New task", "Materiales para pedir": "Materials to order", "Materiales usados": "Materials used",
+  "Materiales": "Materials", "Reporte final": "Final report", "Abrir, compartir o guardar el PDF": "Open, share or save the PDF",
+  "Crear reporte PDF": "Create PDF report", "Volver a crear el PDF": "Create the PDF again", "Creando PDF…": "Creating PDF…",
+  "Completar mudanza": "Complete move-in", "Eliminar apartamento": "Delete apartment", "Chat del equipo": "Team chat",
+  "Limpiar chat": "Clear chat", "Escribe un mensaje": "Write a message", "Enviar": "Send", "Cerrar": "Close",
+  "Borrar foto": "Delete photo", "Foto de DAÑOS": "Photo of DAMAGES",
+  "Inspección final": "Final inspection", "Toma fotos de los daños ya reparados:": "Take photos of the repaired damages:",
+  "Daños reparados": "Repaired damages", "Daños": "Damages", "Toma fotos del apartamento completo:": "Take photos of the whole apartment:",
+  "Apartamento completo": "Whole apartment", "Otras fotos": "Other photos", "Terminar inspección": "Finish inspection",
+  "Cancelar": "Cancel", "Tareas de": "Tasks for", "Marca lo que lleva y pon vendor y fecha. Lo que no marques se quita de la lista.":
+    "Check what it needs and set vendor and date. Anything unchecked is removed from the list.",
+  "Guardar lista": "Save list", "Llenar después": "Fill in later", "Materiales de": "Materials for",
+  "Agregar blinds": "Add blinds", "Agregar covers": "Add covers", "Partes": "Parts", "Agregar partes": "Add parts",
+  "Otro material": "Other material", "Agregar material": "Add material", "Para pedir": "To order",
+  "Marca cada uno cuando ya lo hayas pedido.": "Check each one once it has been ordered.", "Terminar": "Done",
+  "¿Quién realizó el Make Ready?": "Who did the Make Ready?", "Marcar como listo": "Mark as done", "Quitar fecha": "Remove date",
+  "Cant.": "Qty", "Medida: 78x89": "Size: 78x89", "Cantidad de blinds": "Blinds quantity", "Cantidad": "Quantity", "Size": "Size",
+  "Trash Out": "Trash Out", "Pintura": "Painting", "Alfombra": "Carpet", "Piso": "Flooring", "Limpieza General": "General Cleaning",
+  "Limpieza": "Cleaning", "Reemplazo": "Replacement", "Limpieza o reemplazo…": "Cleaning or replacement…",
+  "Alfombra: limpieza o reemplazo": "Carpet: cleaning or replacement", "Piso: limpieza o reemplazo": "Flooring: cleaning or replacement",
+  "La limpieza del piso va en Limpieza General.": "Floor cleaning is part of General Cleaning.",
+  "Pendiente": "Pending", "En proceso": "In progress", "Listo": "Ready",
+  "Primero pon fecha al Make Ready": "Set the Make Ready date first", "Primero programa el Make Ready": "Schedule the Make Ready first",
+  "Se marca cuando el Make Ready esté listo": "Can be checked once the Make Ready is done", "Elegir fecha": "Pick date",
+  "Fecha": "Date", "Elegir…": "Choose…", "Vendor…": "Vendor…", "Nuevo vendor": "New vendor", "Nombre del nuevo vendor:": "New vendor name:",
+  "Sin vendor": "No vendor", "Tipo de trabajo": "Type of work", "Nota o lugar (opcional)": "Note or place (optional)",
+  "Borrar": "Delete", "Hecho": "Done", "Pedido": "Ordered", "Por pedir": "To order", "Todavía no hay materiales.": "No materials yet.",
+  "Agregar fecha de move in": "Add move-in date", "Fecha de move in": "Move-in date", "Mudanza": "Move-in", "Inspección": "Inspection",
+  "Activadas en este teléfono.": "On for this phone.", "Silenciadas en este teléfono.": "Muted on this phone.",
+  "Todavía no están activadas en este teléfono.": "Not turned on for this phone yet.",
+  "En iPhone o iPad: primero toca Compartir → Agregar a inicio, abre la app desde ese ícono y vuelve a tocar este botón.":
+    "On iPhone or iPad: first tap Share → Add to Home Screen, open the app from that icon and tap this button again.",
+  "Las notificaciones están bloqueadas. Actívalas en Ajustes del teléfono.": "Notifications are blocked. Turn them on in your phone's Settings.",
+  "Notificaciones activadas": "Notifications on", "Escribe tu nombre.": "Write your name.", "Escribe tu nombre": "Write your name",
+  "Perfil guardado": "Profile saved", "¿Cerrar tu sesión en este teléfono?": "Sign out on this phone?",
+  "Escribe el nombre.": "Write the name.", "Escribe el nombre del vendor.": "Write the vendor name.",
+  "¿Borrar de la lista?": "Remove from the list?", "Primero elige Limpieza o Reemplazo.": "Choose Cleaning or Replacement first.",
+  "Primero completa todas las tareas.": "Complete all the tasks first.", "Primero completa todas las tareas": "Complete all the tasks first",
+  "Primero marca el Make Ready como listo": "Mark the Make Ready as done first",
+  "Falta la foto del apartamento completo": "The photo of the whole apartment is missing",
+  "Faltan las fotos de los daños reparados": "The photos of the repaired damages are missing",
+  "Escribe quién realizó el Make Ready": "Write who did the Make Ready",
+  "La inspección final ya se completó. No se puede cambiar.": "The final inspection is complete. It can't be changed.",
+  "Código incorrecto": "Wrong code", "Escribe la cantidad o la medida.": "Enter the quantity or the size.",
+  "¿Borrar esta foto? No se puede deshacer.": "Delete this photo? This can't be undone.", "No se pudo borrar la foto.": "The photo couldn't be deleted.",
+  "No hay trabajos programados esta semana.": "No work scheduled this week.", "No hay move in próximos.": "No upcoming move-ins.",
+  "Domingo: no se trabaja.": "Sunday: no work.", "Nada programado.": "Nothing scheduled.", "Nada programado este mes.": "Nothing scheduled this month.",
+  "Nada todavía.": "Nothing yet.", "Atrasada": "Overdue",
+  "¿Borrar todos los mensajes del chat para todo el equipo? Las fotos no se borran. No se puede deshacer.":
+    "Delete all chat messages for the whole team? Photos are not deleted. This can't be undone.",
+  "No se borró ningún mensaje.": "No messages were deleted.", "Llena todos los datos del apartamento.": "Fill in all the apartment details.",
+  "No se pudo completar la mudanza.": "The move-in couldn't be completed.", "No se pudo eliminar la carpeta.": "The apartment couldn't be deleted.",
+  "Este apartamento ya se mudó. Su PDF está en tu cuenta → Documentos.": "This apartment already moved in. Its PDF is in your account → Documents.",
+  "¿Eliminar este PDF? No se puede deshacer.": "Delete this PDF? This can't be undone.", "Solo el admin puede eliminar PDF.": "Only the admin can delete PDFs.",
+  "Elige el día.": "Choose the day.", "Escribe el tipo de trabajo.": "Write the type of work.",
+  "Los domingos no se trabaja.": "No work on Sundays.", "El sábado solo pintura, limpieza o trash out.": "Saturdays are only for painting, cleaning or trash out.",
+  "Ese día ya pasó.": "That day has passed.", "¿Borrar este schedule?": "Delete this schedule?",
+  "De lunes a sábado.": "Monday to Saturday.", "De lunes a viernes.": "Monday to Friday.", "Los días ocupados están bloqueados.": "Booked days are blocked.", "Ocupa 2 días.": "Takes 2 days.",
+  "APARTAMENTO": "APARTMENT", "LISTO PARA MOVE IN": "READY FOR MOVE-IN", "Abierto": "Opened", "Sin fecha": "No date", "Tareas": "Tasks",
+  "Trabajos realizados": "Work performed", "Trabajo": "Work", "Vendor / Realizado por": "Vendor / Done by", "Programado": "Scheduled",
+  "Completado": "Completed", "Estado": "Status", "Material": "Material", "Sí": "Yes", "No": "No",
+  "No se registraron materiales.": "No materials were recorded.", "Certificación": "Certification", "Firma y fecha": "Signature and date",
+  "Foto": "Photo", "Apartamento": "Apartment", "Reporte final de Make Ready": "Make Ready final report",
+  "Reporte de avance de Make Ready": "Make Ready progress report",
+  "Reporte preliminar: el apartamento todavía no ha pasado la inspección final.": "Preliminary report: the apartment has not passed the final inspection yet."
+};
+const PATRONES = [
+  [/^(.*): faltan (\d+) días$/, (_, a, n) => tr(a) + ": in " + n + " days"],
+  [/^(.*): mañana$/, (_, a) => tr(a) + ": tomorrow"],
+  [/^(.*): hoy$/, (_, a) => tr(a) + ": today"],
+  [/^(.*): pasó hace (\d+) días?$/, (_, a, n) => tr(a) + ": " + n + (n === "1" ? " day ago" : " days ago")],
+  [/^(\d\d\/\d\d) al (\d\d\/\d\d)$/, "$1 to $2"],
+  [/^(\d+) de (\d+)$/, "$1 of $2"],
+  [/^(\d+) asignados$/, "$1 assigned"],
+  [/^(\d+) completados$/, "$1 completed"],
+  [/^Asignado (.*)$/, "Assigned $1"],
+  [/^Realizado por (.*)$/, "Done by $1"],
+  [/^Mudado (.*)$/, "Moved in $1"],
+  [/^Foto de (.*)$/, "Photo of $1"],
+  [/^Pedido: (.*)$/, "Ordered: $1"],
+  [/^Cantidad de (.*)$/, "Quantity of $1"],
+  [/^Vendor de (.*)$/, (_, a) => tr(a) + " vendor"],
+  [/^Fotos: (.*)$/, (_, a) => "Photos: " + tr(a)],
+  [/^Emitido: (.*)$/, "Issued: $1"],
+  [/^Reporte No\. (.*)$/, "Report No. $1"],
+  [/^Página (\d+) de (\d+)$/, "Page $1 of $2"],
+  [/^Máximo (.*)\.$/, "Latest $1."],
+  [/^Después del Make Ready \((.*)\)\.$/, "After the Make Ready ($1)."],
+  [/^Mudanza: (.*)$/, "Move-in: $1"],
+  [/^(Trash Out|Pintura|Resurfacing|Alfombra|Piso|Make Ready|Limpieza General) \((Limpieza|Reemplazo)\)$/, (_, a, b) => tr(a) + " (" + tr(b) + ")"],
+  [/^No se pudo cambiar: (.*)$/, "Couldn't change it: $1"],
+  [/^No se pudo crear el PDF: (.*)$/, "The PDF couldn't be created: $1"],
+  [/^Nuevo apartamento agregado: (.*)$/, "New apartment added: $1"],
+  [/^Apartamento mudado: (.*)$/, "Apartment moved in: $1"],
+  [/^Make Ready de (.*) realizado por (.*)$/, "Make Ready for $1 done by $2"],
+  [/^Inspección final: (.*) listo para mudanza\. Revisar para aprobación\.$/, "Final inspection: $1 ready for move-in. Please review for approval."],
+  [/^Inspección final: (.*) listo para mudanza\.$/, "Final inspection: $1 ready for move-in."],
+  [/^(\S+): mudanza el (.*)$/, "$1: move-in on $2"],
+  [/^¿Quitar a (.*) de la lista\?$/, "Remove $1 from the list?"],
+  [/^¿Completar la mudanza de (.*)\? El apartamento sale de la lista\.$/, "Complete the move-in for $1? The apartment leaves the list."],
+  [/^¿Eliminar (.*) con todas sus fotos, tareas y materiales\? No se puede deshacer\.$/, "Delete $1 with all its photos, tasks and materials? This can't be undone."],
+  [/^Sin domingos ni lunes\. Desde (.*) \(3 días para la inspección\)\.$/, "No Sundays or Mondays. From $1 (3 days for the inspection)."]
+];
+function tr(texto) {
+  if (IDIOMA !== "en" || !texto) return texto;
+  const [, antes, t, despues] = String(texto).match(/^(\s*)([\s\S]*?)(\s*)$/);
+  if (!t) return texto;
+  return antes + traducirFrase(t) + despues;
+}
+function traducirFrase(t) {
+  if (Object.hasOwn(INGLES, t)) return INGLES[t];
+  const signo = t.match(/^([^\p{L}\p{N}¿(]+)([\p{L}\p{N}¿(][\s\S]*)$/u);
+  if (signo) return signo[1] + traducirFrase(signo[2]);
+  for (const [re, cambio] of PATRONES) if (re.test(t)) return t.replace(re, cambio);
+  if (t.includes(" · ")) return t.split(" · ").map(tr).join(" · ");
+  return t;
+}
+// Traduce lo que aparece en pantalla; lo marcado con data-no-tr es texto de las personas
+function traducirPantalla(nodo) {
+  if (nodo.nodeType === 3) {
+    const p = nodo.parentElement;
+    if (!p || p.closest("[data-no-tr],script,style,textarea")) return;
+    const nuevo = tr(nodo.nodeValue);
+    if (nuevo === nodo.nodeValue) return;
+    // En las listas desplegables el valor que se guarda no cambia
+    if (p.tagName === "OPTION" && !p.hasAttribute("value")) p.setAttribute("value", p.textContent);
+    nodo.nodeValue = nuevo;
+    return;
+  }
+  if (nodo.nodeType !== 1 || nodo.closest("script,style")) return;
+  for (const a of ["placeholder", "aria-label", "alt"]) {
+    const v = nodo.getAttribute(a);
+    if (v && tr(v) !== v) nodo.setAttribute(a, tr(v));
+  }
+  for (const hijo of nodo.childNodes) traducirPantalla(hijo);
+}
+if (IDIOMA === "en") {
+  document.documentElement.lang = "en";
+  const alertaOriginal = window.alert.bind(window), confirmaOriginal = window.confirm.bind(window), preguntaOriginal = window.prompt.bind(window);
+  window.alert = m => alertaOriginal(tr(m));
+  window.confirm = m => confirmaOriginal(tr(m));
+  window.prompt = (m, v) => preguntaOriginal(tr(m), v);
+  traducirPantalla(document.body);
+  new MutationObserver(cambios => {
+    for (const c of cambios) {
+      if (c.type === "childList") c.addedNodes.forEach(traducirPantalla);
+      else traducirPantalla(c.target);
+    }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "alt"] });
+}
+
 
 function revisar({ data, error }) {
   if (error) { alert(error.message); throw error; }
@@ -423,7 +656,7 @@ const aFecha = f => new Date(f + "T12:00");
 const corta = f => f ? f.slice(5, 7) + "/" + f.slice(8, 10) : "—";
 const sumar = (f, n) => { const d = aFecha(f); d.setDate(d.getDate() + n); return iso(d); };
 const faltan = f => Math.round((aFecha(f) - aFecha(hoy())) / 86400000);
-const fecha = m => new Date(m.creado).toLocaleString("es-US", { dateStyle: "medium", timeStyle: "short" });
+const fecha = m => new Date(m.creado).toLocaleString(LOC, { dateStyle: "medium", timeStyle: "short" });
 const falta = (que, f) => {
   const n = faltan(f);
   return que + (n > 1 ? ": faltan " + n + " días" : n === 1 ? ": mañana" : n === 0 ? ": hoy" : ": pasó hace " + -n + (n === -1 ? " día" : " días"));
@@ -444,7 +677,7 @@ function elegirFecha(titulo, regla, valor, permitido) {
 }
 function pintarMes() {
   const m = calendario.mes;
-  $("mes").textContent = m.toLocaleDateString("es-US", { month: "long", year: "numeric" });
+  $("mes").textContent = m.toLocaleDateString(LOC, { month: "long", year: "numeric" });
   const celdas = ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"].map(d => elemento("b", d));
   for (let i = 0; i < m.getDay(); i++) celdas.push(elemento("span"));
   const total = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
@@ -493,11 +726,11 @@ function elegirDiaTarea(t, opcion, actualFecha, otras, mudanza) {
   const tomados = ocupados(otras);
   const tope = mudanza ? limiteInspeccion(mudanza) : null;
   const sabado = permiteSabado(t);
-  const regla = (sabado ? "De lunes a sábado." : "De lunes a viernes.") + " Los días ocupados están bloqueados."
-    + (dosDias(t) ? " Ocupa 2 días." : "") + (tope ? " Máximo " + corta(tope) + "." : "");
+  const regla = tr(sabado ? "De lunes a sábado." : "De lunes a viernes.") + tr(" Los días ocupados están bloqueados.")
+    + tr(dosDias(t) ? " Ocupa 2 días." : "") + tr(tope ? " Máximo " + corta(tope) + "." : "");
   // La limpieza va después del Make Ready programado
   const listoEl = esLimpieza(t, opcion) ? otras.find(x => esMakeReady(x.t) && !x.t.hecha)?.limite : null;
-  return elegirFecha(t.texto, regla + (listoEl ? " Después del Make Ready (" + corta(listoEl) + ")." : ""), actualFecha, f => {
+  return elegirFecha(t.texto, regla + tr(listoEl ? " Después del Make Ready (" + corta(listoEl) + ")." : ""), actualFecha, f => {
     if (listoEl && f <= listoEl) return false;
     const d = aFecha(f).getDay();
     if (d === 0 || (d === 6 && !sabado)) return false;
@@ -640,7 +873,7 @@ async function guardarSuscripcion() {
   const bytes = Uint8Array.from(atob(LLAVE_PUSH.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
   const sub = await registro.pushManager.getSubscription()
     || await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
-  revisar(await db.from("suscripciones").upsert({ endpoint: sub.endpoint, usuario: miId, datos: sub.toJSON() }));
+  revisar(await db.from("suscripciones").upsert({ endpoint: sub.endpoint, usuario: miId, datos: sub.toJSON(), idioma: IDIOMA }));
 }
 const hayPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 // ---------- Mi cuenta ----------
@@ -663,10 +896,11 @@ function pintarCuenta() {
   const activos = avisosActivos();
   $("estadoAvisos").textContent = activos ? "Activadas en este teléfono."
     : silenciado() ? "Silenciadas en este teléfono." : "Todavía no están activadas en este teléfono.";
-  $("btnAvisos").textContent = activos ? "🔕 Silenciar notificaciones" : "🔔 Activar notificaciones";
-  $("btnAvisos").className = activos ? "gris" : "";
+  $("btnAvisos").checked = activos;
+  $("idiomaEs").classList.toggle("elegido", IDIOMA === "es");
+  $("idiomaEn").classList.toggle("elegido", IDIOMA === "en");
 }
-$("btnAvisos").onclick = async () => {
+$("btnAvisos").onchange = async () => {
   try {
     if (avisosActivos()) {
       silenciar(true);
@@ -685,9 +919,27 @@ $("btnAvisos").onclick = async () => {
   }
   pintarCuenta();
 };
-$("irCuenta").onclick = () => {
+async function cambiarIdioma(nuevo) {
+  if (nuevo === IDIOMA) return;
+  try { localStorage.setItem("idioma", nuevo); } catch (e) {}
+  // Los avisos de este teléfono también cambian de idioma
+  if (avisosActivos()) { try { await guardarSuscripcion(); } catch (e) {} }
+  location.reload();
+}
+$("idiomaEs").onclick = () => cambiarIdioma("es");
+$("idiomaEn").onclick = () => cambiarIdioma("en");
+function verPerfil(abierto) {
+  $("editarPerfil").hidden = !abierto;
+  $("btnEditarPerfil").setAttribute("aria-expanded", abierto);
+  $("btnEditarPerfil").querySelector(".flecha").textContent = abierto ? "⌄" : "›";
+}
+$("btnEditarPerfil").onclick = () => {
   $("perfilNombre").value = yoSoy.nombre;
   $("perfilCargo").value = yoSoy.cargo || "";
+  verPerfil($("editarPerfil").hidden);
+};
+$("irCuenta").onclick = () => {
+  verPerfil(false);
   pintarCuenta();
   mostrar("miCuenta");
   scrollTo(0, 0);
@@ -699,6 +951,7 @@ $("btnPerfil").onclick = async () => {
   revisar(await db.rpc("actualizar_perfil", { p_nombre: nombre, p_cargo: cargo }));
   yoSoy = { ...yoSoy, nombre, cargo };
   pintarCuenta();
+  verPerfil(false);
   avisar("Perfil guardado");
 };
 $("btnSalir").onclick = async () => {
@@ -708,28 +961,166 @@ $("btnSalir").onclick = async () => {
   location.reload();
 };
 
-// ---------- PDF de mudanzas ----------
-async function cargarReportes() {
-  const mudados = revisar(await db.from("carpetas").select("*")).filter(c => c.mudado)
-    .sort((a, b) => b.mudado.localeCompare(a.mudado));
-  $("listaReportes").replaceChildren(...(mudados.length ? mudados.map(c => {
+// ---------- Documentos: PDF de cada mudanza, por mes ----------
+let docAbierto = null;
+async function guardarPdf(c, archivo) {
+  const ruta = "pdf/" + c.id + "-" + Date.now() + ".pdf";
+  revisar(await db.storage.from("fotos").upload(ruta, archivo, { contentType: "application/pdf" }));
+  revisar(await db.from("documentos").insert({ nombre: c.nombre, ruta }));
+}
+async function cargarDocumentos() {
+  const docs = revisar(await db.from("documentos").select("*")).sort((a, b) => b.creado.localeCompare(a.creado));
+  const pendientes = revisar(await db.from("carpetas").select("*")).filter(c => c.mudado && !c.pdf_guardado);
+  const busca = $("buscarDoc").value.trim().toLowerCase();
+  const fila = (nombre, detalle, alTocar) => {
     const b = elemento("button", "", "fila");
-    b.dataset.nombre = c.nombre.toLowerCase();
     const centro = elemento("div", "", "nombre");
-    centro.append(elemento("div", c.nombre), elemento("div", "Mudado " + new Date(c.mudado).toLocaleDateString("es-US"), "meta"));
+    centro.append(elemento("div", nombre), elemento("div", detalle, "meta"));
     b.append(elemento("span", "📄", "icono"), centro, elemento("span", "›", "flecha"));
-    b.onclick = () => abrir(c);
+    b.onclick = () => alTocar(b);
     return b;
-  }) : [vacio("Aquí aparecen los apartamentos cuando completas la mudanza.")]));
-  filtrarReportes();
+  };
+  const partes = [];
+  const sinGuardar = pendientes.filter(c => c.nombre.toLowerCase().includes(busca));
+  if (sinGuardar.length) partes.push(elemento("h2", "Sin guardar", "dia"), ...sinGuardar.map(c => fila(c.nombre, "Guardar PDF", async b => {
+    b.disabled = true;
+    try {
+      await guardarPdf(c, await crearPdf(c.id));
+      revisar(await db.from("carpetas").update({ pdf_guardado: true }).eq("id", c.id));
+    } catch (e) {
+      alert("No se pudo crear el PDF: " + e.message);
+    }
+    cargar();
+  })));
+  let mes = "";
+  for (const d of docs.filter(d => d.nombre.toLowerCase().includes(busca))) {
+    const suMes = new Date(d.creado).toLocaleDateString(LOC, { month: "long", year: "numeric" });
+    if (suMes !== mes) { mes = suMes; partes.push(elemento("h2", mes, "dia")); }
+    partes.push(fila(d.nombre, new Date(d.creado).toLocaleDateString(LOC), () => abrirDocumento(d)));
+  }
+  $("listaDocs").replaceChildren(...(partes.length ? partes : [vacio("Aquí aparecen los PDF cuando completas una mudanza.")]));
 }
-function filtrarReportes() {
-  const busca = $("buscarReporte").value.trim().toLowerCase();
-  for (const b of $("listaReportes").children) b.hidden = !!b.dataset.nombre && !b.dataset.nombre.includes(busca);
+async function abrirDocumento(d) {
+  docAbierto = { ...d, archivo: null };
+  $("tituloDoc").textContent = d.nombre;
+  $("hojasDoc").replaceChildren(vacio("Abrir"));
+  $("compartirDoc").hidden = true;
+  $("borrarDoc").hidden = !soyJefe;
+  $("lector").hidden = false;
+  try {
+    const blob = revisar(await db.storage.from("fotos").download(d.ruta));
+    const archivo = new File([blob], "Make Ready " + d.nombre.replace(/[^\p{L}\p{N} ]/gu, "") + " " + d.creado.slice(0, 10) + ".pdf", { type: "application/pdf" });
+    if (docAbierto?.id !== d.id) return;
+    docAbierto.archivo = archivo;
+    $("compartirDoc").hidden = false;
+    const hojas = await dibujarPdf(archivo);
+    if (docAbierto?.id === d.id) $("hojasDoc").replaceChildren(...hojas);
+  } catch (e) {
+    $("hojasDoc").replaceChildren(vacio("No se pudo crear el PDF: " + e.message));
+  }
 }
-$("buscarReporte").oninput = filtrarReportes;
-$("irReportes").onclick = () => { mostrar("reportes"); scrollTo(0, 0); cargar(); };
-$("volverReportes").onclick = () => { mostrar("miCuenta"); pintarCuenta(); };
+$("cerrarDoc").onclick = () => { $("lector").hidden = true; docAbierto = null; $("hojasDoc").replaceChildren(); };
+$("compartirDoc").onclick = () => compartir(docAbierto.archivo);
+$("borrarDoc").onclick = async () => {
+  if (!confirm("¿Eliminar este PDF? No se puede deshacer.")) return;
+  const borrados = revisar(await db.from("documentos").delete().eq("id", docAbierto.id).select("id"));
+  if (!borrados.length) return alert("Solo el admin puede eliminar PDF.");
+  revisar(await db.storage.from("fotos").remove([docAbierto.ruta]));
+  $("cerrarDoc").onclick();
+  cargar();
+};
+$("buscarDoc").oninput = () => cargarDocumentos();
+$("irDocumentos").onclick = () => { mostrar("documentos"); scrollTo(0, 0); };
+$("carpetaMakeReady").onclick = () => { $("buscarDoc").value = ""; mostrar("docsMakeReady"); scrollTo(0, 0); cargar(); };
+$("volverDocumentos").onclick = () => { mostrar("miCuenta"); pintarCuenta(); };
+$("volverDocsMR").onclick = () => mostrar("documentos");
+
+// ---------- Otros trabajos del calendario ----------
+const TRABAJOS_COMUNES = ["Landscaping", "Pest Control", "Plumbing", "Electrical", "HVAC", "Pool", "Pressure Washing", "Roofing", "Appliance Repair", "Painting", "Cleaning", "Trash Out"];
+function filaTrabajo(e) {
+  const atrasado = !e.hecho && e.f < hoy();
+  const fila = elemento("div", "", "evento trabajo");
+  const centro = elemento("div");
+  centro.append(elemento("div", (e.hecho ? "✅ " : "🗓 ") + e.trabajo, atrasado ? "atrasada" : ""),
+    elemento("div", [diaLargo(e.f), e.vendor, e.nota, atrasado ? "Atrasada" : ""].filter(Boolean).join(" · "), "meta"));
+  const hecho = elemento("button", e.hecho ? "↺" : "✓");
+  hecho.setAttribute("aria-label", "Hecho");
+  hecho.onclick = async () => { revisar(await db.from("trabajos").update({ hecho: !e.hecho }).eq("id", e.id)); cargar(); };
+  const borrar = elemento("button", "✕");
+  borrar.setAttribute("aria-label", "Borrar");
+  borrar.onclick = async () => {
+    if (!confirm("¿Borrar este schedule?")) return;
+    revisar(await db.from("trabajos").delete().eq("id", e.id));
+    cargar();
+  };
+  fila.append(centro, hecho, borrar);
+  return fila;
+}
+function pintarVendorsTrabajo(elegido) {
+  $("vendorTrabajo").replaceChildren(new Option("Sin vendor", ""), ...vendores.map(v => new Option(v.nombre, v.nombre)),
+    new Option("➕ Nuevo vendor", "+"));
+  $("vendorTrabajo").value = elegido || "";
+}
+$("btnNuevoTrabajo").onclick = async () => {
+  for (const id of ["tipoTrabajo", "notaTrabajo"]) $(id).value = "";
+  $("fechaTrabajo").value = "";
+  $("fechaTrabajo").min = hoy();
+  pintarVendorsTrabajo("");
+  $("tiposTrabajo").replaceChildren(...TRABAJOS_COMUNES.map(t => new Option(t)));
+  $("formTrabajo").hidden = false;
+  await pedirVendores();
+  pintarVendorsTrabajo($("vendorTrabajo").value);
+};
+$("vendorTrabajo").onchange = async () => {
+  if ($("vendorTrabajo").value !== "+") return;
+  const nombre = await crearVendor(prompt("Nombre del nuevo vendor:"));
+  pintarVendorsTrabajo(nombre);
+};
+$("guardarTrabajo").onclick = async () => {
+  const fecha = $("fechaTrabajo").value, trabajo = $("tipoTrabajo").value.trim();
+  if (!fecha) return alert("Elige el día.");
+  if (!trabajo) return alert("Escribe el tipo de trabajo.");
+  if (fecha < hoy()) return alert("Ese día ya pasó.");
+  const d = aFecha(fecha).getDay();
+  if (d === 0) return alert("Los domingos no se trabaja.");
+  if (d === 6 && !/pintura|paint|limpieza|clean|trash/i.test(trabajo)) return alert("El sábado solo pintura, limpieza o trash out.");
+  $("guardarTrabajo").disabled = true;
+  try {
+    revisar(await db.from("trabajos").insert({ fecha, trabajo, vendor: $("vendorTrabajo").value, nota: $("notaTrabajo").value.trim() }));
+    $("formTrabajo").hidden = true;
+    cargar();
+  } finally {
+    $("guardarTrabajo").disabled = false;
+  }
+};
+$("cancelarTrabajo").onclick = () => { $("formTrabajo").hidden = true; };
+
+// ---------- Agregar o editar vendor ----------
+let vendorEditado = null;
+function abrirFormVendor(v) {
+  vendorEditado = v;
+  $("tituloFormVendor").textContent = v ? "Editar vendor" : "Agregar vendor";
+  $("nombreVendor").value = v?.nombre || "";
+  $("nombreVendor").disabled = !!v;
+  $("telVendor").value = v?.telefono || "";
+  $("servVendor").value = v?.servicios || "";
+  $("formVendor").hidden = false;
+}
+$("btnAgregarVendor").onclick = () => abrirFormVendor(null);
+$("btnEditarVendor").onclick = () => abrirFormVendor(vendorActual);
+$("cancelarVendor").onclick = () => { $("formVendor").hidden = true; };
+$("btnVendor").onclick = async () => {
+  const nombre = $("nombreVendor").value.trim();
+  if (!nombre) return alert("Escribe el nombre del vendor.");
+  const datos = { telefono: $("telVendor").value.trim() || null, servicios: $("servVendor").value.trim() };
+  await pedirVendores();
+  const existe = vendorEditado || vendores.find(v => v.nombre === nombre);
+  if (existe) revisar(await db.from("vendores").update(datos).eq("id", existe.id));
+  else revisar(await db.from("vendores").insert({ nombre, ...datos }));
+  if (vendorEditado) vendorActual = { ...vendorActual, ...datos };
+  $("formVendor").hidden = true;
+  cargar();
+};
 
 let vendores = [];
 const pedirVendores = async () => (vendores = revisar(await db.from("vendores").select("*").order("nombre")));
@@ -784,7 +1175,7 @@ async function iniciar() {
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "mensajes" }, p => {
       if (p.new.autor !== miId && p.new.texto && !silenciado()) avisar(p.new.texto);
     });
-  for (const table of ["mensajes", "carpetas", "tareas", "materiales", "vendores"])
+  for (const table of ["mensajes", "carpetas", "tareas", "materiales", "vendores", "trabajos", "documentos"])
     canal.on("postgres_changes", { event: "*", schema: "public", table }, cargar);
   canal.subscribe();
 }
@@ -795,7 +1186,7 @@ function cargar() {
   if (vista === "carpetas") cargarCarpetas();
   if (vista === "carpeta") cargarCarpeta();
   if (vista === "chat") cargarChat();
-  if (vista === "reportes") cargarReportes();
+  if (vista === "docsMakeReady") cargarDocumentos();
 }
 
 function etiquetaEstado(estado) {
@@ -829,11 +1220,8 @@ function filtrar() {
   for (const b of $("lista").children) b.hidden = !b.dataset.nombre.includes(busca);
 }
 
-let verArchivo = false;
 function abrir(c) {
   actual = c;
-  verArchivo = !!c.mudado;
-  $("volver").textContent = verArchivo ? "‹ Reportes" : "‹ Apartamentos";
   reporte = null;
   for (const id of ["tareas", "materiales", "fotos", "datos", "cuentas", "estado"]) $(id).replaceChildren();
   $("cuenta").textContent = "";
@@ -843,7 +1231,7 @@ function abrir(c) {
   pdfDe = "";
   $("visorPdf").replaceChildren();
   vistaListoLimpia(c);
-  $("btnEliminar").hidden = !soyJefe || verArchivo;
+  $("btnEliminar").hidden = !soyJefe;
   mostrar("carpeta");
   scrollTo(0, 0);
   cargar();
@@ -879,6 +1267,10 @@ const cargarScript = src => new Promise((ok, mal) => {
   document.head.append(e);
 });
 async function mostrarPdf(archivo, id) {
+  const hojas = await dibujarPdf(archivo);
+  if (actual.id === id) $("visorPdf").replaceChildren(...hojas);
+}
+async function dibujarPdf(archivo) {
   cargandoVisor = cargandoVisor || cargarScript(PDFJS + "pdf.worker.min.js").then(() => cargarScript(PDFJS + "pdf.min.js"))
     .catch(e => { cargandoVisor = null; throw e; });
   await cargandoVisor;
@@ -893,7 +1285,7 @@ async function mostrarPdf(archivo, id) {
     await pagina.render({ canvasContext: lienzo.getContext("2d"), viewport: vista }).promise;
     hojas.push(lienzo);
   }
-  if (actual.id === id) $("visorPdf").replaceChildren(...hojas);
+  return hojas;
 }
 
 // Acomoda la pantalla antes de que lleguen los datos
@@ -911,7 +1303,7 @@ async function cargarCarpeta() {
   const miTurno = ++turno, id = actual.id;
   const [c] = revisar(await db.from("carpetas").select("*").eq("id", id));
   if (miTurno !== turno) return;
-  if (!c || (c.mudado && !verArchivo)) { mostrar("carpetas"); return cargar(); }
+  if (!c || c.mudado) { mostrar("carpetas"); return cargar(); }
   actual = c;
   await pedirVendores();
   const tareas = await pedirTareas(id);
@@ -1269,8 +1661,8 @@ $("terminar").onclick = async () => {
 $("cancelarPedir").onclick = () => { $("pedir").hidden = true; };
 
 // ---------- Reporte PDF ----------
-async function crearPdf() {
-  const [c] = revisar(await db.from("carpetas").select("*").eq("id", actual.id));
+async function crearPdf(id = actual.id) {
+  const [c] = revisar(await db.from("carpetas").select("*").eq("id", id));
   const tareas = (await pedirTareas(c.id)).sort((a, b) => esFinal(a) - esFinal(b)
     || (a.limite || "9999").localeCompare(b.limite || "9999") || a.id - b.id);
   const materiales = await pedirMateriales(c.id);
@@ -1278,11 +1670,13 @@ async function crearPdf() {
   await enlazar(fotos);
 
   const pdf = new jspdf.jsPDF({ unit: "mm", format: "letter" });
-  const limpio = t => String(t ?? "").replace(/[^\x20-\xff\n]/g, " ");
+  const escribir = pdf.text.bind(pdf);
+  pdf.text = (t, ...resto) => escribir(typeof t === "string" ? tr(t) : t, ...resto);
+  const limpio = t => tr(String(t ?? "")).replace(/[^\x20-\xff\n]/g, " ");
   const AZUL = [18, 53, 91], GRIS = [110, 118, 132], LINEA = [214, 219, 228], FONDO = [243, 245, 249], VERDE = [20, 122, 70], AMBAR = [176, 112, 0];
   const X = 16, ANCHO = 184, FIN = 260;
   let y = 0;
-  const dia = v => v ? (v.length === 10 ? aFecha(v) : new Date(v)).toLocaleDateString("es-US", { month: "2-digit", day: "2-digit", year: "numeric" }) : "-";
+  const dia = v => v ? (v.length === 10 ? aFecha(v) : new Date(v)).toLocaleDateString(LOC, { month: "2-digit", day: "2-digit", year: "numeric" }) : "-";
   const letra = (tamano, negrita, color = [20, 24, 31]) => {
     pdf.setFontSize(tamano);
     pdf.setFont("helvetica", negrita ? "bold" : "normal");
@@ -1304,7 +1698,7 @@ async function crearPdf() {
       pdf.rect(X, y, ANCHO, 7, "F");
       letra(8, true, GRIS);
       let x = X;
-      for (const [titulo, ancho] of columnas) { pdf.text(titulo.toUpperCase(), x + 2, y + 4.8); x += ancho; }
+      for (const [titulo, ancho] of columnas) { pdf.text(tr(titulo).toUpperCase(), x + 2, y + 4.8); x += ancho; }
       y += 7;
     };
     espacio(16);
@@ -1352,7 +1746,7 @@ async function crearPdf() {
 
   const final = tareas.find(esFinal);
   const abierto = tareas.map(t => t.creado).filter(Boolean).sort()[0];
-  const datos = [["Floor plan", c.floor_plan], ["Bedrooms", c.cuartos], ["Bathrooms", c.banos], ["Piso", c.piso],
+  const datos = [["Floor plan", c.floor_plan], ["Bedrooms", c.cuartos], ["Bathrooms", c.banos], [IDIOMA === "en" ? "Floor" : "Piso", c.piso],
     ["Abierto", dia(abierto)], ["Inspección", final?.hecha ? dia(final.hecha_en) : "Pendiente"],
     ["Move in", c.mudanza ? dia(c.mudanza) : "Sin fecha"], ["Tareas", tareas.filter(t => t.hecha).length + " de " + tareas.length]];
   pdf.setFillColor(...FONDO);
@@ -1360,7 +1754,7 @@ async function crearPdf() {
   datos.forEach(([k, v], i) => {
     const x = X + 4 + (i % 4) * 46, f = y + 7 + Math.floor(i / 4) * 14;
     letra(7.5, true, GRIS);
-    pdf.text(k.toUpperCase(), x, f);
+    pdf.text(tr(k).toUpperCase(), x, f);
     letra(11, true);
     pdf.text(pdf.splitTextToSize(limpio(v || "-"), 42)[0], x, f + 5.5);
   });
@@ -1397,7 +1791,7 @@ async function crearPdf() {
         pdf.rect(x, y, 90, 68, "F");
         pdf.addImage(jpg, "JPEG", x + (90 - w) / 2, y + (68 - h) / 2, w, h);
         letra(8, false, GRIS);
-        pdf.text(limpio("Foto " + ++n + "  |  " + m.miembros.nombre + "  |  " + fecha(m)), x, y + 72.5);
+        pdf.text(limpio(tr("Foto") + " " + ++n + "  |  " + m.miembros.nombre + "  |  " + fecha(m)), x, y + 72.5);
       }
       y += 77;
     }
@@ -1407,7 +1801,10 @@ async function crearPdf() {
   seccion("Certificación", 58);
   y += 4;
   letra(9.5, false);
-  const texto = c.cerrada
+  const texto = c.cerrada && IDIOMA === "en"
+    ? "This certifies that the listed work was completed and the apartment passed the final inspection"
+      + (final?.completo?.nombre ? ", recorded by " + final.completo.nombre : "") + " on " + dia(final?.hecha_en) + "."
+    : c.cerrada
     ? "Se certifica que los trabajos listados fueron completados y que el apartamento pasó la inspección final"
       + (final?.completo?.nombre ? ", registrada por " + final.completo.nombre : "") + " el " + dia(final?.hecha_en) + "."
     : "Reporte preliminar: el apartamento todavía no ha pasado la inspección final.";
@@ -1430,7 +1827,7 @@ async function crearPdf() {
     pdf.setDrawColor(...LINEA); pdf.setLineWidth(0.2);
     pdf.line(X, 268, X + ANCHO, 268);
     letra(8, false, GRIS);
-    pdf.text(limpio("Maintenance Tools  |  Apartamento " + c.nombre + "  |  " + numero), X, 273);
+    pdf.text(limpio("Maintenance Tools  |  " + tr("Apartamento") + " " + c.nombre + "  |  " + numero), X, 273);
     pdf.text("Página " + p + " de " + total, X + ANCHO, 273, { align: "right" });
   }
   return new File([pdf.output("blob")], "Reporte Make Ready " + c.nombre.replace(/[^\p{L}\p{N} ]/gu, "") + " " + emitido + ".pdf", { type: "application/pdf" });
@@ -1461,16 +1858,17 @@ async function generarReporte() {
   $("btnPdf").textContent = textoPdf();
 }
 $("btnPdf").onclick = generarReporte;
-$("btnCompartir").onclick = async () => {
-  if (navigator.canShare?.({ files: [reporte] })) {
-    try { await navigator.share({ files: [reporte] }); } catch (e) {}
+async function compartir(archivo) {
+  if (navigator.canShare?.({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo] }); } catch (e) {}
   } else {
     const a = elemento("a");
-    a.href = URL.createObjectURL(reporte);
-    a.download = reporte.name;
+    a.href = URL.createObjectURL(archivo);
+    a.download = archivo.name;
     a.click();
   }
-};
+}
+$("btnCompartir").onclick = () => compartir(reporte);
 
 // ---------- Chat: solo mensajes y avisos, sin fotos ----------
 let turnoChat = 0;
@@ -1481,7 +1879,9 @@ async function cargarChat() {
   if (miTurno !== turnoChat) return;
   $("mensajes").replaceChildren(...datos.reverse().filter(m => m.texto).map(m => {
     const t = elemento("div", "", m.autor === miId ? "tarjeta mio" : "tarjeta");
-    t.append(elemento("div", m.miembros.nombre + " · " + fecha(m), "meta"), elemento("div", m.texto));
+    const cuerpo = elemento("div", m.texto);
+    if (!/^(🏠|🛠|✅|📅|🚚)/u.test(m.texto)) cuerpo.setAttribute("data-no-tr", "");
+    t.append(elemento("div", m.miembros.nombre + " · " + fecha(m), "meta"), cuerpo);
     return t;
   }));
   scrollTo(0, document.body.scrollHeight);
@@ -1489,12 +1889,12 @@ async function cargarChat() {
 
 // ---------- Home y calendario ----------
 let eventos = [], mesVisto = null, turnoInicio = 0;
-const diaLargo = f => aFecha(f).toLocaleDateString("es-US", { weekday: "long", month: "short", day: "numeric" });
+const diaLargo = f => aFecha(f).toLocaleDateString(LOC, { weekday: "long", month: "short", day: "numeric" });
 function filaEvento(texto, detalle, carpeta, clase) {
   const b = elemento("button", "", "evento");
   b.append(elemento("div", texto, clase), elemento("div", detalle, "meta"));
   b.onclick = () => {
-    if (carpeta.mudado) return alert("Este apartamento ya se mudó. Su PDF está en tu cuenta → Ver PDF.");
+    if (carpeta.mudado) return alert("Este apartamento ya se mudó. Su PDF está en tu cuenta → Documentos.");
     $("delDia").hidden = true;
     abrir(carpeta);
   };
@@ -1510,16 +1910,18 @@ async function cargarInicio() {
   const miTurno = ++turnoInicio;
   const carpetas = revisar(await db.from("carpetas").select("*")).filter(c => !c.mudado);
   const tareas = revisar(await db.from("tareas").select("*"));
+  const otros = (await db.from("trabajos").select("*")).data || [];
   if (miTurno !== turnoInicio) return;
   const porId = new Map(carpetas.map(c => [c.id, c]));
   eventos = [
+    ...otros.map(t => ({ ...t, otro: true, f: t.fecha })),
     ...tareas.filter(t => t.limite && porId.has(t.carpeta_id)).map(t => ({ ...t, f: t.limite, carpeta: porId.get(t.carpeta_id) })),
     ...carpetas.filter(c => c.mudanza).map(c => ({ mudanza: true, f: c.mudanza, carpeta: c }))
   ].sort((a, b) => a.f.localeCompare(b.f));
 
   const fin = sumar(hoy(), 6);
-  const semana = eventos.filter(e => !e.mudanza && !e.hecha && e.f <= fin);
-  $("semana").replaceChildren(...(semana.length ? semana.map(filaTarea) : [vacio("No hay trabajos programados esta semana.")]));
+  const semana = eventos.filter(e => !e.mudanza && !e.hecha && !e.hecho && e.f <= fin);
+  $("semana").replaceChildren(...(semana.length ? semana.map(filaDe) : [vacio("No hay trabajos programados esta semana.")]));
   const proximas = eventos.filter(e => e.mudanza && e.f >= hoy()).slice(0, 10);
   $("mudanzas").replaceChildren(...(proximas.length ? proximas.map(filaMudanza) : [vacio("No hay move in próximos.")]));
   pintarQuincena();
@@ -1527,7 +1929,7 @@ async function cargarInicio() {
   if (!$("delDia").hidden) abrirDia($("delDia").dataset.f);
 }
 const encabezado = () => ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"].map(d => elemento("b", d));
-const filaDe = e => e.mudanza ? filaMudanza(e) : filaTarea(e);
+const filaDe = e => e.otro ? filaTrabajo(e) : e.mudanza ? filaMudanza(e) : filaTarea(e);
 function celdaDia(f) {
   const suyos = eventos.filter(e => e.f === f);
   const b = elemento("button", String(aFecha(f).getDate()),
@@ -1556,7 +1958,7 @@ function pintarQuincena() {
 }
 function pintarAgenda() {
   const m = mesVisto;
-  $("mesAgenda").textContent = m.toLocaleDateString("es-US", { month: "long", year: "numeric" });
+  $("mesAgenda").textContent = m.toLocaleDateString(LOC, { month: "long", year: "numeric" });
   const celdas = encabezado();
   for (let i = 0; i < m.getDay(); i++) celdas.push(elemento("span"));
   const total = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
@@ -1589,34 +1991,41 @@ async function cargarVendors() {
   await pedirVendores();
   const tareas = revisar(await db.from("tareas").select("*"));
   const carpetas = revisar(await db.from("carpetas").select("*"));
+  const otros = (await db.from("trabajos").select("*")).data || [];
   if (miTurno !== turnoVendors) return;
   const suyas = v => tareas.filter(t => t.encargado === v.nombre && tipo(t) !== "make ready");
   $("listaVendors").replaceChildren(...vendores.map(v => {
     const b = elemento("button", "", "fila");
     const centro = elemento("div", "", "nombre");
     const hechas = suyas(v).filter(t => t.hecha).length;
-    centro.append(elemento("div", v.nombre), elemento("div", (suyas(v).length - hechas) + " asignados · " + hechas + " completados", "meta"));
+    const suyos = otros.filter(t => t.vendor === v.nombre), listos = suyos.filter(t => t.hecho).length;
+    const servicios = elemento("div", v.servicios, "meta");
+    servicios.setAttribute("data-no-tr", "");
+    centro.append(elemento("div", v.nombre), servicios,
+      elemento("div", (suyas(v).length - hechas + suyos.length - listos) + " asignados · " + (hechas + listos) + " completados", "meta"));
     b.append(elemento("span", "👷", "icono"), centro, elemento("span", "›", "flecha"));
     b.onclick = () => { vendorActual = v; $("asignados").replaceChildren(); $("completados").replaceChildren(); mostrar("vendor"); scrollTo(0, 0); cargar(); };
     return b;
   }));
   if (vista !== "vendor") return;
   $("tituloVendor").textContent = vendorActual.nombre;
+  vendorActual = vendores.find(v => v.id === vendorActual.id) || vendorActual;
   $("telefono").textContent = vendorActual.telefono || "";
+  if (vendorActual.telefono) $("telefono").href = "tel:" + vendorActual.telefono.replace(/[^\d+]/g, "");
+  else $("telefono").removeAttribute("href");
+  $("serviciosVendor").textContent = vendorActual.servicios || "";
   const porId = new Map(carpetas.map(c => [c.id, c]));
   for (const [caja, hecha] of [["asignados", false], ["completados", true]]) {
     const lista = suyas(vendorActual).filter(t => t.hecha === hecha && porId.has(t.carpeta_id))
       .sort((a, b) => (a.limite || "9999").localeCompare(b.limite || "9999"));
-    $(caja).replaceChildren(...(lista.length ? lista.map(t => filaEvento(porId.get(t.carpeta_id).nombre + " · " + t.texto,
+    const extras = otros.filter(t => t.vendor === vendorActual.nombre && t.hecho === hecha)
+      .sort((a, b) => a.fecha.localeCompare(b.fecha)).map(t => filaTrabajo({ ...t, f: t.fecha }));
+    const filas = [...lista.map(t => filaEvento(porId.get(t.carpeta_id).nombre + " · " + t.texto,
       "Asignado " + corta(t.asignado_en) + " · Schedule " + corta(t.limite) + (t.hecha ? " · Completed " + corta(iso(new Date(t.hecha_en))) : ""),
-      porId.get(t.carpeta_id))) : [vacio("Nada todavía.")]));
+      porId.get(t.carpeta_id))), ...extras];
+    $(caja).replaceChildren(...(filas.length ? filas : [vacio("Nada todavía.")]));
   }
 }
-$("btnVendor").onclick = async () => {
-  if (!(await crearVendor($("nombreVendor").value, $("telVendor").value.trim()))) return alert("Escribe el nombre del vendor.");
-  $("nombreVendor").value = $("telVendor").value = "";
-  cargar();
-};
 $("btnBorrarVendor").onclick = async () => {
   if (!confirm("¿Quitar a " + vendorActual.nombre + " de la lista?")) return;
   revisar(await db.from("vendores").delete().eq("id", vendorActual.id));
@@ -1689,7 +2098,17 @@ $("btnEnviar").onclick = async () => {
 $("btnMudado").onclick = async () => {
   const c = actual;
   if (!confirm("¿Completar la mudanza de " + c.nombre + "? El apartamento sale de la lista.")) return;
-  const hechos = revisar(await db.from("carpetas").update({ mudado: new Date().toISOString() }).eq("id", c.id).select("id"));
+  $("btnMudado").disabled = true;
+  let hechos;
+  try {
+    // Primero se guarda el PDF en Documentos; si falla, el apartamento no sale de la lista
+    await guardarPdf(c, reporte && pdfDe.startsWith(c.id + "|") ? reporte : await crearPdf(c.id));
+    hechos = revisar(await db.from("carpetas").update({ mudado: new Date().toISOString(), pdf_guardado: true }).eq("id", c.id).select("id"));
+  } catch (e) {
+    return alert("No se pudo completar la mudanza.");
+  } finally {
+    $("btnMudado").disabled = false;
+  }
   if (!hechos.length) return alert("No se pudo completar la mudanza.");
   avisar("🚚 Apartamento mudado: " + c.nombre);
   mostrar("carpetas");
@@ -1707,12 +2126,12 @@ $("btnEliminar").onclick = async () => {
 };
 $("buscar").oninput = filtrar;
 $("irCarpetas").onclick = () => { mostrar("carpetas"); cargar(); };
-$("volver").onclick = () => { mostrar(verArchivo ? "reportes" : "carpetas"); cargar(); };
+$("volver").onclick = () => { mostrar("carpetas"); cargar(); };
 $("irChat").onclick = () => { mostrar("chat"); cargar(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && miId) cargar(); });
 
 // Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
-const VERSION = 20;
+const VERSION = 21;
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
