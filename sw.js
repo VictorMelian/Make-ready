@@ -1,6 +1,6 @@
 self.addEventListener("push", e => {
   const d = e.data ? e.data.json() : {};
-  e.waitUntil(self.registration.showNotification(d.titulo || "Make Ready", { body: d.texto || "", icon: "icon.png" }));
+  e.waitUntil(self.registration.showNotification(d.titulo || "Maintenance Tools", { body: d.texto || "", icon: "icon.png" }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
