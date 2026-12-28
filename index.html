@@ -158,6 +158,20 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
 .buscando{padding-right:66px!important}
 .buscando input{margin:0}
 .accionesA{margin-bottom:8px}
+.unidades{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.unidades button{margin:0;padding:11px 0;background:var(--tarjeta);color:var(--suave);border:1px solid var(--borde)}
+.unidades button.con{color:var(--acento);border:2px solid var(--acento)}
+.unidades button.elegido{background:var(--acento);color:#fff}
+button.hecho{display:block;width:100%;text-align:left;background:none;color:inherit;border:0;border-bottom:1px solid var(--borde);border-radius:0;margin:0;padding:9px 0;font-weight:400}
+#ficha .panel{max-height:82vh;overflow-y:auto}
+#ficha details{border-bottom:1px solid var(--borde);padding:9px 0}
+#ficha summary{font-weight:600}
+.sugerencias{display:flex;flex-wrap:wrap;gap:6px;max-height:92px;overflow-y:auto;margin-bottom:8px}
+.sugerencias button{width:auto;margin:0;padding:7px 10px;font-size:13px}
+#formTrabajo .panel{max-height:88vh;overflow-y:auto}
+.sino{padding:8px 0;border-bottom:1px solid var(--borde)}
+.sino .dos button{margin:4px 0;padding:9px}
+.sino button.elegido{background:var(--acento);color:#fff}
 .accionesA button{margin:0;padding:13px 6px;font-size:15px}
 .persona{padding:12px 0;border-bottom:1px solid var(--borde)}
 .persona .que{font-weight:700}
@@ -187,15 +201,16 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 <section id="unirse" hidden>
   <h1>Unirte al equipo</h1>
   <input id="nombre" placeholder="Tu nombre">
-  <input id="codigo" placeholder="Código del equipo">
+  <input id="codigo" placeholder="Nombre de la propiedad">
   <button id="btnUnirse">Unirme</button>
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1>Maintenance Tools<small>v.1.0.3</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.4</small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
+  <div class="panel" id="panelHoy" hidden><h2 class="dia sin">✅ Completadas hoy</h2><div id="hechoHoy"></div></div>
   <div class="panel"><h2 class="dia sin">Próximos move in</h2><div id="mudanzas"></div></div>
   </div>
   <div class="panel" id="quincena">
@@ -240,8 +255,12 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <button id="btnAgregar">＋ Agregar apartamento</button>
     <button id="btnCompras" class="gris">🛒 Lista de compras</button>
   </div>
+  <button id="btnHistorial" class="gris">📚 Historial de unidades</button>
   <div id="formulario" class="panel" hidden>
-    <input id="nuevaCarpeta" placeholder="Apartamento: 505B">
+    <div class="dos">
+      <select id="edificio" aria-label="Edificio"></select>
+      <select id="nuevaCarpeta" aria-label="Unidad"></select>
+    </div>
     <input id="floorPlan" placeholder="Floor plan">
     <div class="dos">
       <select id="cuartos" aria-label="Bedrooms"><option value="">Bedrooms</option><option>1</option><option>2</option><option>3</option></select>
@@ -250,7 +269,19 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <select id="piso" aria-label="Floor"><option value="">Floor</option><option>1</option><option>2</option><option>3</option></select>
     <button id="btnCarpeta">Crear</button>
   </div>
+  <div class="panel" id="panelHechos" hidden>
+    <h2 class="dia sin">✅ Trabajos completados</h2>
+    <div id="hechos"></div>
+    <button id="verHechos" class="gris" hidden>Ver todos</button>
+  </div>
   <div id="lista"></div>
+</section>
+
+<section id="historial" hidden>
+  <header class="barra"><button id="volverHistorial">‹ Apartamentos</button><h1>Historial de unidades</h1></header>
+  <select id="histEdificio" aria-label="Edificio"></select>
+  <div id="histUnidades" class="unidades" data-no-tr></div>
+  <div id="histDetalle"></div>
 </section>
 
 <section id="miCuenta" hidden>
@@ -299,10 +330,11 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
   <header class="barra"><button id="volverEquipo">‹ Cuenta</button><h1>Equipo</h1></header>
   <div class="panel" id="listaEquipo"></div>
   <div class="panel">
-    <h2 class="dia sin">Código del equipo</h2>
+    <h2 class="dia sin">Nombre de la propiedad</h2>
     <b id="codigoActual" data-no-tr></b>
-    <input id="codigoNuevo" placeholder="Código nuevo" autocapitalize="off">
-    <button id="btnCodigo">Cambiar código</button>
+    <input id="codigoNuevo" placeholder="Nombre nuevo">
+    <p class="meta">Se muestra arriba en Home y es lo que se escribe para entrar.</p>
+    <button id="btnCodigo">Cambiar nombre</button>
   </div>
 </section>
 
@@ -340,6 +372,8 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <div id="datos"></div>
     <div id="cuentas" class="cuenta"></div>
     <button id="btnMudanza" class="gris"></button>
+    <div id="resInsp" class="meta" data-no-tr></div>
+    <button id="btnInsp" class="gris" hidden>🔍 Inspección de move in</button>
   </div>
   <div id="detalle">
   <div class="panel">
@@ -469,6 +503,25 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
   </div>
 </div>
 
+<div id="inspeccionMove" class="flota" hidden>
+  <div class="panel">
+    <h2 class="sin">Inspección move in <span id="inspApto" data-no-tr></span></h2>
+    <div id="inspPreguntas"></div>
+    <input id="inspNota" placeholder="Nota (opcional)">
+    <button id="guardarInsp">Guardar inspección</button>
+    <button id="cancelarInsp" class="gris">Cancelar</button>
+  </div>
+</div>
+
+<div id="ficha" class="flota" hidden>
+  <div class="panel">
+    <h2 class="sin">Historial <span id="fichaTitulo" data-no-tr></span></h2>
+    <div id="fichaCifras" class="meta"></div>
+    <div id="fichaLista"></div>
+    <button id="cerrarFicha" class="gris">Cerrar</button>
+  </div>
+</div>
+
 <div id="delDia" hidden>
   <div class="panel">
     <h2 class="sin" id="tituloDia"></h2>
@@ -487,15 +540,30 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 <div id="formTrabajo" class="flota" hidden>
   <div class="panel">
     <h2 class="sin">Nuevo schedule</h2>
-    <label class="meta" for="fechaTrabajo">Fecha</label>
-    <input id="fechaTrabajo" type="date">
+    <select id="claseTrabajo" aria-label="Qué agregar"><option value="trabajo">Trabajo</option><option value="movein">Move in</option></select>
+    <div id="camposMove" hidden>
+      <div class="dos">
+        <select id="moveEdificio" aria-label="Edificio"></select>
+        <select id="moveUnidad" aria-label="Unidad"></select>
+      </div>
+      <button id="seguirMove">Elegir fecha de move in</button>
+    </div>
+    <div id="camposTrabajo">
+    <label class="meta">Apartamento</label>
+    <div class="dos">
+      <select id="trabEdificio" aria-label="Edificio"></select>
+      <select id="trabUnidad" aria-label="Unidad"></select>
+    </div>
     <label class="meta" for="vendorTrabajo">Vendor</label>
     <select id="vendorTrabajo"></select>
+    <label class="meta" for="fechaTrabajo">Fecha</label>
+    <input id="fechaTrabajo" type="date">
     <label class="meta" for="tipoTrabajo">Tipo de trabajo</label>
-    <input id="tipoTrabajo" list="tiposTrabajo">
-    <datalist id="tiposTrabajo" data-no-tr></datalist>
-    <input id="notaTrabajo" placeholder="Nota o lugar (opcional)">
+    <input id="tipoTrabajo" autocomplete="off" placeholder="HVAC Replacement, Sheetrock Repair…">
+    <div id="chipsTipos" class="sugerencias" data-no-tr></div>
+    <input id="notaTrabajo" placeholder="Descripción (opcional)">
     <button id="guardarTrabajo">Guardar</button>
+    </div>
     <button id="cancelarTrabajo" class="gris">Cancelar</button>
   </div>
 </div>
@@ -677,6 +745,33 @@ Object.assign(INGLES, {
   "No tienes permiso para agregar al calendario": "You don't have permission to add to the calendar",
   "Revisa tu correo para confirmar la cuenta y luego toca Entrar.": "Check your email to confirm the account, then tap Sign in."
 });
+Object.assign(INGLES, {
+  "Nombre de la propiedad": "Property name", "Nombre nuevo": "New name", "Cambiar nombre": "Change name", "Nombre cambiado": "Name changed",
+  "Se muestra arriba en Home y es lo que se escribe para entrar.": "Shown at the top of Home, and it's what people type to join.",
+  "El nombre necesita al menos 6 letras": "The name needs at least 6 letters", "El nombre de la propiedad no coincide": "The property name doesn't match",
+  "Edificio": "Building", "Unidad": "Unit", "📚 Historial de unidades": "📚 Unit history", "Historial de unidades": "Unit history",
+  "Toca una unidad. Las marcadas ya tienen historial.": "Tap a unit. Highlighted ones have history.", "Sin historial todavía.": "No history yet.",
+  "Mudado": "Moved in", "📄 Ver PDF": "📄 View PDF", "Abrir apartamento": "Open apartment",
+  "Inspección move in": "Move-in inspection", "🔍 Inspección de move in": "🔍 Move-in inspection", "revisar": "check", "todo bien": "all good",
+  "llave principal": "main key", "alfombras": "carpets", "pisos": "floors",
+  "¿Se cambió la llave principal?": "Was the main key changed?", "¿Se cambió la llave del mail box?": "Was the mailbox key changed?",
+  "¿Funciona el HVAC?": "Does the HVAC work?", "¿Están limpias las alfombras?": "Are the carpets clean?", "¿Están limpios los pisos?": "Are the floors clean?",
+  "Sí": "Yes", "Nota (opcional)": "Note (optional)", "Guardar inspección": "Save inspection", "Inspección guardada": "Inspection saved",
+  "Contesta todas las preguntas.": "Answer all the questions.", "Trabajo": "Job", "Elegir fecha de move in": "Pick move-in date",
+  "Elige el edificio y la unidad.": "Pick the building and unit.",
+  "La inspección de move in no está completa. ¿Seguir de todos modos?": "The move-in inspection isn't complete. Continue anyway?"
+});
+Object.assign(INGLES, {
+  "Qué agregar": "What to add", "Descripción (opcional)": "Description (optional)", "Descripción": "Description", "✅ Completadas hoy": "✅ Completed today",
+  "✅ Trabajos completados": "✅ Completed jobs", "Ver todos": "See all", "Ver menos": "See less", "Total del apartamento": "Apartment total",
+  "Historial": "History", "Trabajos manuales": "Manual jobs", "Tareas de Make Ready": "Make Ready tasks",
+  "Sin trabajos realizados todavía.": "No completed work yet.", "📋 Todo lo realizado": "📋 All work done", "Programado": "Scheduled", "Completado": "Completed"
+});
+PATRONES.push([/^(.*) no está abierto\. ¿Abrirlo y poner el move in\?$/, "$1 isn't open. Open it and set the move-in?"],
+  [/^✅ (.*): completad[ao]$/, "✅ $1: completed"],
+  [/^🔍 Inspección move in (.*): todo bien$/, "🔍 Move-in inspection $1: all good"],
+  [/^⚠️ Inspección move in (\S+): revisar (.*)$/, "⚠️ Move-in inspection $1: check $2"],
+  [/^(.) \(abierto\)$/, "$1 (open)"]);
 PATRONES.push([/^¿Eliminar la cuenta de (.*)\? No se puede deshacer\.$/, "Delete $1's account? This can't be undone."]);
 
 function tr(texto) {
@@ -747,7 +842,7 @@ function mostrar(id) {
   vista = id;
   document.body.classList.toggle("home", id === "inicio");
   $("irInicio").classList.toggle("activo", id === "inicio" || id === "agenda");
-  $("irCarpetas").classList.toggle("activo", id === "carpetas" || id === "carpeta");
+  $("irCarpetas").classList.toggle("activo", id === "carpetas" || id === "carpeta" || id === "historial");
   $("irVendors").classList.toggle("activo", id === "vendors" || id === "vendor");
 }
 
@@ -810,8 +905,8 @@ const dosDias = t => ["pintura", "resurfacing"].includes(tipo(t));
 const permiteSabado = t => ["pintura", "limpieza general", "trash out"].includes(tipo(t));
 // Inspección a más tardar 3 días antes de la mudanza (si cae fin de semana, el viernes)
 const limiteInspeccion = mudanza => {
-  let f = sumar(mudanza, -3);
-  while (!diaTrabajo(f)) f = sumar(f, -1);
+  let f = mudanza;
+  for (let n = 0; n < 3;) { f = sumar(f, -1); if (diaTrabajo(f)) n++; }
   return f;
 };
 // Días que ya tienen otra tarea: pintura y resurfacing ocupan también el siguiente
@@ -1209,10 +1304,11 @@ async function cargarEquipo() {
 }
 $("btnCodigo").onclick = async () => {
   const nuevo = $("codigoNuevo").value.trim();
-  if (nuevo.length < 6) return alert("El código necesita al menos 6 letras o números");
+  if (nuevo.length < 6) return alert("El nombre necesita al menos 6 letras");
   revisar(await db.rpc("cambiar_codigo", { p_codigo: nuevo }));
   $("codigoNuevo").value = "";
-  avisar("Código cambiado");
+  avisar("Nombre cambiado");
+  cargarPropiedad();
   cargarEquipo();
 };
 $("irEquipo").onclick = () => { mostrar("equipo"); scrollTo(0, 0); cargar(); };
@@ -1425,7 +1521,7 @@ function filaTrabajo(e) {
   const atrasado = !e.hecho && e.f < hoy();
   const fila = elemento("div", "", "evento trabajo");
   const centro = elemento("div");
-  centro.append(elemento("div", (e.hecho ? "✅ " : "🗓 ") + e.trabajo, atrasado ? "atrasada" : ""),
+  centro.append(elemento("div", (e.hecho ? "✅ " : "🗓 ") + (e.unidad ? e.unidad + " · " : "") + e.trabajo, atrasado ? "atrasada" : ""),
     elemento("div", [diaLargo(e.f), e.vendor, e.nota, e.creado_nombre ? tr("Agregó") + ": " + e.creado_nombre : "", atrasado ? "Atrasada" : ""].filter(Boolean).join(" · "), "meta"));
   const hecho = elemento("button", e.hecho ? "↺" : "✓");
   hecho.setAttribute("aria-label", "Hecho");
@@ -1443,6 +1539,17 @@ function filaTrabajo(e) {
   if (puedoAgendar()) fila.append(borrar);
   return fila;
 }
+let tiposGuardados = [];
+function pintarSugerencias() {
+  const escrito = $("tipoTrabajo").value.trim().toLowerCase();
+  $("chipsTipos").replaceChildren(...tiposGuardados.filter(t => t.toLowerCase().includes(escrito) && t.toLowerCase() !== escrito).map(t => {
+    const b = elemento("button", t, "gris");
+    b.type = "button";
+    b.onclick = () => { $("tipoTrabajo").value = t; pintarSugerencias(); };
+    return b;
+  }));
+}
+$("tipoTrabajo").oninput = pintarSugerencias;
 function pintarVendorsTrabajo(elegido) {
   $("vendorTrabajo").replaceChildren(new Option("Sin vendor", ""), ...vendores.map(v => new Option(v.nombre, v.nombre)),
     new Option("➕ Nuevo vendor", "+"));
@@ -1450,13 +1557,52 @@ function pintarVendorsTrabajo(elegido) {
 }
 $("btnNuevoTrabajo").onclick = async () => {
   for (const id of ["tipoTrabajo", "notaTrabajo"]) $(id).value = "";
+  $("claseTrabajo").value = "trabajo";
+  claseForm();
   $("fechaTrabajo").value = "";
   $("fechaTrabajo").min = hoy();
   pintarVendorsTrabajo("");
-  $("tiposTrabajo").replaceChildren(...TRABAJOS_COMUNES.map(t => new Option(t)));
+  tiposGuardados = TRABAJOS_COMUNES;
+  pintarSugerencias();
+  $("trabEdificio").replaceChildren(new Option("Edificio", ""));
+  $("trabUnidad").replaceChildren(new Option("Unidad", ""));
   $("formTrabajo").hidden = false;
+  await pedirUnidades();
+  llenarEdificios($("trabEdificio"), $("trabUnidad"));
+  // Sugerencias: las de siempre más todo lo que se ha escrito antes
+  const tipos = (await db.from("tipos_trabajo").select("*")).data || [];
+  if (tipos.length) tiposGuardados = tipos.map(t => t.nombre).sort();
+  pintarSugerencias();
   await pedirVendores();
   pintarVendorsTrabajo($("vendorTrabajo").value);
+};
+function claseForm() {
+  const move = $("claseTrabajo").value === "movein";
+  $("camposMove").hidden = !move;
+  $("camposTrabajo").hidden = move;
+}
+$("claseTrabajo").onchange = async () => {
+  claseForm();
+  if ($("claseTrabajo").value !== "movein") return;
+  await pedirUnidades();
+  llenarEdificios($("moveEdificio"), $("moveUnidad"));
+};
+$("moveEdificio").onchange = () => llenarUnidades($("moveEdificio"), $("moveUnidad"));
+$("seguirMove").onclick = async () => {
+  const nombre = $("moveUnidad").value;
+  if (!nombre) return alert("Elige el edificio y la unidad.");
+  $("seguirMove").disabled = true;
+  try {
+    let c = revisar(await db.from("carpetas").select("*")).find(x => x.nombre === nombre && !x.mudado);
+    if (!c) {
+      if (!confirm(nombre + " no está abierto. ¿Abrirlo y poner el move in?")) return;
+      c = revisar(await db.from("carpetas").insert({ nombre }).select("*"))[0];
+    }
+    $("formTrabajo").hidden = true;
+    await ponerMoveIn(c);
+  } finally {
+    $("seguirMove").disabled = false;
+  }
 };
 $("vendorTrabajo").onchange = async () => {
   if ($("vendorTrabajo").value !== "+") return;
@@ -1465,6 +1611,8 @@ $("vendorTrabajo").onchange = async () => {
 };
 $("guardarTrabajo").onclick = async () => {
   const fecha = $("fechaTrabajo").value, trabajo = $("tipoTrabajo").value.trim();
+  const unidad = $("trabUnidad").value;
+  if (!unidad) return alert("Elige el edificio y la unidad.");
   if (!fecha) return alert("Elige el día.");
   if (!trabajo) return alert("Escribe el tipo de trabajo.");
   if (fecha < hoy()) return alert("Ese día ya pasó.");
@@ -1473,13 +1621,14 @@ $("guardarTrabajo").onclick = async () => {
   if (d === 6 && !/pintura|paint|limpieza|clean|trash/i.test(trabajo)) return alert("El sábado solo pintura, limpieza o trash out.");
   $("guardarTrabajo").disabled = true;
   try {
-    revisar(await db.from("trabajos").insert({ fecha, trabajo, vendor: $("vendorTrabajo").value, nota: $("notaTrabajo").value.trim() }));
+    revisar(await db.from("trabajos").insert({ unidad, fecha, trabajo, vendor: $("vendorTrabajo").value, nota: $("notaTrabajo").value.trim() }));
     $("formTrabajo").hidden = true;
     cargar();
   } finally {
     $("guardarTrabajo").disabled = false;
   }
 };
+$("trabEdificio").onchange = () => llenarUnidades($("trabEdificio"), $("trabUnidad"));
 $("cancelarTrabajo").onclick = () => { $("formTrabajo").hidden = true; };
 
 // ---------- Agregar o editar vendor ----------
@@ -1556,6 +1705,32 @@ async function releerPermiso() {
   aplicarPermiso();
 }
 
+let propiedad = "", unidades = [];
+function pintarPropiedad() { $("nombrePropiedad").textContent = propiedad || "Maintenance Tools"; }
+async function cargarPropiedad() {
+  const { data } = await db.rpc("nombre_propiedad");
+  if (data) { propiedad = data; pintarPropiedad(); }
+}
+async function pedirUnidades() {
+  if (!unidades.length) {
+    unidades = revisar(await db.from("unidades").select("*"));
+    unidades.sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { numeric: true }));
+  }
+  return unidades;
+}
+// Dos listas: edificio y unidad
+function llenarEdificios(edificio, unidad) {
+  edificio.replaceChildren(new Option("Edificio", ""), ...[...new Set(unidades.map(u => u.edificio))].map(e => new Option(e, e)));
+  unidad.replaceChildren(new Option("Unidad", ""));
+}
+function llenarUnidades(edificio, unidad, ocupadas = new Set()) {
+  unidad.replaceChildren(new Option("Unidad", ""), ...unidades.filter(u => u.edificio === edificio.value).map(u => {
+    const o = new Option(u.letra + (ocupadas.has(u.nombre) ? " (abierto)" : ""), u.nombre);
+    o.disabled = ocupadas.has(u.nombre);
+    return o;
+  }));
+}
+
 async function iniciar() {
   const { data } = await db.auth.getSession();
   if (!data.session) return mostrar("entrar");
@@ -1573,6 +1748,7 @@ async function iniciar() {
   $("btnLimpiar").hidden = !soyJefe;
   $("soloAdmin").hidden = !soyJefe;
   mostrar("inicio");
+  cargarPropiedad();
   cargar();
   revisarPregunta();
   if (avisosActivos()) guardarSuscripcion().catch(() => {});
@@ -1596,6 +1772,7 @@ function cargar() {
   if (vista === "equipo") cargarEquipo();
   if (vista === "espacio") cargarEspacio();
   if (vista === "mensual") cargarMensual();
+  if (vista === "historial") cargarHistorial();
 }
 
 function etiquetaEstado(estado) {
@@ -1623,6 +1800,67 @@ async function cargarCarpetas() {
     return b;
   }));
   filtrar();
+  cargarHechos();
+}
+let todosHechos = false;
+const horaDe = v => new Date(v).toLocaleTimeString(LOC, { hour: "numeric", minute: "2-digit" });
+const diaDe = v => v ? (v.length === 10 ? aFecha(v) : new Date(v)).toLocaleDateString("en-US") : "—";
+async function cargarHechos() {
+  await pedirUnidades();
+  const trabajos = ((await db.from("trabajos").select("*")).data || []).filter(t => t.hecho && t.unidad)
+    .sort((a, b) => (b.hecho_en || b.fecha).localeCompare(a.hecho_en || a.fecha));
+  $("panelHechos").hidden = !trabajos.length;
+  $("verHechos").hidden = trabajos.length <= 5;
+  $("verHechos").textContent = todosHechos ? "Ver menos" : "Ver todos";
+  $("hechos").replaceChildren(...trabajos.slice(0, todosHechos ? 200 : 5).map(t => {
+    const b = elemento("button", "", "hecho");
+    const n = trabajos.filter(x => x.unidad === t.unidad).length;
+    const titulo = elemento("div", t.unidad + " · " + t.trabajo);
+    titulo.setAttribute("data-no-tr", "");
+    b.append(titulo, elemento("div", [diaDe(t.hecho_en || t.fecha), t.vendor, tr("Total del apartamento") + ": " + n].filter(Boolean).join(" · "), "meta"));
+    b.onclick = () => abrirFicha(t.unidad);
+    return b;
+  }));
+}
+$("verHechos").onclick = () => { todosHechos = !todosHechos; cargarHechos(); };
+
+// Ventana con todo lo que se ha hecho en una unidad
+async function abrirFicha(unidad) {
+  const carpetas = revisar(await db.from("carpetas").select("*")).filter(c => c.nombre === unidad);
+  const ids = new Set(carpetas.map(c => c.id));
+  const trabajos = ((await db.from("trabajos").select("*")).data || []).filter(t => t.unidad === unidad && t.hecho);
+  const tareas = revisar(await db.from("tareas").select("*")).filter(t => t.hecha && ids.has(t.carpeta_id));
+  const todo = [
+    ...trabajos.map(t => ({ titulo: t.trabajo, f: t.hecho_en || t.fecha, programado: t.fecha, vendor: t.vendor, nota: t.nota, agrego: t.creado_nombre })),
+    ...tareas.map(t => ({ titulo: tr(t.texto) + (t.opcion ? " (" + tr(t.opcion) + ")" : ""), f: t.hecha_en || t.limite || "", programado: t.limite, vendor: t.encargado, nota: "Make Ready", agrego: t.programado_nombre }))
+  ].sort((a, b) => b.f.localeCompare(a.f));
+  const cuenta = new Map();
+  for (const t of trabajos) cuenta.set(t.trabajo, (cuenta.get(t.trabajo) || 0) + 1);
+  $("fichaTitulo").textContent = unidad;
+  $("fichaCifras").replaceChildren(
+    elemento("div", tr("Trabajos manuales") + ": " + trabajos.length + " · " + tr("Tareas de Make Ready") + ": " + tareas.length),
+    ...[...cuenta].sort((a, b) => b[1] - a[1]).map(([k, n]) => {
+      const d = elemento("div", k + ": " + n);
+      d.setAttribute("data-no-tr", "");
+      return d;
+    }));
+  $("fichaLista").replaceChildren(...(todo.length ? todo.map(x => {
+    const d = elemento("details");
+    d.append(elemento("summary", "✅ " + x.titulo + " · " + diaDe(x.f)));
+    for (const [k, v] of [["Completado", diaDe(x.f)], ["Programado", diaDe(x.programado)], ["Vendor", x.vendor], ["Descripción", x.nota], ["Agregó", x.agrego]])
+      if (v && v !== "—") d.append(elemento("div", tr(k) + ": " + v, "meta"));
+    return d;
+  }) : [vacio("Sin trabajos realizados todavía.")]));
+  $("ficha").hidden = false;
+}
+$("cerrarFicha").onclick = () => { $("ficha").hidden = true; };
+// Al escribir una unidad completa en el buscador se abre su ficha
+async function buscarUnidad() {
+  const texto = $("buscar").value.replace(/\s/g, "").toUpperCase();
+  await pedirUnidades();
+  if (!unidades.some(u => u.nombre === texto) || $("buscar").value.replace(/\s/g, "").toUpperCase() !== texto) return;
+  $("buscar").blur();
+  abrirFicha(texto);
 }
 function filtrar() {
   const busca = $("buscar").value.trim().toLowerCase();
@@ -1632,7 +1870,8 @@ function filtrar() {
 function abrir(c) {
   actual = c;
   reporte = null;
-  for (const id of ["tareas", "materiales", "fotos", "datos", "cuentas", "estado"]) $(id).replaceChildren();
+  for (const id of ["tareas", "materiales", "fotos", "datos", "cuentas", "estado", "resInsp"]) $(id).replaceChildren();
+  $("btnInsp").hidden = true;
   $("cuenta").textContent = "";
   $("nuevaTarea").value = "";
   $("titulo").textContent = c.nombre;
@@ -1728,6 +1967,8 @@ async function cargarCarpeta() {
   $("cuentas").replaceChildren(...cuentas(c));
   $("btnMudanza").textContent = c.mudanza ? "📅 Mudanza: " + corta(c.mudanza) : "📅 Agregar fecha de move in";
   $("btnMudanza").disabled = c.cerrada && (!!c.mudanza || !!c.mudado);
+  $("btnInsp").hidden = !c.mudanza;
+  $("resInsp").textContent = c.insp ? resumenInsp(c) : "";
   for (const e of document.querySelectorAll(".abierto")) e.hidden = c.cerrada;
   vistaListo(c);
 
@@ -2136,7 +2377,7 @@ async function crearPdf(id = actual.id) {
   pdf.setFillColor(...AZUL);
   pdf.rect(0, 0, 216, 32, "F");
   letra(19, true, [255, 255, 255]);
-  pdf.text("MAINTENANCE TOOLS", X, 15);
+  pdf.text(limpio(propiedad || "Maintenance Tools").toUpperCase(), X, 15);
   letra(11, false, [197, 211, 230]);
   pdf.text(titulo, X, 23);
   letra(9, false, [197, 211, 230]);
@@ -2176,6 +2417,12 @@ async function crearPdf(id = actual.id) {
     tareas.map(t => [t.texto + (t.opcion ? " (" + t.opcion + ")" : ""),
       t.encargado || t.completo?.nombre || "-",
       esFinal(t) ? "-" : dia(t.limite), t.hecha ? dia(t.hecha_en) : "-", t.hecha ? "Completado" : "Pendiente"]));
+
+  if (c.insp) {
+    seccion("Inspección move in");
+    tabla([["Trabajo", 154], ["Estado", 30]], PREGUNTAS_INSP.map(([k, q]) => [q, c.insp[k] ? "Sí" : "No"]));
+    if (c.insp.nota) { y += 5; letra(9, false, GRIS); pdf.text(limpio(c.insp.nota).slice(0, 110), X, y); y += 2; }
+  }
 
   seccion(c.cerrada ? "Materiales usados" : "Materiales");
   if (materiales.length) tabla([["Material", 130], ["Cantidad", 26], ["Pedido", 28]],
@@ -2291,8 +2538,9 @@ async function cargarChat() {
   $("mensajes").replaceChildren(...datos.reverse().filter(m => m.texto).map(m => {
     const t = elemento("div", "", m.autor === miId ? "tarjeta mio" : "tarjeta");
     const cuerpo = elemento("div", m.texto);
-    if (!/^(🏠|🛠|✅|📅|🚚)/u.test(m.texto)) cuerpo.setAttribute("data-no-tr", "");
-    t.append(elemento("div", m.miembros.nombre + " · " + fecha(m), "meta"), cuerpo);
+    if (!/^(🏠|🛠|✅|📅|🚚|🔍|⚠)/u.test(m.texto)) cuerpo.setAttribute("data-no-tr", "");
+    t.append(elemento("div", (m.miembros?.nombre || "Maintenance Tools") + " · " + fecha(m), "meta"), cuerpo);
+    cuerpo.style.whiteSpace = "pre-line";
     return t;
   }));
   scrollTo(0, document.body.scrollHeight);
@@ -2328,12 +2576,29 @@ async function cargarInicio() {
   eventos = [
     ...otros.map(t => ({ ...t, otro: true, f: t.fecha })),
     ...tareas.filter(t => t.limite && porId.has(t.carpeta_id)).map(t => ({ ...t, f: t.limite, carpeta: porId.get(t.carpeta_id) })),
-    ...carpetas.filter(c => c.mudanza).map(c => ({ mudanza: true, f: c.mudanza, carpeta: c }))
+    ...carpetas.filter(c => c.mudanza).map(c => ({ mudanza: true, f: c.mudanza, carpeta: c })),
+    ...carpetas.filter(c => c.mudanza).map(c => ({ insp: true, hecho: inspOk(c), f: fechaInsp(c.mudanza), carpeta: c }))
   ].sort((a, b) => a.f.localeCompare(b.f));
 
   const fin = sumar(hoy(), 6);
   const semana = eventos.filter(e => !e.mudanza && !e.hecha && !e.hecho && e.f <= fin);
   $("semana").replaceChildren(...(semana.length ? semana.map(filaDe) : [vacio("No hay trabajos programados esta semana.")]));
+  const esHoy = v => !!v && iso(new Date(v)) === hoy();
+  const aptos = new Map(carpetas.map(c => [c.id, c]));
+  const hechas = [
+    ...otros.filter(t => t.hecho && esHoy(t.hecho_en)).map(t => filaTrabajo({ ...t, otro: true, f: t.fecha })),
+    ...tareas.filter(t => t.hecha && esHoy(t.hecha_en) && aptos.has(t.carpeta_id)).map(t => {
+      const fila = elemento("div", "", "evento trabajo");
+      const centro = elemento("div");
+      centro.append(elemento("div", "✅ " + aptos.get(t.carpeta_id).nombre + " · " + tr(t.texto)),
+        elemento("div", [t.encargado, horaDe(t.hecha_en)].filter(Boolean).join(" · "), "meta"));
+      fila.append(centro);
+      fila.onclick = () => abrir(aptos.get(t.carpeta_id));
+      return fila;
+    })
+  ];
+  $("panelHoy").hidden = !hechas.length;
+  $("hechoHoy").replaceChildren(...hechas);
   const proximas = eventos.filter(e => e.mudanza && e.f >= hoy()).slice(0, 10);
   $("mudanzas").replaceChildren(...(proximas.length ? proximas.map(filaMudanza) : [vacio("No hay move in próximos.")]));
   pintarQuincena();
@@ -2342,7 +2607,7 @@ async function cargarInicio() {
   if (!$("delDia").hidden) abrirDia($("delDia").dataset.f);
 }
 const encabezado = () => ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"].map(d => elemento("b", d));
-const filaDe = e => e.otro ? filaTrabajo(e) : e.mudanza ? filaMudanza(e) : filaTarea(e);
+const filaDe = e => e.insp ? filaInspeccion(e) : e.otro ? filaTrabajo(e) : e.mudanza ? filaMudanza(e) : filaTarea(e);
 function celdaDia(f) {
   const suyos = eventos.filter(e => e.f === f);
   const b = elemento("button", String(aFecha(f).getDate()),
@@ -2406,20 +2671,31 @@ const turnoPregunta = () => {
 };
 let preguntando = false;
 async function pendientesDeHoy() {
-  const carpetas = revisar(await db.from("carpetas").select("*")).filter(c => !c.mudado && !c.cerrada);
+  const carpetasTodas = revisar(await db.from("carpetas").select("*"));
+  const carpetas = carpetasTodas.filter(c => !c.mudado && !c.cerrada);
   const porId = new Map(carpetas.map(c => [c.id, c]));
   const tareas = revisar(await db.from("tareas").select("*"))
     .filter(t => !t.hecha && t.limite && t.limite <= hoy() && porId.has(t.carpeta_id))
     .map(t => ({ t, carpeta: porId.get(t.carpeta_id), f: t.limite }));
   const otros = revisar(await db.from("trabajos").select("*"))
     .filter(t => !t.hecho && t.fecha <= hoy()).map(t => ({ t, f: t.fecha, otro: true }));
-  return [...tareas, ...otros].sort((a, b) => a.f.localeCompare(b.f));
+  const insp = carpetasTodas.filter(c => !c.mudado && c.mudanza && c.mudanza >= hoy() && !inspOk(c) && fechaInsp(c.mudanza) <= hoy())
+    .map(c => ({ insp: true, carpeta: c, t: {}, f: fechaInsp(c.mudanza) }));
+  return [...tareas, ...otros, ...insp].sort((a, b) => a.f.localeCompare(b.f));
 }
 function filaPregunta(x) {
   const fila = elemento("div", "", "hechas");
   const centro = elemento("div");
   const t = x.t;
-  centro.append(elemento("div", x.otro ? t.trabajo : x.carpeta.nombre + " · " + t.texto),
+  if (x.insp) {
+    centro.append(elemento("div", tr("Inspección move in") + " " + x.carpeta.nombre), elemento("div", "Move in " + corta(x.carpeta.mudanza), "meta"));
+    const abrirlo = elemento("button", "📝");
+    abrirlo.setAttribute("aria-label", "Cuestionario");
+    abrirlo.onclick = () => abrirInspeccion(x.carpeta);
+    fila.append(centro, abrirlo);
+    return fila;
+  }
+  centro.append(elemento("div", x.otro ? (t.unidad ? t.unidad + " · " : "") + t.trabajo : x.carpeta.nombre + " · " + t.texto),
     elemento("div", [x.f < hoy() ? "Atrasada" : "Hoy", x.otro ? t.vendor : t.encargado].filter(Boolean).map(tr).join(" · "), "meta"));
   // Estas necesitan más datos (fotos o limpieza/reemplazo): se abren en el apartamento
   const abrirla = !x.otro && (tipo(t) === "inspección final" || (["alfombra", "piso"].includes(tipo(t)) && !t.opcion));
@@ -2445,7 +2721,7 @@ async function revisarPregunta() {
   const turno = turnoPregunta();
   if (!turno || preguntando || !$("pregunta").hidden) return;
   // No interrumpir otra ventana abierta
-  if (["asistente", "pasoMateriales", "pedir", "quien", "cal", "formTrabajo", "formVendor", "lector", "visor"].some(id => !$(id).hidden)) return;
+  if (["asistente", "pasoMateriales", "pedir", "quien", "cal", "formTrabajo", "formVendor", "lector", "visor", "inspeccionMove", "ficha"].some(id => !$(id).hidden)) return;
   try { if (localStorage.getItem("preguntado") === turno) return; } catch (e) {}
   preguntando = true;
   try {
@@ -2459,6 +2735,132 @@ async function revisarPregunta() {
   }
 }
 $("cerrarPregunta").onclick = () => { $("pregunta").hidden = true; };
+
+// ---------- Historial de unidades ----------
+let histUnidad = "", turnoHistorial = 0;
+async function cargarHistorial() {
+  const miTurno = ++turnoHistorial;
+  await pedirUnidades();
+  const carpetas = revisar(await db.from("carpetas").select("*"));
+  const tareas = revisar(await db.from("tareas").select("*"));
+  const docs = revisar(await db.from("documentos").select("*"));
+  if (miTurno !== turnoHistorial) return;
+  const sel = $("histEdificio");
+  if (sel.options.length < 2) {
+    llenarEdificios(sel, document.createElement("select"));
+    sel.value = unidades[0]?.edificio || "";
+  }
+  $("histUnidades").replaceChildren(...unidades.filter(u => u.edificio === sel.value).map(u => {
+    const n = carpetas.filter(c => c.nombre === u.nombre).length;
+    const b = elemento("button", u.letra, (n ? "con" : "") + (u.nombre === histUnidad ? " elegido" : ""));
+    b.setAttribute("aria-label", u.nombre);
+    b.onclick = () => { histUnidad = u.nombre; cargarHistorial(); };
+    return b;
+  }));
+  if (!histUnidad.startsWith(sel.value) || !unidades.some(u => u.nombre === histUnidad && u.edificio === sel.value))
+    return $("histDetalle").replaceChildren(vacio("Toca una unidad. Las marcadas ya tienen historial."));
+  const suyas = carpetas.filter(c => c.nombre === histUnidad).sort((a, b) => b.id - a.id);
+  const verTodo = elemento("button", "📋 Todo lo realizado", "gris");
+  verTodo.onclick = () => abrirFicha(histUnidad);
+  $("histDetalle").replaceChildren(elemento("h2", histUnidad, "dia"), verTodo, ...(suyas.length ? suyas.map(c => {
+    const panel = elemento("div", "", "panel");
+    const dia = diaDe;
+    const hechas = tareas.filter(t => t.carpeta_id === c.id);
+    const abierto = hechas.map(t => t.creado).filter(Boolean).sort()[0];
+    panel.append(elemento("b", c.mudado ? "Mudado" : c.cerrada ? "Listo" : "Abierto"),
+      elemento("div", tr("Abierto") + ": " + dia(abierto) + " · Move in: " + dia(c.mudanza), "meta"));
+    for (const t of hechas.filter(t => t.hecha))
+      panel.append(elemento("div", "✅ " + tr(t.texto) + (t.encargado ? " · " + t.encargado : "") + (t.hecha_en ? " · " + dia(t.hecha_en) : ""), "linea"));
+    if (c.insp) panel.append(elemento("div", resumenInsp(c), "linea"));
+    const doc = docs.find(d => d.carpeta_id === c.id);
+    if (doc) {
+      const ver = elemento("button", "📄 Ver PDF", "gris");
+      ver.onclick = () => abrirDocumento(doc);
+      panel.append(ver);
+    }
+    if (!c.mudado) {
+      const ir = elemento("button", "Abrir apartamento", "gris");
+      ir.onclick = () => abrir(c);
+      panel.append(ir);
+    }
+    return panel;
+  }) : [vacio("Sin historial todavía.")]));
+}
+$("histEdificio").onchange = () => { histUnidad = ""; cargarHistorial(); };
+$("btnHistorial").onclick = () => { mostrar("historial"); scrollTo(0, 0); cargar(); };
+$("volverHistorial").onclick = () => { mostrar("carpetas"); cargar(); };
+
+// ---------- Inspección de move in ----------
+const PREGUNTAS_INSP = [
+  ["llave", "¿Se cambió la llave principal?"], ["mailbox", "¿Se cambió la llave del mail box?"],
+  ["hvac", "¿Funciona el HVAC?"], ["alfombra", "¿Están limpias las alfombras?"], ["piso", "¿Están limpios los pisos?"]];
+const MAL_INSP = { llave: "llave principal", mailbox: "mail box", hvac: "HVAC", alfombra: "alfombras", piso: "pisos" };
+const inspOk = c => !!c.insp && PREGUNTAS_INSP.every(([k]) => c.insp[k]);
+// 3 días de trabajo antes (sin contar sábado ni domingo)
+function fechaInsp(mudanza) {
+  let f = mudanza;
+  for (let n = 0; n < 3;) { f = sumar(f, -1); if (diaTrabajo(f)) n++; }
+  return f;
+}
+function resumenInsp(c) {
+  const mal = PREGUNTAS_INSP.filter(([k]) => !c.insp[k]).map(([k]) => tr(MAL_INSP[k]));
+  return (mal.length ? "⚠️ " + tr("Inspección move in") + ": " + tr("revisar") + " " + mal.join(", ") : "🔍 " + tr("Inspección move in") + ": " + tr("todo bien"))
+    + (c.insp.nota ? " · " + c.insp.nota : "") + (c.insp_nombre ? " · " + c.insp_nombre : "");
+}
+let inspDe = null;
+function abrirInspeccion(c) {
+  inspDe = c.id;
+  $("delDia").hidden = true;
+  $("pregunta").hidden = true;
+  $("inspApto").textContent = c.nombre;
+  $("inspPreguntas").replaceChildren(...PREGUNTAS_INSP.map(([k, texto]) => {
+    const fila = elemento("div", "", "sino");
+    fila.dataset.k = k;
+    const botones = elemento("div", "", "dos");
+    for (const [valor, etiqueta] of [[true, "Sí"], [false, "No"]]) {
+      const b = elemento("button", etiqueta, "gris");
+      b.dataset.v = valor;
+      if (c.insp && c.insp[k] === valor) b.classList.add("elegido");
+      b.onclick = () => { for (const x of botones.children) x.classList.toggle("elegido", x === b); };
+      botones.append(b);
+    }
+    fila.append(elemento("div", texto), botones);
+    return fila;
+  }));
+  $("inspNota").value = c.insp?.nota || "";
+  $("inspeccionMove").hidden = false;
+}
+$("guardarInsp").onclick = async () => {
+  const datos = { nota: $("inspNota").value.trim() };
+  for (const fila of $("inspPreguntas").children) {
+    const b = fila.querySelector(".elegido");
+    if (!b) return alert("Contesta todas las preguntas.");
+    datos[fila.dataset.k] = b.dataset.v === "true";
+  }
+  $("guardarInsp").disabled = true;
+  try {
+    revisar(await db.from("carpetas").update({ insp: datos }).eq("id", inspDe));
+    $("inspeccionMove").hidden = true;
+    avisar("Inspección guardada");
+    cargar();
+  } finally {
+    $("guardarInsp").disabled = false;
+  }
+};
+$("cancelarInsp").onclick = () => { $("inspeccionMove").hidden = true; };
+$("btnInsp").onclick = () => abrirInspeccion(actual);
+function filaInspeccion(e) {
+  const c = e.carpeta, atrasada = !e.hecho && e.f < hoy();
+  const fila = elemento("div", "", "evento trabajo");
+  const centro = elemento("div");
+  centro.append(elemento("div", (e.hecho ? "✅ " : "🔍 ") + tr("Inspección move in") + " " + c.nombre, atrasada ? "atrasada" : ""),
+    elemento("div", diaLargo(e.f) + " · Move in " + corta(c.mudanza) + (atrasada ? " · " + tr("Atrasada") : ""), "meta"));
+  const b = elemento("button", "📝");
+  b.setAttribute("aria-label", "Cuestionario");
+  b.onclick = () => abrirInspeccion(c);
+  fila.append(centro, b);
+  return fila;
+}
 
 // ---------- Vendors ----------
 let vendorActual = null, turnoVendors = 0;
@@ -2532,9 +2934,21 @@ $("btnUnirse").onclick = async () => {
   revisar(await db.rpc("unirse", { p_codigo: $("codigo").value.trim(), p_nombre: $("nombre").value.trim() }));
   iniciar();
 };
-$("btnAgregar").onclick = () => {
+let ultimos = [];
+$("btnAgregar").onclick = async () => {
   $("formulario").hidden = !$("formulario").hidden;
-  if (!$("formulario").hidden) $("nuevaCarpeta").focus();
+  if ($("formulario").hidden) return;
+  await pedirUnidades();
+  ultimos = revisar(await db.from("carpetas").select("*"));
+  llenarEdificios($("edificio"), $("nuevaCarpeta"));
+};
+$("edificio").onchange = () => llenarUnidades($("edificio"), $("nuevaCarpeta"),
+  new Set(ultimos.filter(c => !c.mudado).map(c => c.nombre)));
+// Si la unidad ya tuvo un turn, trae sus datos
+$("nuevaCarpeta").onchange = () => {
+  const antes = ultimos.filter(c => c.nombre === $("nuevaCarpeta").value && c.floor_plan).pop();
+  for (const [id, k] of [["floorPlan", "floor_plan"], ["cuartos", "cuartos"], ["banos", "banos"], ["piso", "piso"]])
+    $(id).value = antes?.[k] ?? "";
 };
 $("btnCarpeta").onclick = async () => {
   const campos = ["nuevaCarpeta", "floorPlan", "cuartos", "banos", "piso"];
@@ -2547,8 +2961,8 @@ $("btnCarpeta").onclick = async () => {
   abrir(nuevas[0]);
   preguntar(nuevas[0]);
 };
-$("btnMudanza").onclick = async () => {
-  const c = actual;
+async function ponerMoveIn(c) {
+  if (!puedoAgendar()) return alert("No tienes permiso para agregar al calendario");
   const ultimo = (await pedirTareas(c.id)).map(t => t.limite && (dosDias(t) ? sumar(t.limite, 1) : t.limite))
     .filter(Boolean).sort().pop();
   const minimo = c.cerrada ? hoy() : [sumar(hoy(), 3), ultimo && sumar(ultimo, 3)].filter(Boolean).sort().pop();
@@ -2556,7 +2970,8 @@ $("btnMudanza").onclick = async () => {
     "Sin domingos ni lunes. Desde " + corta(minimo) + " (3 días para la inspección).",
     c.mudanza, f => diaMudanza(f) && f >= minimo);
   if (f !== undefined) cambiar("carpetas", c.id, { mudanza: f });
-};
+}
+$("btnMudanza").onclick = () => ponerMoveIn(actual);
 $("btnTarea").onclick = async () => {
   const texto = $("nuevaTarea").value.trim();
   if (!texto) return;
@@ -2574,6 +2989,7 @@ $("btnEnviar").onclick = async () => {
 };
 $("btnMudado").onclick = async () => {
   const c = actual;
+  if (!inspOk(c) && !confirm("La inspección de move in no está completa. ¿Seguir de todos modos?")) return;
   if (!confirm("¿Completar la mudanza de " + c.nombre + "? El apartamento sale de la lista.")) return;
   $("btnMudado").disabled = true;
   let hechos;
@@ -2601,7 +3017,8 @@ $("btnEliminar").onclick = async () => {
   mostrar("carpetas");
   cargar();
 };
-$("buscar").oninput = filtrar;
+$("buscar").oninput = () => { filtrar(); buscarUnidad(); };
+$("buscar").onkeydown = e => { if (e.key === "Enter") buscarUnidad(); };
 $("irCarpetas").onclick = () => { mostrar("carpetas"); cargar(); };
 $("volver").onclick = () => { mostrar("carpetas"); cargar(); };
 $("irChat").onclick = () => { mostrar("chat"); cargar(); };
@@ -2609,7 +3026,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && mi
 setInterval(() => { if (!document.hidden && miId) revisarPregunta(); }, 60000);
 
 // Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
-const VERSION = 24; // número interno para actualizar; el que se ve es v.1.0.3
+const VERSION = 25; // número interno para actualizar; el que se ve es v.1.0.4
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
