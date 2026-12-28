@@ -164,11 +164,13 @@ body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));wid
 .unidades button.elegido{background:var(--acento);color:#fff}
 button.hecho{display:block;width:100%;text-align:left;background:none;color:inherit;border:0;border-bottom:1px solid var(--borde);border-radius:0;margin:0;padding:9px 0;font-weight:400}
 #ficha .panel{max-height:82vh;overflow-y:auto}
-#ficha details{border-bottom:1px solid var(--borde);padding:9px 0}
-#ficha summary{font-weight:600}
+#ficha details,#record details{border-bottom:1px solid var(--borde);padding:9px 0}
+#ficha summary,#record summary{font-weight:600}
+#record details:last-child{border-bottom:0}
+button.asignar{width:auto;margin:6px 0 0;padding:6px 10px;font-size:13px;display:inline-block}
 .sugerencias{display:flex;flex-wrap:wrap;gap:6px;max-height:92px;overflow-y:auto;margin-bottom:8px}
 .sugerencias button{width:auto;margin:0;padding:7px 10px;font-size:13px}
-#formTrabajo .panel{max-height:88vh;overflow-y:auto}
+#formTrabajo .panel,#formAppliance .panel{max-height:88vh;overflow-y:auto}
 .sino{padding:8px 0;border-bottom:1px solid var(--borde)}
 .sino .dos button{margin:4px 0;padding:9px}
 .sino button.elegido{background:var(--acento);color:#fff}
@@ -206,7 +208,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.4</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.5</small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -256,6 +258,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <button id="btnCompras" class="gris">🛒 Lista de compras</button>
   </div>
   <button id="btnHistorial" class="gris">📚 Historial de unidades</button>
+  <button id="btnAppliance" class="gris">🔌 Cambio de appliance</button>
   <div id="formulario" class="panel" hidden>
     <div class="dos">
       <select id="edificio" aria-label="Edificio"></select>
@@ -401,6 +404,11 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <button id="btnCompartir" hidden>📤 Abrir, compartir o guardar el PDF</button>
     <button id="btnPdf" class="gris">📄 Crear reporte PDF</button>
   </div>
+  <div class="panel">
+    <h2 class="dia sin">📋 Récord del apartamento</h2>
+    <div id="record"></div>
+    <button id="btnApplianceApto" class="gris">🔌 Anotar cambio de appliance</button>
+  </div>
   <button id="btnMudado" hidden>🚚 Completar mudanza</button>
   <button id="btnEliminar" class="peligro" hidden>🗑 Eliminar apartamento</button>
 </section>
@@ -519,6 +527,40 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <div id="fichaCifras" class="meta"></div>
     <div id="fichaLista"></div>
     <button id="cerrarFicha" class="gris">Cerrar</button>
+  </div>
+</div>
+
+<div id="asignar" class="flota" hidden>
+  <div class="panel">
+    <h2 class="sin">Poner apartamento</h2>
+    <p class="meta" id="asigTrabajo" data-no-tr></p>
+    <div class="dos">
+      <select id="asigEdificio" aria-label="Edificio"></select>
+      <select id="asigUnidad" aria-label="Unidad"></select>
+    </div>
+    <button id="guardarAsig">Guardar</button>
+    <button id="cerrarAsig" class="gris">Cancelar</button>
+  </div>
+</div>
+
+<div id="formAppliance" class="flota" hidden>
+  <div class="panel">
+    <h2 class="sin">Cambio de appliance</h2>
+    <label class="meta">Apartamento</label>
+    <div class="dos">
+      <select id="appEdificio" aria-label="Edificio"></select>
+      <select id="appUnidad" aria-label="Unidad"></select>
+    </div>
+    <label class="meta" for="appAparato">Appliance</label>
+    <select id="appAparato"></select>
+    <input id="appOtro" placeholder="¿Cuál?" hidden>
+    <label class="meta" for="appFecha">Fecha del cambio</label>
+    <input id="appFecha" type="date">
+    <input id="appMarca" placeholder="Marca / modelo (opcional)">
+    <input id="appSerie" placeholder="Número de serie (opcional)" autocapitalize="characters">
+    <input id="appNota" placeholder="Nota (opcional)">
+    <button id="guardarAppliance">Guardar</button>
+    <button id="cerrarAppliance" class="gris">Cancelar</button>
   </div>
 </div>
 
@@ -767,6 +809,14 @@ Object.assign(INGLES, {
   "Historial": "History", "Trabajos manuales": "Manual jobs", "Tareas de Make Ready": "Make Ready tasks",
   "Sin trabajos realizados todavía.": "No completed work yet.", "📋 Todo lo realizado": "📋 All work done", "Programado": "Scheduled", "Completado": "Completed"
 });
+Object.assign(INGLES, {
+  "🔌 Cambio de appliance": "🔌 Appliance replacement", "Cambio de appliance": "Appliance replacement", "🔌 Anotar cambio de appliance": "🔌 Log appliance replacement",
+  "¿Cuál?": "Which one?", "Fecha del cambio": "Replacement date", "Marca / modelo (opcional)": "Brand / model (optional)", "Número de serie (opcional)": "Serial number (optional)",
+  "Elige el appliance": "Pick the appliance", "Otro": "Other", "Elige el appliance.": "Pick the appliance.", "Elige la fecha del cambio.": "Pick the replacement date.",
+  "Marca / modelo": "Brand / model", "Serie": "Serial", "Nota": "Note", "✕ Borrar": "✕ Delete", "¿Borrar este cambio de appliance?": "Delete this appliance record?",
+  "Appliances cambiados": "Appliances replaced" });
+PATRONES.push([/^Guardado en el historial de (.*)$/, "Saved to $1's history"]);
+Object.assign(INGLES, { "📋 Récord del apartamento": "📋 Apartment record", "🏢 Poner apartamento": "🏢 Set apartment", "Poner apartamento": "Set apartment" });
 PATRONES.push([/^(.*) no está abierto\. ¿Abrirlo y poner el move in\?$/, "$1 isn't open. Open it and set the move-in?"],
   [/^✅ (.*): completad[ao]$/, "✅ $1: completed"],
   [/^🔍 Inspección move in (.*): todo bien$/, "🔍 Move-in inspection $1: all good"],
@@ -1535,6 +1585,7 @@ function filaTrabajo(e) {
   };
   const llamar = !e.hecho && enlaceLlamar(e.vendor);
   if (llamar) centro.append(llamar);
+  if (!e.unidad) centro.append(botonAsignar(e));
   fila.append(centro, hecho);
   if (puedoAgendar()) fila.append(borrar);
   return fila;
@@ -1756,7 +1807,7 @@ async function iniciar() {
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "mensajes" }, p => {
       if (p.new.autor !== miId && p.new.texto && !silenciado()) avisar(p.new.texto);
     });
-  for (const table of ["mensajes", "carpetas", "tareas", "materiales", "vendores", "trabajos", "documentos", "compras"])
+  for (const table of ["mensajes", "carpetas", "tareas", "materiales", "vendores", "trabajos", "documentos", "compras", "appliances"])
     canal.on("postgres_changes", { event: "*", schema: "public", table }, cargar);
   canal.subscribe();
 }
@@ -1807,12 +1858,21 @@ const horaDe = v => new Date(v).toLocaleTimeString(LOC, { hour: "numeric", minut
 const diaDe = v => v ? (v.length === 10 ? aFecha(v) : new Date(v)).toLocaleDateString("en-US") : "—";
 async function cargarHechos() {
   await pedirUnidades();
-  const trabajos = ((await db.from("trabajos").select("*")).data || []).filter(t => t.hecho && t.unidad)
+  const trabajos = ((await db.from("trabajos").select("*")).data || []).filter(t => t.hecho)
     .sort((a, b) => (b.hecho_en || b.fecha).localeCompare(a.hecho_en || a.fecha));
   $("panelHechos").hidden = !trabajos.length;
   $("verHechos").hidden = trabajos.length <= 5;
   $("verHechos").textContent = todosHechos ? "Ver menos" : "Ver todos";
+  // Primero los que todavía no tienen apartamento
+  trabajos.sort((a, b) => !!a.unidad - !!b.unidad);
   $("hechos").replaceChildren(...trabajos.slice(0, todosHechos ? 200 : 5).map(t => {
+    if (!t.unidad) {
+      const fila = elemento("div", "", "hecho");
+      const nombre = elemento("div", t.trabajo);
+      nombre.setAttribute("data-no-tr", "");
+      fila.append(nombre, elemento("div", [diaDe(t.hecho_en || t.fecha), t.vendor].filter(Boolean).join(" · "), "meta"), botonAsignar(t));
+      return fila;
+    }
     const b = elemento("button", "", "hecho");
     const n = trabajos.filter(x => x.unidad === t.unidad).length;
     const titulo = elemento("div", t.unidad + " · " + t.trabajo);
@@ -1825,7 +1885,7 @@ async function cargarHechos() {
 $("verHechos").onclick = () => { todosHechos = !todosHechos; cargarHechos(); };
 
 // Ventana con todo lo que se ha hecho en una unidad
-async function abrirFicha(unidad) {
+async function datosRecord(unidad) {
   const carpetas = revisar(await db.from("carpetas").select("*")).filter(c => c.nombre === unidad);
   const ids = new Set(carpetas.map(c => c.id));
   const trabajos = ((await db.from("trabajos").select("*")).data || []).filter(t => t.unidad === unidad && t.hecho);
@@ -1836,22 +1896,82 @@ async function abrirFicha(unidad) {
   ].sort((a, b) => b.f.localeCompare(a.f));
   const cuenta = new Map();
   for (const t of trabajos) cuenta.set(t.trabajo, (cuenta.get(t.trabajo) || 0) + 1);
-  $("fichaTitulo").textContent = unidad;
-  $("fichaCifras").replaceChildren(
-    elemento("div", tr("Trabajos manuales") + ": " + trabajos.length + " · " + tr("Tareas de Make Ready") + ": " + tareas.length),
-    ...[...cuenta].sort((a, b) => b[1] - a[1]).map(([k, n]) => {
-      const d = elemento("div", k + ": " + n);
-      d.setAttribute("data-no-tr", "");
-      return d;
-    }));
-  $("fichaLista").replaceChildren(...(todo.length ? todo.map(x => {
+  const filas = todo.length ? todo.map(x => {
     const d = elemento("details");
     d.append(elemento("summary", "✅ " + x.titulo + " · " + diaDe(x.f)));
     for (const [k, v] of [["Completado", diaDe(x.f)], ["Programado", diaDe(x.programado)], ["Vendor", x.vendor], ["Descripción", x.nota], ["Agregó", x.agrego]])
       if (v && v !== "—") d.append(elemento("div", tr(k) + ": " + v, "meta"));
     return d;
-  }) : [vacio("Sin trabajos realizados todavía.")]));
+  }) : [vacio("Sin trabajos realizados todavía.")];
+  const cambios = ((await db.from("appliances").select("*")).data || [])
+    .filter(a => a.unidad === unidad).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
+  const deAparatos = cambios.map(a => {
+    const d = elemento("details");
+    d.append(elemento("summary", "🔌 " + a.aparato + " · " + diaDe(a.fecha)));
+    for (const [k, v] of [["Marca / modelo", a.marca], ["Serie", a.serie], ["Nota", a.nota], ["Agregó", a.creado_nombre]])
+      if (v) d.append(elemento("div", tr(k) + ": " + v, "meta"));
+    if (soyJefe) {
+      const borrar = elemento("button", "✕ Borrar", "gris asignar");
+      borrar.onclick = async () => {
+        if (!confirm("¿Borrar este cambio de appliance?")) return;
+        revisar(await db.from("appliances").delete().eq("id", a.id));
+        if (!$("ficha").hidden) abrirFicha(unidad);
+        cargar();
+      };
+      d.append(borrar);
+    }
+    return d;
+  });
+  return { trabajos, tareas, cuenta, cambios, filas: cambios.length ? [...deAparatos, ...(todo.length ? filas : [])] : filas };
+}
+async function abrirFicha(unidad) {
+  const { trabajos, tareas, cuenta, cambios, filas } = await datosRecord(unidad);
+  $("fichaTitulo").textContent = unidad;
+  $("fichaCifras").replaceChildren(
+    elemento("div", tr("Trabajos manuales") + ": " + trabajos.length + " · " + tr("Tareas de Make Ready") + ": " + tareas.length + " · " + tr("Appliances cambiados") + ": " + cambios.length),
+    ...[...cuenta].sort((a, b) => b[1] - a[1]).map(([k, n]) => {
+      const d = elemento("div", k + ": " + n);
+      d.setAttribute("data-no-tr", "");
+      return d;
+    }));
+  $("fichaLista").replaceChildren(...filas);
   $("ficha").hidden = false;
+}
+let turnoRecord = 0;
+async function pintarRecord(c) {
+  const miTurno = ++turnoRecord;
+  const { filas } = await datosRecord(c.nombre);
+  if (miTurno !== turnoRecord || actual?.id !== c.id) return;
+  // Lo que el usuario tenía abierto sigue abierto
+  const abiertos = new Set([...$("record").querySelectorAll("details[open] summary")].map(x => x.textContent));
+  for (const f of filas) { const t = f.querySelector("summary"); if (t && abiertos.has(t.textContent)) f.open = true; }
+  $("record").replaceChildren(...filas);
+}
+
+// Trabajos anotados antes de pedir apartamento: se les puede poner ahora
+let porAsignar = null;
+async function asignarUnidad(t) {
+  porAsignar = t.id;
+  await pedirUnidades();
+  llenarEdificios($("asigEdificio"), $("asigUnidad"));
+  $("asigTrabajo").textContent = t.trabajo;
+  $("delDia").hidden = true;
+  $("asignar").hidden = false;
+}
+$("asigEdificio").onchange = () => llenarUnidades($("asigEdificio"), $("asigUnidad"));
+$("guardarAsig").onclick = async () => {
+  const unidad = $("asigUnidad").value;
+  if (!unidad) return alert("Elige el edificio y la unidad.");
+  revisar(await db.from("trabajos").update({ unidad }).eq("id", porAsignar));
+  $("asignar").hidden = true;
+  avisar("Guardado");
+  cargar();
+};
+$("cerrarAsig").onclick = () => { $("asignar").hidden = true; };
+function botonAsignar(t) {
+  const b = elemento("button", "🏢 Poner apartamento", "gris asignar");
+  b.onclick = ev => { ev.stopPropagation(); asignarUnidad(t); };
+  return b;
 }
 $("cerrarFicha").onclick = () => { $("ficha").hidden = true; };
 // Al escribir una unidad completa en el buscador se abre su ficha
@@ -1870,7 +1990,7 @@ function filtrar() {
 function abrir(c) {
   actual = c;
   reporte = null;
-  for (const id of ["tareas", "materiales", "fotos", "datos", "cuentas", "estado", "resInsp"]) $(id).replaceChildren();
+  for (const id of ["tareas", "materiales", "fotos", "datos", "cuentas", "estado", "resInsp", "record"]) $(id).replaceChildren();
   $("btnInsp").hidden = true;
   $("cuenta").textContent = "";
   $("nuevaTarea").value = "";
@@ -1954,6 +2074,7 @@ async function cargarCarpeta() {
   if (!c || c.mudado) { mostrar("carpetas"); return cargar(); }
   actual = c;
   await pedirVendores();
+  pintarRecord(c);
   const tareas = await pedirTareas(id);
   const materiales = await pedirMateriales(id);
   const fotos = revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", id)
@@ -2721,7 +2842,7 @@ async function revisarPregunta() {
   const turno = turnoPregunta();
   if (!turno || preguntando || !$("pregunta").hidden) return;
   // No interrumpir otra ventana abierta
-  if (["asistente", "pasoMateriales", "pedir", "quien", "cal", "formTrabajo", "formVendor", "lector", "visor", "inspeccionMove", "ficha"].some(id => !$(id).hidden)) return;
+  if (["asistente", "pasoMateriales", "pedir", "quien", "cal", "formTrabajo", "formVendor", "lector", "visor", "inspeccionMove", "ficha", "asignar", "formAppliance"].some(id => !$(id).hidden)) return;
   try { if (localStorage.getItem("preguntado") === turno) return; } catch (e) {}
   preguntando = true;
   try {
@@ -2744,6 +2865,9 @@ async function cargarHistorial() {
   const carpetas = revisar(await db.from("carpetas").select("*"));
   const tareas = revisar(await db.from("tareas").select("*"));
   const docs = revisar(await db.from("documentos").select("*"));
+  const conAlgo = new Set([
+    ...((await db.from("trabajos").select("*")).data || []).filter(t => t.hecho).map(t => t.unidad),
+    ...((await db.from("appliances").select("*")).data || []).map(a => a.unidad)]);
   if (miTurno !== turnoHistorial) return;
   const sel = $("histEdificio");
   if (sel.options.length < 2) {
@@ -2752,7 +2876,7 @@ async function cargarHistorial() {
   }
   $("histUnidades").replaceChildren(...unidades.filter(u => u.edificio === sel.value).map(u => {
     const n = carpetas.filter(c => c.nombre === u.nombre).length;
-    const b = elemento("button", u.letra, (n ? "con" : "") + (u.nombre === histUnidad ? " elegido" : ""));
+    const b = elemento("button", u.letra, (n || conAlgo.has(u.nombre) ? "con" : "") + (u.nombre === histUnidad ? " elegido" : ""));
     b.setAttribute("aria-label", u.nombre);
     b.onclick = () => { histUnidad = u.nombre; cargarHistorial(); };
     return b;
@@ -2789,6 +2913,47 @@ async function cargarHistorial() {
 $("histEdificio").onchange = () => { histUnidad = ""; cargarHistorial(); };
 $("btnHistorial").onclick = () => { mostrar("historial"); scrollTo(0, 0); cargar(); };
 $("volverHistorial").onclick = () => { mostrar("carpetas"); cargar(); };
+
+// ---------- Cambios de appliances ----------
+const APARATOS = ["Refrigerator", "Stove", "Dishwasher", "Microwave", "Washer", "Dryer", "Water Heater", "Disposal", "HVAC", "Range Hood"];
+async function abrirAppliance(unidad) {
+  await pedirUnidades();
+  llenarEdificios($("appEdificio"), $("appUnidad"));
+  const u = unidades.find(x => x.nombre === unidad);
+  if (u) {
+    $("appEdificio").value = u.edificio;
+    llenarUnidades($("appEdificio"), $("appUnidad"));
+    $("appUnidad").value = u.nombre;
+  }
+  $("appAparato").replaceChildren(new Option("Elige el appliance", ""), ...APARATOS.map(a => new Option(a, a)), new Option("Otro", "+"));
+  $("appOtro").hidden = true;
+  for (const id of ["appOtro", "appMarca", "appSerie", "appNota"]) $(id).value = "";
+  $("appFecha").value = hoy();
+  $("appFecha").max = hoy();
+  $("formAppliance").hidden = false;
+}
+$("btnAppliance").onclick = () => abrirAppliance("");
+$("btnApplianceApto").onclick = () => abrirAppliance(actual.nombre);
+$("appEdificio").onchange = () => llenarUnidades($("appEdificio"), $("appUnidad"));
+$("appAparato").onchange = () => { $("appOtro").hidden = $("appAparato").value !== "+"; };
+$("cerrarAppliance").onclick = () => { $("formAppliance").hidden = true; };
+$("guardarAppliance").onclick = async () => {
+  const unidad = $("appUnidad").value, fecha = $("appFecha").value;
+  const aparato = $("appAparato").value === "+" ? $("appOtro").value.trim() : $("appAparato").value;
+  if (!unidad) return alert("Elige el edificio y la unidad.");
+  if (!aparato) return alert("Elige el appliance.");
+  if (!fecha || fecha > hoy()) return alert("Elige la fecha del cambio.");
+  $("guardarAppliance").disabled = true;
+  try {
+    revisar(await db.from("appliances").insert({ unidad, aparato, fecha,
+      marca: $("appMarca").value.trim(), serie: $("appSerie").value.trim(), nota: $("appNota").value.trim() }));
+    $("formAppliance").hidden = true;
+    avisar("Guardado en el historial de " + unidad);
+    cargar();
+  } finally {
+    $("guardarAppliance").disabled = false;
+  }
+};
 
 // ---------- Inspección de move in ----------
 const PREGUNTAS_INSP = [
@@ -3026,7 +3191,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && mi
 setInterval(() => { if (!document.hidden && miId) revisarPregunta(); }, 60000);
 
 // Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
-const VERSION = 25; // número interno para actualizar; el que se ve es v.1.0.4
+const VERSION = 26; // número interno para actualizar; el que se ve es v.1.0.5
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
