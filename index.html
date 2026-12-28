@@ -168,6 +168,10 @@ button.hecho{display:block;width:100%;text-align:left;background:none;color:inhe
 #ficha summary,#record summary{font-weight:600}
 #record details:last-child{border-bottom:0}
 button.asignar{width:auto;margin:6px 0 0;padding:6px 10px;font-size:13px;display:inline-block}
+.escribir label.foto{flex:none;display:flex;align-items:center;justify-content:center;width:46px;font-size:22px;cursor:pointer}
+img.fotoChat{display:block;max-width:220px;width:100%;border-radius:12px;margin-top:6px}
+#item .panel,#pregunta .panel{max-height:85vh;overflow-y:auto;width:100%;max-width:400px}
+.hechas button+button{padding:9px 11px}
 .sugerencias{display:flex;flex-wrap:wrap;gap:6px;max-height:92px;overflow-y:auto;margin-bottom:8px}
 .sugerencias button{width:auto;margin:0;padding:7px 10px;font-size:13px}
 #formTrabajo .panel,#formAppliance .panel{max-height:88vh;overflow-y:auto}
@@ -208,8 +212,9 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.5</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.6</small></h1></header>
   <div id="eventosHome">
+  <button id="btnCierre" class="gris" hidden>📋 Cierre del día</button>
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
   <div class="panel" id="panelHoy" hidden><h2 class="dia sin">✅ Completadas hoy</h2><div id="hechoHoy"></div></div>
@@ -248,7 +253,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
   </div>
   <div class="panel"><h2 class="dia sin">Asignados</h2><div id="asignados"></div></div>
   <div class="panel"><h2 class="dia sin">Completados</h2><div id="completados"></div></div>
-  <button id="btnBorrarVendor" class="peligro">Quitar vendor de la lista</button>
+  <button id="btnBorrarVendor" class="peligro" hidden>🗑 Eliminar vendor</button>
 </section>
 
 <section id="carpetas" hidden>
@@ -302,6 +307,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <span class="idiomas" data-no-tr><button id="idiomaEs">Español</button><button id="idiomaEn">English</button></span>
   </div>
   <button id="irDocumentos" class="fila"><span class="icono">🗂</span><span class="nombre">Documentos</span><span class="flecha">›</span></button>
+  <button id="btnProbar" class="gris" hidden>🔔 Probar notificación del cierre</button>
   <div id="soloAdmin" hidden>
     <button id="irEquipo" class="fila"><span class="icono">👥</span><span class="nombre">Equipo</span><span class="flecha">›</span></button>
     <button id="irEspacio" class="fila"><span class="icono">💾</span><span class="nombre">Almacenamiento</span><span class="flecha">›</span></button>
@@ -417,7 +423,8 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
   <header class="barra"><h1>Chat del equipo</h1></header>
   <button id="btnLimpiar" class="peligro" hidden>🧹 Limpiar chat</button>
   <div id="mensajes"></div>
-  <div class="escribir"><input id="texto" placeholder="Escribe un mensaje"><button id="btnEnviar">Enviar</button></div>
+  <p class="meta">Los mensajes y fotos del chat se borran a los 10 días.</p>
+  <div class="escribir"><label class="foto" aria-label="Enviar foto">📷<input id="fotoChat" type="file" accept="image/*" hidden></label><input id="texto" placeholder="Escribe un mensaje"><button id="btnEnviar">Enviar</button></div>
 </section>
 
 <button id="irChat" aria-label="Chat del equipo" hidden>💬</button>
@@ -505,7 +512,9 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 
 <div id="pregunta" class="flota" hidden>
   <div class="panel">
-    <h2 class="sin">¿Se completaron las tareas?</h2>
+    <h2 class="sin" id="tituloPregunta">¿Se completaron las tareas?</h2>
+    <div id="hechasCierre"></div>
+    <h2 class="dia sin" id="faltanCierre" hidden>Sin completar: ¿se reprograman?</h2>
     <div id="listaPregunta"></div>
     <button id="cerrarPregunta" class="gris">Todavía no, cerrar</button>
   </div>
@@ -561,6 +570,17 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <input id="appNota" placeholder="Nota (opcional)">
     <button id="guardarAppliance">Guardar</button>
     <button id="cerrarAppliance" class="gris">Cancelar</button>
+  </div>
+</div>
+
+<div id="item" class="flota" hidden>
+  <div class="panel">
+    <h2 class="sin" id="itemTitulo"></h2>
+    <div id="itemCampos"></div>
+    <h2 class="dia">Información de la unidad</h2>
+    <div id="itemUnidad"></div>
+    <div id="itemBotones"></div>
+    <button id="cerrarItem" class="gris">Cerrar</button>
   </div>
 </div>
 
@@ -816,6 +836,16 @@ Object.assign(INGLES, {
   "Marca / modelo": "Brand / model", "Serie": "Serial", "Nota": "Note", "✕ Borrar": "✕ Delete", "¿Borrar este cambio de appliance?": "Delete this appliance record?",
   "Appliances cambiados": "Appliances replaced" });
 PATRONES.push([/^Guardado en el historial de (.*)$/, "Saved to $1's history"]);
+Object.assign(INGLES, {
+  "Información de la unidad": "Unit information", "Enviar foto": "Send photo", "Estado": "Status", "Cuartos": "Bedrooms", "Baños": "Bathrooms", "Piso de la unidad": "Floor", "Resultado": "Result",
+  "🗑 Eliminar vendor": "🗑 Delete vendor", "Solo el admin puede eliminar.": "Only the admin can delete.",
+  "Los mensajes y fotos del chat se borran a los 10 días.": "Chat messages and photos are deleted after 10 days.", "Enviando foto…": "Sending photo…", "📷 Foto": "📷 Photo",
+  "¿Borrar todos los mensajes y fotos del chat para todo el equipo? Las fotos de apartamentos no se borran. No se puede deshacer.": "Delete all chat messages and photos for the whole team? Apartment photos are kept. This can't be undone.",
+  "Sin completar: ¿se reprograman?": "Not completed: reschedule?", "📋 Cierre del día": "📋 End of day", "Completadas hoy": "Completed today",
+  "Reprogramada": "Rescheduled", "No hay tareas para hoy.": "No tasks for today.", "🔔 Probar notificación del cierre": "🔔 Test end-of-day notification",
+  "Ningún teléfono tiene las notificaciones activadas.": "No phone has notifications turned on." });
+PATRONES.push([/^¿Eliminar a (.*)\? Su historial conserva el nombre\.$/, "Delete $1? Their history keeps the name."],
+  [/^Enviada a (\d+) dispositivo\(s\)\. Debe llegar en un minuto\.$/, "Sent to $1 device(s). It should arrive within a minute."]);
 Object.assign(INGLES, { "📋 Récord del apartamento": "📋 Apartment record", "🏢 Poner apartamento": "🏢 Set apartment", "Poner apartamento": "Set apartment" });
 PATRONES.push([/^(.*) no está abierto\. ¿Abrirlo y poner el move in\?$/, "$1 isn't open. Open it and set the move-in?"],
   [/^✅ (.*): completad[ao]$/, "✅ $1: completed"],
@@ -1688,13 +1718,20 @@ function abrirFormVendor(v) {
   vendorEditado = v;
   $("tituloFormVendor").textContent = v ? "Editar vendor" : "Agregar vendor";
   $("nombreVendor").value = v?.nombre || "";
-  $("nombreVendor").disabled = !!v;
+  $("nombreVendor").disabled = false;
   $("telVendor").value = v?.telefono || "";
   $("servVendor").value = v?.servicios || "";
   $("formVendor").hidden = false;
 }
 $("btnAgregarVendor").onclick = () => abrirFormVendor(null);
 $("btnEditarVendor").onclick = () => abrirFormVendor(vendorActual);
+$("btnBorrarVendor").onclick = async () => {
+  if (!confirm("¿Eliminar a " + vendorActual.nombre + "? Su historial conserva el nombre.")) return;
+  const fuera = revisar(await db.from("vendores").delete().eq("id", vendorActual.id).select("id"));
+  if (!fuera.length) return alert("Solo el admin puede eliminar.");
+  mostrar("vendors");
+  cargar();
+};
 $("cancelarVendor").onclick = () => { $("formVendor").hidden = true; };
 $("btnVendor").onclick = async () => {
   const nombre = $("nombreVendor").value.trim();
@@ -1702,9 +1739,9 @@ $("btnVendor").onclick = async () => {
   const datos = { telefono: $("telVendor").value.trim() || null, servicios: $("servVendor").value.trim() };
   await pedirVendores();
   const existe = vendorEditado || vendores.find(v => v.nombre === nombre);
-  if (existe) revisar(await db.from("vendores").update(datos).eq("id", existe.id));
+  if (existe) revisar(await db.rpc("editar_vendor", { p_id: existe.id, p_nombre: nombre, p_telefono: datos.telefono || "", p_servicios: datos.servicios }));
   else revisar(await db.from("vendores").insert({ nombre, ...datos }));
-  if (vendorEditado) vendorActual = { ...vendorActual, ...datos };
+  if (vendorEditado) vendorActual = { ...vendorActual, ...datos, nombre };
   $("formVendor").hidden = true;
   cargar();
 };
@@ -1797,7 +1834,10 @@ async function iniciar() {
   yoSoy = yo[0];
   aplicarPermiso();
   $("btnLimpiar").hidden = !soyJefe;
+  $("btnBorrarVendor").hidden = !soyJefe;
   $("soloAdmin").hidden = !soyJefe;
+  $("btnProbar").hidden = !soyJefe;
+  limpiarFotosViejas().catch(() => {});
   mostrar("inicio");
   cargarPropiedad();
   cargar();
@@ -1887,43 +1927,78 @@ $("verHechos").onclick = () => { todosHechos = !todosHechos; cargarHechos(); };
 // Ventana con todo lo que se ha hecho en una unidad
 async function datosRecord(unidad) {
   const carpetas = revisar(await db.from("carpetas").select("*")).filter(c => c.nombre === unidad);
-  const ids = new Set(carpetas.map(c => c.id));
+  const porId = new Map(carpetas.map(c => [c.id, c]));
   const trabajos = ((await db.from("trabajos").select("*")).data || []).filter(t => t.unidad === unidad && t.hecho);
-  const tareas = revisar(await db.from("tareas").select("*")).filter(t => t.hecha && ids.has(t.carpeta_id));
-  const todo = [
-    ...trabajos.map(t => ({ titulo: t.trabajo, f: t.hecho_en || t.fecha, programado: t.fecha, vendor: t.vendor, nota: t.nota, agrego: t.creado_nombre })),
-    ...tareas.map(t => ({ titulo: tr(t.texto) + (t.opcion ? " (" + tr(t.opcion) + ")" : ""), f: t.hecha_en || t.limite || "", programado: t.limite, vendor: t.encargado, nota: "Make Ready", agrego: t.programado_nombre }))
-  ].sort((a, b) => b.f.localeCompare(a.f));
+  const tareas = revisar(await db.from("tareas").select("*")).filter(t => t.hecha && porId.has(t.carpeta_id));
+  const cambios = ((await db.from("appliances").select("*")).data || []).filter(a => a.unidad === unidad);
+  const items = [
+    ...trabajos.map(t => ({ icono: "✅", titulo: t.trabajo, f: t.hecho_en || t.fecha,
+      campos: [["Completado", diaDe(t.hecho_en || t.fecha)], ["Programado", diaDe(t.fecha)], ["Vendor", t.vendor], ["Descripción", t.nota], ["Agregó", t.creado_nombre]] })),
+    ...tareas.map(t => ({ icono: "✅", titulo: tr(t.texto) + (t.opcion ? " (" + tr(t.opcion) + ")" : ""), f: t.hecha_en || t.limite || "",
+      carpeta: porId.get(t.carpeta_id),
+      campos: [["Completado", diaDe(t.hecha_en)], ["Programado", diaDe(t.limite)], ["Vendor", t.encargado], ["Descripción", "Make Ready"], ["Agregó", t.programado_nombre]] })),
+    ...cambios.map(a => ({ icono: "🔌", titulo: a.aparato, f: a.fecha, appliance: a.id,
+      campos: [["Fecha del cambio", diaDe(a.fecha)], ["Marca / modelo", a.marca], ["Serie", a.serie], ["Nota", a.nota], ["Agregó", a.creado_nombre]] })),
+    ...carpetas.filter(c => c.insp).map(c => ({ icono: "🔍", titulo: tr("Inspección move in"), f: c.insp_en || c.mudanza || "", carpeta: c,
+      campos: [["Completado", diaDe(c.insp_en)], ["Resultado", resumenInsp(c)]] })),
+    ...carpetas.filter(c => c.mudado).map(c => ({ icono: "🚚", titulo: tr("Mudado"), f: c.mudado, carpeta: c,
+      campos: [["Move in", diaDe(c.mudanza)], ["Completado", diaDe(c.mudado)]] }))
+  ].sort((a, b) => (b.f || "").localeCompare(a.f || ""));
   const cuenta = new Map();
   for (const t of trabajos) cuenta.set(t.trabajo, (cuenta.get(t.trabajo) || 0) + 1);
-  const filas = todo.length ? todo.map(x => {
+  const filas = items.length ? items.map(x => {
     const d = elemento("details");
-    d.append(elemento("summary", "✅ " + x.titulo + " · " + diaDe(x.f)));
-    for (const [k, v] of [["Completado", diaDe(x.f)], ["Programado", diaDe(x.programado)], ["Vendor", x.vendor], ["Descripción", x.nota], ["Agregó", x.agrego]])
-      if (v && v !== "—") d.append(elemento("div", tr(k) + ": " + v, "meta"));
-    return d;
-  }) : [vacio("Sin trabajos realizados todavía.")];
-  const cambios = ((await db.from("appliances").select("*")).data || [])
-    .filter(a => a.unidad === unidad).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
-  const deAparatos = cambios.map(a => {
-    const d = elemento("details");
-    d.append(elemento("summary", "🔌 " + a.aparato + " · " + diaDe(a.fecha)));
-    for (const [k, v] of [["Marca / modelo", a.marca], ["Serie", a.serie], ["Nota", a.nota], ["Agregó", a.creado_nombre]])
-      if (v) d.append(elemento("div", tr(k) + ": " + v, "meta"));
-    if (soyJefe) {
+    d.append(elemento("summary", x.icono + " " + x.titulo + " · " + diaDe(x.f)));
+    for (const [k, v] of x.campos) if (v && v !== "—") d.append(elemento("div", tr(k) + ": " + v, "meta"));
+    if (x.appliance && soyJefe) {
       const borrar = elemento("button", "✕ Borrar", "gris asignar");
       borrar.onclick = async () => {
         if (!confirm("¿Borrar este cambio de appliance?")) return;
-        revisar(await db.from("appliances").delete().eq("id", a.id));
+        revisar(await db.from("appliances").delete().eq("id", x.appliance));
         if (!$("ficha").hidden) abrirFicha(unidad);
         cargar();
       };
       d.append(borrar);
     }
     return d;
-  });
-  return { trabajos, tareas, cuenta, cambios, filas: cambios.length ? [...deAparatos, ...(todo.length ? filas : [])] : filas };
+  }) : [vacio("Sin trabajos realizados todavía.")];
+  return { carpetas, trabajos, tareas, cuenta, cambios, items, filas };
 }
+// Ventana con un trabajo y los datos de la unidad
+async function abrirItem(unidad, x, carpetas) {
+  const ultimo = x.carpeta || [...carpetas].sort((a, b) => b.id - a.id)[0];
+  $("itemTitulo").textContent = x.icono + " " + x.titulo;
+  $("itemCampos").replaceChildren(...x.campos.filter(([, v]) => v && v !== "—").map(([k, v]) => elemento("div", tr(k) + ": " + v, "linea")));
+  const info = [["Apartamento", unidad]];
+  if (ultimo) info.push(["Floor plan", ultimo.floor_plan], ["Cuartos", ultimo.cuartos], ["Baños", ultimo.banos], ["Piso de la unidad", ultimo.piso],
+    ["Move in", diaDe(ultimo.mudanza)], ["Estado", ultimo.mudado ? tr("Mudado") : ultimo.cerrada ? tr("Listo") : tr("Abierto")]);
+  $("itemUnidad").replaceChildren(...info.filter(([, v]) => v && v !== "—").map(([k, v]) => elemento("div", tr(k) + ": " + v, "linea")));
+  const botones = [];
+  const doc = ultimo && (await db.from("documentos").select("*")).data?.find(d => d.carpeta_id === ultimo.id);
+  if (doc) {
+    const ver = elemento("button", "📄 Ver PDF", "gris");
+    ver.onclick = () => { $("item").hidden = true; abrirDocumento(doc); };
+    botones.push(ver);
+  }
+  if (ultimo && !ultimo.mudado) {
+    const ir = elemento("button", "Abrir apartamento", "gris");
+    ir.onclick = () => { $("item").hidden = true; abrir(ultimo); };
+    botones.push(ir);
+  }
+  if (x.appliance && soyJefe) {
+    const borrar = elemento("button", "✕ Borrar", "gris atrasada");
+    borrar.onclick = async () => {
+      if (!confirm("¿Borrar este cambio de appliance?")) return;
+      revisar(await db.from("appliances").delete().eq("id", x.appliance));
+      $("item").hidden = true;
+      cargar();
+    };
+    botones.push(borrar);
+  }
+  $("itemBotones").replaceChildren(...botones);
+  $("item").hidden = false;
+}
+$("cerrarItem").onclick = () => { $("item").hidden = true; };
 async function abrirFicha(unidad) {
   const { trabajos, tareas, cuenta, cambios, filas } = await datosRecord(unidad);
   $("fichaTitulo").textContent = unidad;
@@ -2377,14 +2452,14 @@ $("borrar").onclick = async () => {
   $("visor").hidden = true;
   cargar();
 };
-async function reducir(archivo) {
+async function reducir(archivo, maximo = 1600, calidad = 0.8) {
   const img = await createImageBitmap(archivo);
-  const escala = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const escala = Math.min(1, maximo / Math.max(img.width, img.height));
   const lienzo = document.createElement("canvas");
   lienzo.width = img.width * escala;
   lienzo.height = img.height * escala;
   lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
-  return new Promise(ok => lienzo.toBlob(ok, "image/jpeg", 0.8));
+  return new Promise(ok => lienzo.toBlob(ok, "image/jpeg", calidad));
 }
 async function subirFoto(e, tipo) {
   const archivo = e.target.files[0];
@@ -2398,6 +2473,27 @@ async function subirFoto(e, tipo) {
   return true;
 }
 $("camaraDanos").onchange = e => subirFoto(e, "antes");
+
+// Foto al chat: más pequeña para ahorrar espacio
+$("fotoChat").onchange = async e => {
+  const archivo = e.target.files[0];
+  if (!archivo) return;
+  e.target.value = "";
+  avisar("Enviando foto…");
+  const ruta = "chat/" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) + ".jpg";
+  revisar(await db.storage.from("fotos").upload(ruta, await reducir(archivo, 1024, 0.6), { contentType: "image/jpeg" }));
+  revisar(await db.from("mensajes").insert({ foto: ruta, texto: "📷 Foto" }));
+  cargar();
+};
+const haceDiez = () => new Date(Date.now() - 10 * 864e5).toISOString();
+// Borra las fotos del chat de más de 10 días (archivo y mensaje)
+async function limpiarFotosViejas() {
+  const viejas = revisar(await db.from("mensajes").select("*").is("carpeta_id", null))
+    .filter(m => m.foto && m.creado < haceDiez());
+  if (!viejas.length) return;
+  revisar(await db.storage.from("fotos").remove(viejas.map(m => m.foto)));
+  revisar(await db.from("mensajes").delete().in("id", viejas.map(m => m.id)));
+}
 
 // ---------- Inspección final ----------
 let inspeccion = null;
@@ -2653,15 +2749,24 @@ $("btnCompartir").onclick = () => compartir(reporte);
 let turnoChat = 0;
 async function cargarChat() {
   const miTurno = ++turnoChat;
-  const datos = revisar(await db.from("mensajes").select("*, miembros(nombre)").is("foto", null)
-    .order("creado", { ascending: false }).limit(50));
+  // Mensajes y fotos del chat (las fotos de apartamentos no salen aquí)
+  const datos = revisar(await db.from("mensajes").select("*, miembros(nombre)").or("carpeta_id.is.null,foto.is.null")
+    .order("creado", { ascending: false }).limit(60)).filter(m => new Date(m.creado) >= new Date(haceDiez()));
+  await enlazar(datos.filter(m => m.foto));
   if (miTurno !== turnoChat) return;
-  $("mensajes").replaceChildren(...datos.reverse().filter(m => m.texto).map(m => {
+  $("mensajes").replaceChildren(...datos.reverse().filter(m => m.texto || m.foto).map(m => {
     const t = elemento("div", "", m.autor === miId ? "tarjeta mio" : "tarjeta");
     const cuerpo = elemento("div", m.texto);
     if (!/^(🏠|🛠|✅|📅|🚚|🔍|⚠)/u.test(m.texto)) cuerpo.setAttribute("data-no-tr", "");
     t.append(elemento("div", (m.miembros?.nombre || "Maintenance Tools") + " · " + fecha(m), "meta"), cuerpo);
     cuerpo.style.whiteSpace = "pre-line";
+    if (m.foto) {
+      const img = elemento("img", "", "fotoChat");
+      img.src = enlacesGuardados.get(m.foto)?.url || "";
+      img.alt = "Foto";
+      img.onclick = () => ver({ ...m, miembros: m.miembros || { nombre: "" } });
+      cuerpo.replaceWith(img);
+    }
     return t;
   }));
   scrollTo(0, document.body.scrollHeight);
@@ -2719,6 +2824,7 @@ async function cargarInicio() {
     })
   ];
   $("panelHoy").hidden = !hechas.length;
+  $("btnCierre").hidden = new Date().getHours() < 17;
   $("hechoHoy").replaceChildren(...hechas);
   const proximas = eventos.filter(e => e.mudanza && e.f >= hoy()).slice(0, 10);
   $("mudanzas").replaceChildren(...(proximas.length ? proximas.map(filaMudanza) : [vacio("No hay move in próximos.")]));
@@ -2804,7 +2910,26 @@ async function pendientesDeHoy() {
     .map(c => ({ insp: true, carpeta: c, t: {}, f: fechaInsp(c.mudanza) }));
   return [...tareas, ...otros, ...insp].sort((a, b) => a.f.localeCompare(b.f));
 }
-function filaPregunta(x) {
+// Pide el nuevo día de una tarea sin completar
+async function reprogramar(x) {
+  if (!puedoAgendar()) return alert("No tienes permiso para agregar al calendario"), false;
+  const t = x.t;
+  if (x.otro) {
+    const sabado = /pintura|paint|limpieza|clean|trash/i.test(t.trabajo);
+    const f = await elegirFecha((t.unidad ? t.unidad + " · " : "") + t.trabajo,
+      tr(sabado ? "De lunes a sábado." : "De lunes a viernes."), null,
+      f => f > hoy() && aFecha(f).getDay() !== 0 && (aFecha(f).getDay() !== 6 || sabado));
+    if (!f) return false;
+    revisar(await db.from("trabajos").update({ fecha: f }).eq("id", t.id));
+  } else {
+    const otras = (await pedirTareas(x.carpeta.id)).filter(y => y.id !== t.id).map(y => ({ t: y, limite: y.limite }));
+    const f = await elegirDiaTarea(t, t.opcion, t.limite, otras, x.carpeta.mudanza);
+    if (!f) return false;
+    revisar(await db.from("tareas").update({ limite: f }).eq("id", t.id));
+  }
+  return true;
+}
+function filaPregunta(x, cierre) {
   const fila = elemento("div", "", "hechas");
   const centro = elemento("div");
   const t = x.t;
@@ -2836,21 +2961,63 @@ function filaPregunta(x) {
     }
   };
   fila.append(centro, b);
+  if (cierre) {
+    const otroDia = elemento("button", "📅", "gris");
+    otroDia.setAttribute("aria-label", "Reprogramar");
+    otroDia.onclick = async () => {
+      if (!await reprogramar(x)) return;
+      fila.remove();
+      avisar("Reprogramada");
+      cargar();
+    };
+    fila.append(otroDia);
+  }
   return fila;
 }
+async function hechasDeHoy() {
+  const esHoy = v => !!v && iso(new Date(v)) === hoy();
+  const carpetas = new Map(revisar(await db.from("carpetas").select("*")).map(c => [c.id, c]));
+  return [
+    ...revisar(await db.from("trabajos").select("*")).filter(t => t.hecho && esHoy(t.hecho_en))
+      .map(t => (t.unidad ? t.unidad + " · " : "") + t.trabajo),
+    ...revisar(await db.from("tareas").select("*")).filter(t => t.hecha && esHoy(t.hecha_en) && carpetas.has(t.carpeta_id))
+      .map(t => carpetas.get(t.carpeta_id).nombre + " · " + tr(t.texto))
+  ];
+}
+async function abrirPregunta(cierre) {
+  const lista = await pendientesDeHoy();
+  const hechas = cierre ? await hechasDeHoy() : [];
+  if (!lista.length && !hechas.length) return false;
+  $("tituloPregunta").textContent = cierre ? "📋 Cierre del día" : "¿Se completaron las tareas?";
+  $("hechasCierre").replaceChildren(...(cierre ? [elemento("h2", tr("Completadas hoy") + ": " + hechas.length, "dia sin"),
+    ...hechas.map(x => elemento("div", "✅ " + x, "linea"))] : []));
+  $("faltanCierre").hidden = !cierre || !lista.length;
+  $("listaPregunta").replaceChildren(...lista.map(x => filaPregunta(x, cierre)));
+  $("cerrarPregunta").textContent = lista.length ? "Todavía no, cerrar" : "Cerrar";
+  $("pregunta").hidden = false;
+  return true;
+}
+$("btnProbar").onclick = async () => {
+  $("btnProbar").disabled = true;
+  try {
+    const n = revisar(await db.rpc("probar_aviso"));
+    alert(n ? "Enviada a " + n + " dispositivo(s). Debe llegar en un minuto." : "Ningún teléfono tiene las notificaciones activadas.");
+  } finally {
+    $("btnProbar").disabled = false;
+  }
+};
+$("btnCierre").onclick = async () => { if (!await abrirPregunta(true)) alert("No hay tareas para hoy."); };
 async function revisarPregunta() {
   const turno = turnoPregunta();
   if (!turno || preguntando || !$("pregunta").hidden) return;
   // No interrumpir otra ventana abierta
-  if (["asistente", "pasoMateriales", "pedir", "quien", "cal", "formTrabajo", "formVendor", "lector", "visor", "inspeccionMove", "ficha", "asignar", "formAppliance"].some(id => !$(id).hidden)) return;
+  if (["asistente", "pasoMateriales", "pedir", "quien", "cal", "formTrabajo", "formVendor", "lector", "visor", "inspeccionMove", "ficha", "asignar", "formAppliance", "item"].some(id => !$(id).hidden)) return;
   try { if (localStorage.getItem("preguntado") === turno) return; } catch (e) {}
   preguntando = true;
   try {
-    const lista = await pendientesDeHoy();
-    if (!lista.length) return;
-    try { localStorage.setItem("preguntado", turno); } catch (e) {}
-    $("listaPregunta").replaceChildren(...lista.map(filaPregunta));
-    $("pregunta").hidden = false;
+    if (await abrirPregunta(turno.endsWith("tarde"))) {
+      try { localStorage.setItem("preguntado", turno); } catch (e) {}
+    }
   } finally {
     preguntando = false;
   }
@@ -2883,31 +3050,15 @@ async function cargarHistorial() {
   }));
   if (!histUnidad.startsWith(sel.value) || !unidades.some(u => u.nombre === histUnidad && u.edificio === sel.value))
     return $("histDetalle").replaceChildren(vacio("Toca una unidad. Las marcadas ya tienen historial."));
-  const suyas = carpetas.filter(c => c.nombre === histUnidad).sort((a, b) => b.id - a.id);
-  const verTodo = elemento("button", "📋 Todo lo realizado", "gris");
-  verTodo.onclick = () => abrirFicha(histUnidad);
-  $("histDetalle").replaceChildren(elemento("h2", histUnidad, "dia"), verTodo, ...(suyas.length ? suyas.map(c => {
-    const panel = elemento("div", "", "panel");
-    const dia = diaDe;
-    const hechas = tareas.filter(t => t.carpeta_id === c.id);
-    const abierto = hechas.map(t => t.creado).filter(Boolean).sort()[0];
-    panel.append(elemento("b", c.mudado ? "Mudado" : c.cerrada ? "Listo" : "Abierto"),
-      elemento("div", tr("Abierto") + ": " + dia(abierto) + " · Move in: " + dia(c.mudanza), "meta"));
-    for (const t of hechas.filter(t => t.hecha))
-      panel.append(elemento("div", "✅ " + tr(t.texto) + (t.encargado ? " · " + t.encargado : "") + (t.hecha_en ? " · " + dia(t.hecha_en) : ""), "linea"));
-    if (c.insp) panel.append(elemento("div", resumenInsp(c), "linea"));
-    const doc = docs.find(d => d.carpeta_id === c.id);
-    if (doc) {
-      const ver = elemento("button", "📄 Ver PDF", "gris");
-      ver.onclick = () => abrirDocumento(doc);
-      panel.append(ver);
-    }
-    if (!c.mudado) {
-      const ir = elemento("button", "Abrir apartamento", "gris");
-      ir.onclick = () => abrir(c);
-      panel.append(ir);
-    }
-    return panel;
+  const unidad = histUnidad;
+  const { carpetas: suyas, items } = await datosRecord(unidad);
+  if (miTurno !== turnoHistorial) return;
+  $("histDetalle").replaceChildren(elemento("h2", unidad, "dia"), ...(items.length ? items.map(x => {
+    const fila = elemento("button", "", "hecho");
+    fila.append(elemento("div", x.icono + " " + x.titulo),
+      elemento("div", [diaDe(x.f), x.campos.find(([k]) => k === "Vendor")?.[1]].filter(Boolean).join(" · "), "meta"));
+    fila.onclick = () => abrirItem(unidad, x, suyas);
+    return fila;
   }) : [vacio("Sin historial todavía.")]));
 }
 $("histEdificio").onchange = () => { histUnidad = ""; cargarHistorial(); };
@@ -3069,18 +3220,14 @@ async function cargarVendors() {
     $(caja).replaceChildren(...(filas.length ? filas : [vacio("Nada todavía.")]));
   }
 }
-$("btnBorrarVendor").onclick = async () => {
-  if (!confirm("¿Quitar a " + vendorActual.nombre + " de la lista?")) return;
-  revisar(await db.from("vendores").delete().eq("id", vendorActual.id));
-  mostrar("vendors");
-  cargar();
-};
 $("irInicio").onclick = $("volverAgenda").onclick = () => { mostrar("inicio"); cargar(); };
 $("irVendors").onclick = $("volverVendor").onclick = () => { mostrar("vendors"); cargar(); };
 
 $("btnLimpiar").onclick = async () => {
-  if (!confirm("¿Borrar todos los mensajes del chat para todo el equipo? Las fotos no se borran. No se puede deshacer.")) return;
-  const borrados = revisar(await db.from("mensajes").delete().is("foto", null).select("id"));
+  if (!confirm("¿Borrar todos los mensajes y fotos del chat para todo el equipo? Las fotos de apartamentos no se borran. No se puede deshacer.")) return;
+  const fotosChat = revisar(await db.from("mensajes").select("*").is("carpeta_id", null)).filter(m => m.foto);
+  if (fotosChat.length) revisar(await db.storage.from("fotos").remove(fotosChat.map(m => m.foto)));
+  const borrados = revisar(await db.from("mensajes").delete().or("carpeta_id.is.null,foto.is.null").select("id"));
   cargar();
   if (!borrados.length) alert("No se borró ningún mensaje.");
 };
@@ -3191,7 +3338,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && mi
 setInterval(() => { if (!document.hidden && miId) revisarPregunta(); }, 60000);
 
 // Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
-const VERSION = 26; // número interno para actualizar; el que se ve es v.1.0.5
+const VERSION = 27; // número interno para actualizar; el que se ve es v.1.0.6
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
