@@ -134,7 +134,9 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .marca h1 small{display:block;text-align:right;font-size:12px;font-weight:400;color:#c5d3e6}
 #inicio{position:fixed;top:0;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));max-width:652px;padding:0 16px;display:flex;flex-direction:column}
 #inicio>.barra{margin-bottom:10px;padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:10px;flex:none}
-#eventosHome{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#eventosHome{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+/* En Home solo se mueve la lista, no la pantalla */
+html:has(body.home),body.home{overflow:hidden;overscroll-behavior:none}
 #quincena{flex:none;margin:8px 0;box-shadow:0 -4px 14px #0002}
 #quincena .rejilla{margin:4px 0}
 #quincena .rejilla button{padding:5px 0}
@@ -225,9 +227,8 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.7</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.8</small></h1></header>
   <div id="eventosHome">
-  <button id="btnCierre" class="gris" hidden>📋 Cierre del día</button>
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
   <div class="panel" id="panelHoy" hidden><h2 class="dia sin">✅ Completadas hoy</h2><div id="hechoHoy"></div></div>
@@ -236,7 +237,6 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
   <div class="panel" id="quincena">
     <h2 class="dia sin" id="tituloQuincena"></h2>
     <div class="rejilla" id="diasQuincena"></div>
-    <div class="leyenda"><span><i style="background:#2563eb"></i><span>Vendor</span></span><span><i style="background:#1a9e55"></i><span>Move in +7 días</span></span><span><i style="background:#f5b700"></i><span>4–7 días</span></span><span><i style="background:#d70015"></i><span>0–3 días</span></span></div>
     <div class="accionesQ">
       <button id="btnAgenda">📅 Abrir</button>
       <button id="btnNuevoTrabajo" aria-label="Nuevo schedule">＋</button>
@@ -2872,7 +2872,6 @@ async function cargarInicio() {
     })
   ];
   $("panelHoy").hidden = !hechas.length;
-  $("btnCierre").hidden = new Date().getHours() < 17;
   $("hechoHoy").replaceChildren(...hechas);
   const proximas = eventos.filter(e => e.mudanza && e.f >= hoy()).slice(0, 10);
   $("mudanzas").replaceChildren(...(proximas.length ? proximas.map(filaMudanza) : [vacio("No hay move in próximos.")]));
@@ -3056,7 +3055,6 @@ async function abrirPregunta(cierre) {
   $("pregunta").hidden = false;
   return true;
 }
-$("btnCierre").onclick = async () => { if (!await abrirPregunta(true)) alert("No hay tareas para hoy."); };
 async function revisarPregunta() {
   const turno = turnoPregunta();
   if (!turno || preguntando || !$("pregunta").hidden) return;
@@ -3402,7 +3400,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && mi
 setInterval(() => { if (!document.hidden && miId) revisarPregunta(); }, 60000);
 
 // Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
-const VERSION = 28; // número interno para actualizar; el que se ve es v.1.0.7
+const VERSION = 29; // número interno para actualizar; el que se ve es v.1.0.8
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
