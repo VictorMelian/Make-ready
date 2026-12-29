@@ -126,6 +126,9 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .leyenda{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;font-size:10px;color:var(--suave)}
 .leyenda i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
 #formAppliance{z-index:12}
+.vistas button{flex:1}
+.verHecho{display:flex;align-items:center;gap:10px;margin:10px 0;font-weight:600}
+.verHecho input{width:24px;height:24px;margin:0;flex:none}
 #delDia{z-index:9!important}
 button.mas{margin:8px 0 0;padding:9px}
 h2.divisor{border-bottom:2px solid var(--borde);padding-bottom:4px;margin:18px 0 0}
@@ -230,10 +233,10 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.9</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.11</small></h1></header>
   <div id="eventosHome">
+  <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
-  <div class="panel"><h2 class="dia sin">🛠 Make Ready</h2><div id="listaMR"></div></div>
   <div class="panel"><h2 class="dia sin">Próximos move in</h2><div id="mudanzas"></div></div>
   </div>
   <div class="panel" id="quincena">
@@ -249,6 +252,8 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 <section id="agenda" hidden>
   <header class="barra"><button id="volverAgenda">‹ Home</button><h1>Calendario</h1></header>
   <div class="panel">
+    <div class="idiomas vistas"><button id="verSemana">Semana</button><button id="verMes">Mes</button></div>
+    <label class="verHecho"><input type="checkbox" id="verHecho"><span>Ver lo realizado</span></label>
     <div class="mes"><button id="mesAntes" class="gris">‹</button><span id="mesAgenda"></span><button id="mesDespues" class="gris">›</button></div>
     <div class="rejilla" id="diasAgenda"></div>
     <div class="leyenda"><span><i style="background:#2563eb"></i><span>Vendor</span></span><span><i style="background:#1a9e55"></i><span>Move in +7 días</span></span><span><i style="background:#f5b700"></i><span>4–7 días</span></span><span><i style="background:#d70015"></i><span>0–3 días</span></span></div>
@@ -880,6 +885,8 @@ PATRONES.push([/^¿Eliminar la tarea (.*)\? Se avisará en el chat\.$/, "Delete 
 Object.assign(INGLES, { "No hay make ready abiertos.": "No open make readies.", "Sin fecha de move in": "No move-in date", "⚠️ Atrasadas": "⚠️ Overdue", "Atrasadas": "Overdue" });
 PATRONES.push([/^(\d+) más$/, "$1 more"]);
 
+Object.assign(INGLES, { "Semana": "Week", "Mes": "Month", "Ver lo realizado": "Show completed", "Nada pendiente.": "Nothing pending." });
+
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
   const [, antes, t, despues] = String(texto).match(/^(\s*)([\s\S]*?)(\s*)$/);
@@ -1268,8 +1275,8 @@ $("btnSalir").onclick = async () => {
 // ---------- Listas de Home: se ven 3 y "+N" abre la lista completa ----------
 const DIAS_RIESGO = 5;
 const LISTAS = {
+  riesgo: { titulo: "⚠️ En riesgo", caja: "riesgo", nada: "Nada en riesgo.", filas: [] },
   semana: { titulo: "Esta semana", caja: "semana", nada: "No hay trabajos programados esta semana.", filas: [] },
-  mr: { titulo: "🛠 Make Ready", caja: "listaMR", nada: "No hay make ready abiertos.", filas: [] },
   mudanzas: { titulo: "Próximos move in", caja: "mudanzas", nada: "No hay move in próximos.", filas: [] }
 };
 function pintarLista(clave) {
@@ -1290,16 +1297,14 @@ function abrirLista(clave) {
   $("listaDia").replaceChildren(...(l.filas.length ? l.filas.map(f => f()) : [vacio(l.nada)]));
   $("delDia").hidden = false;
 }
-// Apartamentos en make ready, primero los de move in más cercano; en rojo los atrasados
-function filasMakeReady(carpetas, tareas) {
-  return carpetas.filter(c => !c.cerrada)
-    .sort((a, b) => (a.mudanza || "9999").localeCompare(b.mudanza || "9999") || a.nombre.localeCompare(b.nombre, undefined, { numeric: true }))
-    .map(c => {
-      const suyas = tareas.filter(t => t.carpeta_id === c.id), n = suyas.filter(t => !t.hecha).length;
-      const riesgo = !!c.mudanza && faltan(c.mudanza) <= DIAS_RIESGO && n > 0;
-      return () => filaEvento((riesgo ? "⚠️ " : "") + c.nombre + " · " + (n === 1 ? "Falta 1 tarea" : "Faltan " + n + " tareas"),
-        c.mudanza ? falta("Mudanza", c.mudanza) : "Sin fecha de move in", c, riesgo ? "atrasada" : "");
-    });
+// Make ready con move in cercano (5 días o menos) y tareas pendientes
+function filasRiesgo(carpetas, tareas) {
+  return carpetas.filter(c => !c.cerrada && c.mudanza && faltan(c.mudanza) <= DIAS_RIESGO)
+    .sort((a, b) => a.mudanza.localeCompare(b.mudanza))
+    .map(c => ({ c, n: tareas.filter(t => t.carpeta_id === c.id && !t.hecha).length }))
+    .filter(x => x.n)
+    .map(x => () => filaEvento("⚠️ " + x.c.nombre + " · " + (x.n === 1 ? "Falta 1 tarea" : "Faltan " + x.n + " tareas"),
+      falta("Mudanza", x.c.mudanza), x.c, "atrasada"));
 }
 
 // ---------- Llamar al vendor ----------
@@ -2888,9 +2893,10 @@ async function cargarInicio() {
 
   const fin = sumar(hoy(), 6);
   LISTAS.semana.filas = eventos.filter(e => !e.mudanza && !e.hecha && !e.hecho && e.f <= fin).map(e => () => filaDe(e));
-  LISTAS.mr.filas = filasMakeReady(carpetas, tareas);
   LISTAS.mudanzas.filas = eventos.filter(e => e.mudanza && e.f >= hoy()).map(e => () => filaMudanza(e));
+  LISTAS.riesgo.filas = filasRiesgo(carpetas, tareas);
   Object.keys(LISTAS).forEach(pintarLista);
+  $("panelRiesgo").hidden = !LISTAS.riesgo.filas.length;
   pintarQuincena();
   if (vista === "agenda") pintarAgenda();
   if (!$("delDia").hidden) {
@@ -2931,33 +2937,46 @@ function abrirDia(f) {
 }
 $("cerrarDia").onclick = () => { $("delDia").hidden = true; };
 
-// La semana actual
+// Dos semanas, empezando en la semana actual
 function pintarQuincena() {
   const inicio = sumar(hoy(), -aFecha(hoy()).getDay());
-  const dias = Array.from({ length: 7 }, (_, i) => sumar(inicio, i));
+  const dias = Array.from({ length: 14 }, (_, i) => sumar(inicio, i));
   const mes = aFecha(hoy()).toLocaleDateString(LOC, { month: "long" });
-  $("tituloQuincena").textContent = mes[0].toUpperCase() + mes.slice(1) + " · " + corta(dias[0]) + " – " + corta(dias[6]);
+  $("tituloQuincena").textContent = mes[0].toUpperCase() + mes.slice(1) + " · " + corta(dias[0]) + " – " + corta(dias[13]);
   $("diasQuincena").replaceChildren(...encabezado(), ...dias.map(celdaDia));
 }
-function pintarAgenda() {
+let porSemana = false;
+// Días que abarca lo que se está viendo
+function periodo() {
   const m = mesVisto;
-  $("mesAgenda").textContent = m.toLocaleDateString(LOC, { month: "long", year: "numeric" });
-  const celdas = encabezado();
-  for (let i = 0; i < m.getDay(); i++) celdas.push(elemento("span"));
-  const total = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
-  for (let n = 1; n <= total; n++) celdas.push(celdaDia(iso(new Date(m.getFullYear(), m.getMonth(), n, 12))));
-  $("diasAgenda").replaceChildren(...celdas);
-  pintarSchedule();
+  if (porSemana) {
+    const ini = sumar(iso(m), -m.getDay());
+    return [ini, sumar(ini, 6)];
+  }
+  return [iso(new Date(m.getFullYear(), m.getMonth(), 1, 12)), iso(new Date(m.getFullYear(), m.getMonth() + 1, 0, 12))];
 }
-// Arriba lo atrasado, hoy y lo que viene; hacia abajo los días anteriores (30 días)
-function pintarSchedule() {
-  const lista = [], desde = sumar(hoy(), -30);
+function pintarAgenda() {
+  const [ini, fin] = periodo();
+  $("verSemana").classList.toggle("elegido", porSemana);
+  $("verMes").classList.toggle("elegido", !porSemana);
+  $("mesAgenda").textContent = porSemana ? corta(ini) + " – " + corta(fin)
+    : mesVisto.toLocaleDateString(LOC, { month: "long", year: "numeric" });
+  const celdas = encabezado();
+  if (!porSemana) for (let i = 0; i < aFecha(ini).getDay(); i++) celdas.push(elemento("span"));
+  for (let f = ini; f <= fin; f = sumar(f, 1)) celdas.push(celdaDia(f));
+  $("diasAgenda").replaceChildren(...celdas);
+  pintarSchedule(ini, fin);
+}
+// Arriba lo atrasado, hoy y lo que viene; hacia abajo los días anteriores
+function pintarSchedule(ini, fin) {
+  const lista = [], verHecho = $("verHecho").checked, esEste = ini <= hoy() && hoy() <= fin;
   const todo = [...eventos, ...completadasSinFecha].map(e => {
-    const lista_ = !!(e.hecha || e.hecho);
+    const hecha = !!(e.hecha || e.hecho);
     const cuando = e.insp ? e.carpeta.insp_en : e.otro ? e.hecho_en : e.hecha_en;
-    return { e, hecha: lista_, d: lista_ && cuando ? iso(new Date(cuando)) : e.f };
-  });
+    return { e, hecha, d: hecha && cuando ? iso(new Date(cuando)) : e.f };
+  }).filter(x => verHecho || !x.hecha);
   const atrasada = x => !x.hecha && !x.e.mudanza && x.d < hoy();
+  const dentro = x => x.d >= ini && x.d <= fin;
   const fila = x => {
     const b = filaDe(x.e);
     if (!x.e.mudanza) b.querySelector(".meta").append(" · " + tr(x.hecha ? "Completado" : "Pendiente"));
@@ -2970,22 +2989,41 @@ function pintarSchedule() {
       lista.push(fila(x));
     }
   };
-  const tarde = todo.filter(atrasada);
+  // Al ver la semana o el mes actual salen también las atrasadas de antes, para no perderlas
+  const tarde = todo.filter(x => atrasada(x) && (dentro(x) || (esEste && x.d < ini)));
   if (tarde.length) lista.push(elemento("h2", "⚠️ Atrasadas", "dia divisor atrasada"), ...tarde.sort((a, b) => a.d.localeCompare(b.d)).map(fila));
-  porDia(todo.filter(x => x.d >= hoy()), 1);
-  porDia(todo.filter(x => x.d < hoy() && x.d >= desde && !atrasada(x)), -1);
-  $("eventos").replaceChildren(...(lista.length ? lista : [vacio("Nada programado.")]));
+  const resto = todo.filter(x => dentro(x) && !atrasada(x) && (verHecho || !x.e.mudanza || x.d >= hoy()));
+  porDia(resto.filter(x => x.d >= hoy()), 1);
+  porDia(resto.filter(x => x.d < hoy()), -1);
+  const nada = verHecho ? "Nada programado." : "Nada pendiente.";
+  $("eventos").replaceChildren(...(lista.length ? lista : [vacio(nada)]));
 }
 $("btnAgenda").onclick = () => {
   mesVisto = aFecha(hoy());
-  mesVisto.setDate(1);
+  try { $("verHecho").checked = localStorage.getItem("verHecho") === "1"; } catch (e) {}
   mostrar("agenda");
   scrollTo(0, 0);
   pintarAgenda();
   cargar();
 };
-$("mesAntes").onclick = () => { mesVisto.setMonth(mesVisto.getMonth() - 1); pintarAgenda(); };
-$("mesDespues").onclick = () => { mesVisto.setMonth(mesVisto.getMonth() + 1); pintarAgenda(); };
+// Las flechas avanzan una semana o un mes, según lo elegido
+function moverAgenda(paso) {
+  if (porSemana) mesVisto.setDate(mesVisto.getDate() + 7 * paso);
+  else {
+    mesVisto.setDate(1);
+    mesVisto.setMonth(mesVisto.getMonth() + paso);
+    if (iso(mesVisto).slice(0, 7) === hoy().slice(0, 7)) mesVisto = aFecha(hoy());
+  }
+  pintarAgenda();
+}
+$("mesAntes").onclick = () => moverAgenda(-1);
+$("mesDespues").onclick = () => moverAgenda(1);
+$("verSemana").onclick = () => { porSemana = true; pintarAgenda(); };
+$("verMes").onclick = () => { porSemana = false; pintarAgenda(); };
+$("verHecho").onchange = () => {
+  try { localStorage.setItem("verHecho", $("verHecho").checked ? "1" : "0"); } catch (e) {}
+  pintarAgenda();
+};
 
 // ---------- ¿Se completaron las tareas? (12 PM y 5 PM) ----------
 const turnoPregunta = () => {
@@ -3439,7 +3477,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && mi
 setInterval(() => { if (!document.hidden && miId) revisarPregunta(); }, 60000);
 
 // Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
-const VERSION = 30; // número interno para actualizar; el que se ve es v.1.0.9
+const VERSION = 32; // número interno para actualizar; el que se ve es v.1.0.11
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
