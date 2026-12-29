@@ -126,6 +126,9 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .leyenda{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;font-size:10px;color:var(--suave)}
 .leyenda i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
 #formAppliance{z-index:12}
+#delDia{z-index:9!important}
+button.mas{margin:8px 0 0;padding:9px}
+h2.divisor{border-bottom:2px solid var(--borde);padding-bottom:4px;margin:18px 0 0}
 #btnLimpiar{margin:0 0 8px}
 #irCuenta{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:40px;height:40px;border-radius:50%;padding:0;margin:0;display:flex;align-items:center;justify-content:center;background:#ffffff2e;z-index:4}
 #visorPdf canvas{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--borde);border-radius:8px;margin:8px 0}
@@ -227,11 +230,10 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.8</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.9</small></h1></header>
   <div id="eventosHome">
-  <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
-  <div class="panel" id="panelHoy" hidden><h2 class="dia sin">✅ Completadas hoy</h2><div id="hechoHoy"></div></div>
+  <div class="panel"><h2 class="dia sin">🛠 Make Ready</h2><div id="listaMR"></div></div>
   <div class="panel"><h2 class="dia sin">Próximos move in</h2><div id="mudanzas"></div></div>
   </div>
   <div class="panel" id="quincena">
@@ -251,7 +253,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <div class="rejilla" id="diasAgenda"></div>
     <div class="leyenda"><span><i style="background:#2563eb"></i><span>Vendor</span></span><span><i style="background:#1a9e55"></i><span>Move in +7 días</span></span><span><i style="background:#f5b700"></i><span>4–7 días</span></span><span><i style="background:#d70015"></i><span>0–3 días</span></span></div>
   </div>
-  <div class="panel"><h2 class="dia sin">Día a día</h2><div id="eventos"></div></div>
+  <div class="panel"><h2 class="dia sin">Schedule</h2><div id="eventos"></div></div>
 </section>
 
 <section id="vendors" hidden>
@@ -875,6 +877,9 @@ Object.assign(INGLES, { "Vendor / trabajo": "Vendor / work", "Move in +7 días":
 PATRONES.push([/^¿Eliminar la tarea (.*)\? Se avisará en el chat\.$/, "Delete the task $1? A notice goes to the chat."],
   [/^Tarea eliminada: (.*) — por (.*)$/, "Task deleted: $1 — by $2"]);
 
+Object.assign(INGLES, { "No hay make ready abiertos.": "No open make readies.", "Sin fecha de move in": "No move-in date", "⚠️ Atrasadas": "⚠️ Overdue", "Atrasadas": "Overdue" });
+PATRONES.push([/^(\d+) más$/, "$1 more"]);
+
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
   const [, antes, t, despues] = String(texto).match(/^(\s*)([\s\S]*?)(\s*)$/);
@@ -1260,17 +1265,41 @@ $("btnSalir").onclick = async () => {
   location.reload();
 };
 
-// ---------- Alerta de atraso ----------
+// ---------- Listas de Home: se ven 3 y "+N" abre la lista completa ----------
 const DIAS_RIESGO = 5;
-function pintarRiesgo(carpetas, tareas) {
-  const filas = carpetas.filter(c => !c.cerrada && c.mudanza && faltan(c.mudanza) <= DIAS_RIESGO)
-    .sort((a, b) => a.mudanza.localeCompare(b.mudanza))
-    .map(c => ({ c, n: tareas.filter(t => t.carpeta_id === c.id && !t.hecha).length }))
-    .filter(x => x.n)
-    .map(x => filaEvento("⚠️ " + x.c.nombre + " · " + (x.n === 1 ? "Falta 1 tarea" : "Faltan " + x.n + " tareas"),
-      falta("Mudanza", x.c.mudanza), x.c, "atrasada"));
-  $("riesgo").replaceChildren(...filas);
-  $("panelRiesgo").hidden = !filas.length;
+const LISTAS = {
+  semana: { titulo: "Esta semana", caja: "semana", nada: "No hay trabajos programados esta semana.", filas: [] },
+  mr: { titulo: "🛠 Make Ready", caja: "listaMR", nada: "No hay make ready abiertos.", filas: [] },
+  mudanzas: { titulo: "Próximos move in", caja: "mudanzas", nada: "No hay move in próximos.", filas: [] }
+};
+function pintarLista(clave) {
+  const l = LISTAS[clave];
+  const filas = l.filas.slice(0, 3).map(f => f());
+  if (l.filas.length > 3) {
+    const mas = elemento("button", "+" + (l.filas.length - 3) + " más", "gris mas");
+    mas.onclick = () => abrirLista(clave);
+    filas.push(mas);
+  }
+  $(l.caja).replaceChildren(...(filas.length ? filas : [vacio(l.nada)]));
+}
+function abrirLista(clave) {
+  const l = LISTAS[clave];
+  delete $("delDia").dataset.f;
+  $("delDia").dataset.lista = clave;
+  $("tituloDia").textContent = tr(l.titulo);
+  $("listaDia").replaceChildren(...(l.filas.length ? l.filas.map(f => f()) : [vacio(l.nada)]));
+  $("delDia").hidden = false;
+}
+// Apartamentos en make ready, primero los de move in más cercano; en rojo los atrasados
+function filasMakeReady(carpetas, tareas) {
+  return carpetas.filter(c => !c.cerrada)
+    .sort((a, b) => (a.mudanza || "9999").localeCompare(b.mudanza || "9999") || a.nombre.localeCompare(b.nombre, undefined, { numeric: true }))
+    .map(c => {
+      const suyas = tareas.filter(t => t.carpeta_id === c.id), n = suyas.filter(t => !t.hecha).length;
+      const riesgo = !!c.mudanza && faltan(c.mudanza) <= DIAS_RIESGO && n > 0;
+      return () => filaEvento((riesgo ? "⚠️ " : "") + c.nombre + " · " + (n === 1 ? "Falta 1 tarea" : "Faltan " + n + " tareas"),
+        c.mudanza ? falta("Mudanza", c.mudanza) : "Sin fecha de move in", c, riesgo ? "atrasada" : "");
+    });
 }
 
 // ---------- Llamar al vendor ----------
@@ -2812,7 +2841,7 @@ async function cargarChat() {
 }
 
 // ---------- Home y calendario ----------
-let eventos = [], mesVisto = null, turnoInicio = 0;
+let eventos = [], completadasSinFecha = [], mesVisto = null, turnoInicio = 0;
 const diaLargo = f => aFecha(f).toLocaleDateString(LOC, { weekday: "long", month: "short", day: "numeric" });
 function filaEvento(texto, detalle, carpeta, clase) {
   const b = elemento("button", "", "evento");
@@ -2854,31 +2883,20 @@ async function cargarInicio() {
     ...carpetas.filter(c => c.mudanza).map(c => ({ insp: true, hecho: inspOk(c), f: fechaInsp(c.mudanza), carpeta: c }))
   ].sort((a, b) => a.f.localeCompare(b.f));
 
+  completadasSinFecha = tareas.filter(t => t.hecha && !t.limite && porId.has(t.carpeta_id))
+    .map(t => ({ ...t, f: iso(new Date(t.hecha_en)), carpeta: porId.get(t.carpeta_id) }));
+
   const fin = sumar(hoy(), 6);
-  const semana = eventos.filter(e => !e.mudanza && !e.hecha && !e.hecho && e.f <= fin);
-  $("semana").replaceChildren(...(semana.length ? semana.map(filaDe) : [vacio("No hay trabajos programados esta semana.")]));
-  const esHoy = v => !!v && iso(new Date(v)) === hoy();
-  const aptos = new Map(carpetas.map(c => [c.id, c]));
-  const hechas = [
-    ...otros.filter(t => t.hecho && esHoy(t.hecho_en)).map(t => filaTrabajo({ ...t, otro: true, f: t.fecha })),
-    ...tareas.filter(t => t.hecha && esHoy(t.hecha_en) && aptos.has(t.carpeta_id)).map(t => {
-      const fila = elemento("div", "", "evento trabajo");
-      const centro = elemento("div");
-      centro.append(elemento("div", "✅ " + aptos.get(t.carpeta_id).nombre + " · " + tr(t.texto)),
-        elemento("div", [t.encargado, horaDe(t.hecha_en)].filter(Boolean).join(" · "), "meta"));
-      fila.append(centro);
-      fila.onclick = () => abrir(aptos.get(t.carpeta_id));
-      return fila;
-    })
-  ];
-  $("panelHoy").hidden = !hechas.length;
-  $("hechoHoy").replaceChildren(...hechas);
-  const proximas = eventos.filter(e => e.mudanza && e.f >= hoy()).slice(0, 10);
-  $("mudanzas").replaceChildren(...(proximas.length ? proximas.map(filaMudanza) : [vacio("No hay move in próximos.")]));
+  LISTAS.semana.filas = eventos.filter(e => !e.mudanza && !e.hecha && !e.hecho && e.f <= fin).map(e => () => filaDe(e));
+  LISTAS.mr.filas = filasMakeReady(carpetas, tareas);
+  LISTAS.mudanzas.filas = eventos.filter(e => e.mudanza && e.f >= hoy()).map(e => () => filaMudanza(e));
+  Object.keys(LISTAS).forEach(pintarLista);
   pintarQuincena();
-  pintarRiesgo(carpetas, tareas);
   if (vista === "agenda") pintarAgenda();
-  if (!$("delDia").hidden) abrirDia($("delDia").dataset.f);
+  if (!$("delDia").hidden) {
+    if ($("delDia").dataset.f) abrirDia($("delDia").dataset.f);
+    else abrirLista($("delDia").dataset.lista);
+  }
 }
 const encabezado = () => ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"].map(d => elemento("b", d));
 const filaDe = e => {
@@ -2904,6 +2922,7 @@ function celdaDia(f) {
 }
 function abrirDia(f) {
   const suyos = eventos.filter(e => e.f === f);
+  delete $("delDia").dataset.lista;
   $("delDia").dataset.f = f;
   $("tituloDia").textContent = diaLargo(f);
   $("listaDia").replaceChildren(...(suyos.length ? suyos.map(filaDe)
@@ -2912,12 +2931,12 @@ function abrirDia(f) {
 }
 $("cerrarDia").onclick = () => { $("delDia").hidden = true; };
 
-// Dos semanas, empezando en la semana actual
+// La semana actual
 function pintarQuincena() {
   const inicio = sumar(hoy(), -aFecha(hoy()).getDay());
-  const dias = Array.from({ length: 14 }, (_, i) => sumar(inicio, i));
+  const dias = Array.from({ length: 7 }, (_, i) => sumar(inicio, i));
   const mes = aFecha(hoy()).toLocaleDateString(LOC, { month: "long" });
-  $("tituloQuincena").textContent = mes[0].toUpperCase() + mes.slice(1) + " · " + corta(dias[0]) + " – " + corta(dias[13]);
+  $("tituloQuincena").textContent = mes[0].toUpperCase() + mes.slice(1) + " · " + corta(dias[0]) + " – " + corta(dias[6]);
   $("diasQuincena").replaceChildren(...encabezado(), ...dias.map(celdaDia));
 }
 function pintarAgenda() {
@@ -2928,14 +2947,34 @@ function pintarAgenda() {
   const total = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
   for (let n = 1; n <= total; n++) celdas.push(celdaDia(iso(new Date(m.getFullYear(), m.getMonth(), n, 12))));
   $("diasAgenda").replaceChildren(...celdas);
-  const mes = iso(m).slice(0, 7);
-  const lista = [];
-  let dia = "";
-  for (const e of eventos.filter(e => e.f.startsWith(mes))) {
-    if (e.f !== dia) { dia = e.f; lista.push(elemento("h2", diaLargo(dia), "dia")); }
-    lista.push(filaDe(e));
-  }
-  $("eventos").replaceChildren(...(lista.length ? lista : [vacio("Nada programado este mes.")]));
+  pintarSchedule();
+}
+// Arriba lo atrasado, hoy y lo que viene; hacia abajo los días anteriores (30 días)
+function pintarSchedule() {
+  const lista = [], desde = sumar(hoy(), -30);
+  const todo = [...eventos, ...completadasSinFecha].map(e => {
+    const lista_ = !!(e.hecha || e.hecho);
+    const cuando = e.insp ? e.carpeta.insp_en : e.otro ? e.hecho_en : e.hecha_en;
+    return { e, hecha: lista_, d: lista_ && cuando ? iso(new Date(cuando)) : e.f };
+  });
+  const atrasada = x => !x.hecha && !x.e.mudanza && x.d < hoy();
+  const fila = x => {
+    const b = filaDe(x.e);
+    if (!x.e.mudanza) b.querySelector(".meta").append(" · " + tr(x.hecha ? "Completado" : "Pendiente"));
+    return b;
+  };
+  const porDia = (grupo, sentido) => {
+    let dia = "";
+    for (const x of grupo.sort((a, b) => sentido * a.d.localeCompare(b.d) || a.hecha - b.hecha)) {
+      if (x.d !== dia) { dia = x.d; lista.push(elemento("h2", (dia === hoy() ? tr("Hoy") + " · " : "") + diaLargo(dia), "dia divisor")); }
+      lista.push(fila(x));
+    }
+  };
+  const tarde = todo.filter(atrasada);
+  if (tarde.length) lista.push(elemento("h2", "⚠️ Atrasadas", "dia divisor atrasada"), ...tarde.sort((a, b) => a.d.localeCompare(b.d)).map(fila));
+  porDia(todo.filter(x => x.d >= hoy()), 1);
+  porDia(todo.filter(x => x.d < hoy() && x.d >= desde && !atrasada(x)), -1);
+  $("eventos").replaceChildren(...(lista.length ? lista : [vacio("Nada programado.")]));
 }
 $("btnAgenda").onclick = () => {
   mesVisto = aFecha(hoy());
@@ -3400,7 +3439,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && mi
 setInterval(() => { if (!document.hidden && miId) revisarPregunta(); }, 60000);
 
 // Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
-const VERSION = 29; // número interno para actualizar; el que se ve es v.1.0.8
+const VERSION = 30; // número interno para actualizar; el que se ve es v.1.0.9
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
