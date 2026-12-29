@@ -139,17 +139,19 @@ h2.divisor{border-bottom:2px solid var(--borde);padding-bottom:4px;margin:18px 0
 .marca h1{width:fit-content;margin:0 auto;text-align:center}
 .marca h1 small{display:block;text-align:right;font-size:12px;font-weight:400;color:#c5d3e6}
 #inicio{position:fixed;top:0;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));max-width:652px;padding:0 16px;display:flex;flex-direction:column}
-#inicio>.barra{margin-bottom:10px;padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:10px;flex:none}
+#inicio>.barra{margin-bottom:8px;padding-top:max(8px,calc(env(safe-area-inset-top) - 8px));padding-bottom:4px;flex:none}
+body.home #irCuenta{top:max(8px,calc(env(safe-area-inset-top) - 6px))}
 #eventosHome{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 /* En Home solo se mueve la lista, no la pantalla */
 html:has(body.home),body.home{overflow:hidden;overscroll-behavior:none}
-#quincena{flex:none;margin:8px 0;box-shadow:0 -4px 14px #0002}
+#quincena{flex:none;margin:6px 0;padding-bottom:8px;box-shadow:0 -4px 14px #0002}
 #quincena .rejilla{margin:4px 0}
 #quincena .rejilla button{padding:5px 0}
 .accionesQ{display:flex;gap:8px;width:calc(100% - 66px);margin-top:4px}
-.accionesQ button{margin:0;padding:11px}
-#btnNuevoTrabajo{width:64px;flex:none;font-size:20px;line-height:20px}
-body.home #irChat{right:30px;bottom:calc(89px + env(safe-area-inset-bottom));width:50px;height:50px;font-size:22px}
+.accionesQ button{margin:0;padding:6px;font-size:14px;line-height:20px;border-radius:10px}
+#btnNuevoTrabajo{width:48px;flex:none}
+.accionesQ #btnNuevoTrabajo{font-size:18px}
+body.home #irChat{right:30px;bottom:calc(80px + env(safe-area-inset-bottom));width:50px;height:50px;font-size:22px}
 #pasoMateriales{position:fixed;inset:0;z-index:8;background:var(--fondo);overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
 #pasoMateriales>.panel{max-width:520px;margin:0 auto}
 #pasoMateriales h3{font-size:16px;margin:20px 0 4px}
@@ -233,7 +235,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.11</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.12</small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -675,7 +677,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script>
 const URL_PROYECTO = "https://ixdctpwckmxiltkyxcyf.supabase.co";
 const LLAVE_PUBLICA = "sb_publishable_vTulqy2UfO6yBCUIC8l1Dw_fe8YwZn9";
@@ -1899,10 +1901,17 @@ async function iniciar() {
       if (p.new.autor !== miId && p.new.texto && !silenciado()) avisar(p.new.texto);
     });
   for (const table of ["mensajes", "carpetas", "tareas", "materiales", "vendores", "trabajos", "documentos", "compras", "appliances"])
-    canal.on("postgres_changes", { event: "*", schema: "public", table }, cargar);
+    canal.on("postgres_changes", { event: "*", schema: "public", table }, () => cargarPronto(table));
   canal.subscribe();
 }
 
+let esperaCarga = null;
+function cargarPronto(tabla) {
+  // Un mensaje del chat no cambia las demás pantallas
+  if (tabla === "mensajes" && vista !== "chat" && vista !== "carpeta") return;
+  clearTimeout(esperaCarga);
+  esperaCarga = setTimeout(cargar, 600);
+}
 function cargar() {
   if (vista === "inicio" || vista === "agenda") cargarInicio();
   if (vista === "vendors" || vista === "vendor") cargarVendors();
@@ -2220,12 +2229,10 @@ async function cargarCarpeta() {
   if (miTurno !== turno) return;
   if (!c || c.mudado) { mostrar("carpetas"); return cargar(); }
   actual = c;
-  await pedirVendores();
+  const [tareas, materiales, rf] = await Promise.all([pedirTareas(id), pedirMateriales(id),
+    db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", id).order("creado", { ascending: false }), pedirVendores()]);
   pintarRecord(c);
-  const tareas = await pedirTareas(id);
-  const materiales = await pedirMateriales(id);
-  const fotos = revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", id)
-    .order("creado", { ascending: false })).filter(m => m.foto);
+  const fotos = revisar(rf).filter(m => m.foto);
   await enlazar(fotos);
   if (miTurno !== turno) return;
 
@@ -2875,10 +2882,11 @@ const vacio = texto => elemento("div", texto, "meta");
 
 async function cargarInicio() {
   const miTurno = ++turnoInicio;
-  const carpetas = revisar(await db.from("carpetas").select("*")).filter(c => !c.mudado);
-  const tareas = revisar(await db.from("tareas").select("*"));
-  const otros = (await db.from("trabajos").select("*")).data || [];
-  await pedirVendores();
+  const [rc, rt, ro] = await Promise.all([db.from("carpetas").select("*"), db.from("tareas").select("*"),
+    db.from("trabajos").select("*"), pedirVendores()]);
+  const carpetas = revisar(rc).filter(c => !c.mudado);
+  const tareas = revisar(rt);
+  const otros = ro.data || [];
   if (miTurno !== turnoInicio) return;
   const porId = new Map(carpetas.map(c => [c.id, c]));
   eventos = [
@@ -3321,10 +3329,11 @@ function filaInspeccion(e) {
 let vendorActual = null, turnoVendors = 0;
 async function cargarVendors() {
   const miTurno = ++turnoVendors;
-  await pedirVendores();
-  const tareas = revisar(await db.from("tareas").select("*"));
-  const carpetas = revisar(await db.from("carpetas").select("*"));
-  const otros = (await db.from("trabajos").select("*")).data || [];
+  const [rt, rc, ro] = await Promise.all([db.from("tareas").select("*"), db.from("carpetas").select("*"),
+    db.from("trabajos").select("*"), pedirVendores()]);
+  const tareas = revisar(rt);
+  const carpetas = revisar(rc);
+  const otros = ro.data || [];
   if (miTurno !== turnoVendors) return;
   const suyas = v => tareas.filter(t => t.encargado === v.nombre && tipo(t) !== "make ready");
   $("listaVendors").replaceChildren(...vendores.map(v => {
@@ -3477,7 +3486,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && mi
 setInterval(() => { if (!document.hidden && miId) revisarPregunta(); }, 60000);
 
 // Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
-const VERSION = 32; // número interno para actualizar; el que se ve es v.1.0.11
+const VERSION = 33; // número interno para actualizar; el que se ve es v.1.0.12
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
