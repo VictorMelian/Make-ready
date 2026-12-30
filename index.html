@@ -126,6 +126,8 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .leyenda{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;font-size:10px;color:var(--suave)}
 .leyenda i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
 #formAppliance{z-index:12}
+#senal{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:13;background:#111c;color:#fff;font-size:12px;padding:5px 12px;border-radius:14px;white-space:nowrap;pointer-events:none}
+.evento.trabajo>div.editable{cursor:pointer}
 .vistas button{flex:1}
 .verHecho{display:flex;align-items:center;gap:10px;margin:10px 0;font-weight:600}
 .verHecho input{width:24px;height:24px;margin:0;flex:none}
@@ -235,7 +237,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.12</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.13</small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -334,6 +336,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
   <button id="irDocumentos" class="fila"><span class="icono">🗂</span><span class="nombre">Documentos</span><span class="flecha">›</span></button>
   <div id="soloAdmin" hidden>
     <button id="irEquipo" class="fila"><span class="icono">👥</span><span class="nombre">Equipo</span><span class="flecha">›</span></button>
+    <button id="irRespaldo" class="fila"><span class="icono">🛟</span><span class="nombre">Respaldo</span><span class="flecha">›</span></button>
     <button id="irEspacio" class="fila"><span class="icono">💾</span><span class="nombre">Almacenamiento</span><span class="flecha">›</span></button>
   </div>
   <button id="btnSalir" class="peligro">Sign out</button>
@@ -608,6 +611,21 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
   </div>
 </div>
 
+<div id="respaldo" class="flota" hidden>
+  <div class="panel">
+    <h2 class="sin">🛟 Respaldo</h2>
+    <p class="meta">Guarda una copia de los datos en tu teléfono o tablet. Las fotos y los PDF no van dentro del archivo.</p>
+    <button id="crearRespaldo">Crear respaldo</button>
+    <button id="guardarArchivo" hidden>📤 Guardar archivo</button>
+    <button id="subirRespaldo" class="gris">Subir respaldo</button>
+    <input id="archivoRespaldo" type="file" accept=".json,application/json" hidden>
+    <div id="estadoRespaldo" class="meta"></div>
+    <button id="cerrarRespaldo" class="gris">Cerrar</button>
+  </div>
+</div>
+
+<div id="senal" hidden></div>
+
 <div id="delDia" hidden>
   <div class="panel">
     <h2 class="sin" id="tituloDia"></h2>
@@ -625,7 +643,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 
 <div id="formTrabajo" class="flota" hidden>
   <div class="panel">
-    <h2 class="sin">Nuevo schedule</h2>
+    <h2 class="sin" id="tituloTrabajo">Nuevo schedule</h2>
     <select id="claseTrabajo" aria-label="Qué agregar"><option value="trabajo">Trabajo</option><option value="movein">Move in</option></select>
     <div id="camposMove" hidden>
       <div class="dos">
@@ -889,6 +907,16 @@ PATRONES.push([/^(\d+) más$/, "$1 more"]);
 
 Object.assign(INGLES, { "Semana": "Week", "Mes": "Month", "Ver lo realizado": "Show completed", "Nada pendiente.": "Nothing pending." });
 
+Object.assign(INGLES, { "Editar tarea": "Edit task", "Respaldo": "Backup", "🛟 Respaldo": "🛟 Backup", "Crear respaldo": "Create backup", "Subir respaldo": "Upload backup", "📤 Guardar archivo": "📤 Save file",
+  "Guarda una copia de los datos en tu teléfono o tablet. Las fotos y los PDF no van dentro del archivo.": "Save a copy of the data on your phone or tablet. Photos and PDFs are not inside the file.",
+  "Creando respaldo…": "Creating backup…", "Subiendo respaldo…": "Uploading backup…", "Respaldo listo": "Backup ready", "Registros recuperados": "Records recovered",
+  "apartamentos": "apartments", "trabajos": "jobs", "Necesitas señal para crear o subir un respaldo.": "You need signal to create or upload a backup.",
+  "Ese archivo no es un respaldo de esta app.": "That file is not a backup from this app.", "Sin señal. Esto se puede hacer cuando vuelva la señal.": "No signal. You can do this when the signal is back.",
+  "Hay cambios sin enviar que se perderán. ¿Salir de todos modos?": "Unsent changes will be lost. Sign out anyway?" });
+PATRONES.push([/^Sin señal · Por enviar: (\d+)$/, "No signal · To send: $1"], [/^Sin señal · Viendo lo guardado$/, "No signal · Showing saved data"], [/^Por enviar: (\d+)$/, "To send: $1"],
+  [/^¿Subir el respaldo del (.*)\? Se recupera lo que falte.*$/, "Upload the backup from $1? Anything missing comes back, even items deleted later. Nothing you have now is deleted or changed."],
+  [/^No se pudo enviar un cambio: (.*)$/, "A change couldn't be sent: $1"]);
+
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
   const [, antes, t, despues] = String(texto).match(/^(\s*)([\s\S]*?)(\s*)$/);
@@ -939,7 +967,7 @@ if (IDIOMA === "en") {
 
 
 function revisar({ data, error }) {
-  if (error) { alert(error.message); throw error; }
+  if (error) { alert(sinRed(error.message) ? "Sin señal. Esto se puede hacer cuando vuelva la señal." : error.message); throw error; }
   return data;
 }
 function elemento(tipo, texto, clase) {
@@ -1269,8 +1297,13 @@ $("btnPerfil").onclick = async () => {
 };
 $("btnSalir").onclick = async () => {
   if (!confirm("¿Cerrar tu sesión en este teléfono?")) return;
+  await enviarCola();
+  if (leerCola().length && !confirm("Hay cambios sin enviar que se perderán. ¿Salir de todos modos?")) return;
   try { await quitarSuscripcion(); } catch (e) {}
   await db.auth.signOut();
+  localStorage.removeItem("cola");
+  localStorage.removeItem("yo");
+  try { await caches.delete(CACHE_DATOS); } catch (e) {}
   location.reload();
 };
 
@@ -1669,6 +1702,10 @@ function filaTrabajo(e) {
   const llamar = !e.hecho && enlaceLlamar(e.vendor);
   if (llamar) centro.append(llamar);
   if (!e.unidad) centro.append(botonAsignar(e));
+  if (!e.hecho && puedoAgendar()) {
+    centro.classList.add("editable");
+    centro.onclick = x => { if (!x.target.closest("a,button")) abrirTrabajo(e); };
+  }
   fila.append(centro);
   if (!e.hecho) fila.append(hecho);
   if (puedoAgendar()) fila.append(borrar);
@@ -1690,12 +1727,17 @@ function pintarVendorsTrabajo(elegido) {
     new Option("➕ Nuevo vendor", "+"));
   $("vendorTrabajo").value = elegido || "";
 }
-$("btnNuevoTrabajo").onclick = async () => {
+let trabajoEditado = null;
+$("btnNuevoTrabajo").onclick = () => abrirTrabajo(null);
+async function abrirTrabajo(editar) {
+  trabajoEditado = editar;
+  $("tituloTrabajo").textContent = editar ? "Editar tarea" : "Nuevo schedule";
+  $("claseTrabajo").hidden = !!editar;
   for (const id of ["tipoTrabajo", "notaTrabajo"]) $(id).value = "";
   $("claseTrabajo").value = "trabajo";
   claseForm();
   $("fechaTrabajo").value = "";
-  $("fechaTrabajo").min = hoy();
+  $("fechaTrabajo").min = editar && editar.fecha < hoy() ? editar.fecha : hoy();
   pintarVendorsTrabajo("");
   tiposGuardados = TRABAJOS_COMUNES;
   pintarSugerencias();
@@ -1704,13 +1746,28 @@ $("btnNuevoTrabajo").onclick = async () => {
   $("formTrabajo").hidden = false;
   await pedirUnidades();
   llenarEdificios($("trabEdificio"), $("trabUnidad"));
+  if (editar) {
+    const u = unidades.find(x => x.nombre === editar.unidad);
+    if (u) {
+      $("trabEdificio").value = u.edificio;
+      llenarUnidades($("trabEdificio"), $("trabUnidad"));
+      $("trabUnidad").value = u.nombre;
+    }
+    $("tipoTrabajo").value = editar.trabajo;
+    $("fechaTrabajo").value = editar.fecha;
+    $("notaTrabajo").value = editar.nota || "";
+  }
   // Sugerencias: las de siempre más todo lo que se ha escrito antes
   const tipos = (await db.from("tipos_trabajo").select("*")).data || [];
   if (tipos.length) tiposGuardados = tipos.map(t => t.nombre).sort();
   pintarSugerencias();
   await pedirVendores();
-  pintarVendorsTrabajo($("vendorTrabajo").value);
-};
+  pintarVendorsTrabajo($("vendorTrabajo").value || editar?.vendor);
+  if (editar?.vendor && !vendores.some(v => v.nombre === editar.vendor)) {
+    $("vendorTrabajo").append(new Option(editar.vendor, editar.vendor));
+    $("vendorTrabajo").value = editar.vendor;
+  }
+}
 function claseForm() {
   const move = $("claseTrabajo").value === "movein";
   $("camposMove").hidden = !move;
@@ -1750,13 +1807,16 @@ $("guardarTrabajo").onclick = async () => {
   if (!unidad) return alert("Elige el edificio y la unidad.");
   if (!fecha) return alert("Elige el día.");
   if (!trabajo) return alert("Escribe el tipo de trabajo.");
-  if (fecha < hoy()) return alert("Ese día ya pasó.");
+  // Al editar, la fecha que ya tenía se puede dejar igual
+  const cambiaDia = !trabajoEditado || fecha !== trabajoEditado.fecha;
+  if (cambiaDia && fecha < hoy()) return alert("Ese día ya pasó.");
   const d = aFecha(fecha).getDay();
   if (d === 0) return alert("Los domingos no se trabaja.");
-  if (d === 6 && !/pintura|paint|limpieza|clean|trash/i.test(trabajo)) return alert("El sábado solo pintura, limpieza o trash out.");
+  if (cambiaDia && d === 6 && !/pintura|paint|limpieza|clean|trash/i.test(trabajo)) return alert("El sábado solo pintura, limpieza o trash out.");
   $("guardarTrabajo").disabled = true;
   try {
-    revisar(await db.from("trabajos").insert({ unidad, fecha, trabajo, vendor: $("vendorTrabajo").value, nota: $("notaTrabajo").value.trim() }));
+    const datos = { unidad, fecha, trabajo, vendor: $("vendorTrabajo").value, nota: $("notaTrabajo").value.trim() };
+    revisar(await (trabajoEditado ? db.from("trabajos").update(datos).eq("id", trabajoEditado.id) : db.from("trabajos").insert(datos)));
     $("formTrabajo").hidden = true;
     cargar();
   } finally {
@@ -1874,16 +1934,22 @@ function llenarUnidades(edificio, unidad, ocupadas = new Set()) {
 }
 
 async function iniciar() {
-  const { data } = await db.auth.getSession();
-  if (!data.session) return mostrar("entrar");
-  const yo = revisar(await db.from("miembros").select("*").eq("id", data.session.user.id));
-  if (!yo.length) return mostrar("unirse");
+  const { data, error } = await db.auth.getSession();
+  // Sin señal se entra con la última persona que usó el teléfono
+  const guardado = !data.session && (error || !navigator.onLine) ? localStorage.getItem("yo") : null;
+  if (!data.session && !guardado) return mostrar("entrar");
+  const usuario = data.session ? data.session.user.id : guardado;
+  rapido = true;
+  const yo = revisar(await db.from("miembros").select("*").eq("id", usuario));
+  if (!yo.length) { rapido = false; return mostrar("unirse"); }
   if (yo[0].activo === false) {
+    rapido = false;
     alert("El admin quitó tu acceso a la app.");
     await db.auth.signOut();
     return mostrar("entrar");
   }
-  miId = data.session.user.id;
+  miId = usuario;
+  localStorage.setItem("yo", usuario);
   soyJefe = !!yo[0].jefe;
   yoSoy = yo[0];
   aplicarPermiso();
@@ -1892,9 +1958,13 @@ async function iniciar() {
   $("soloAdmin").hidden = !soyJefe;
   limpiarFotosViejas().catch(() => {});
   mostrar("inicio");
-  cargarPropiedad();
-  cargar();
-  revisarPregunta();
+  Promise.all([cargarPropiedad(), cargarInicio()]).catch(() => {}).finally(async () => {
+    rapido = false;
+    await enviarCola();
+    releerPermiso();
+    cargar();
+    revisarPregunta();
+  });
   if (avisosActivos()) guardarSuscripcion().catch(() => {});
   const canal = db.channel("equipo")
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "mensajes" }, p => {
@@ -3486,7 +3556,224 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && mi
 setInterval(() => { if (!document.hidden && miId) revisarPregunta(); }, 60000);
 
 // Si en GitHub hay una versión más nueva que la guardada en el teléfono, la carga
-const VERSION = 33; // número interno para actualizar; el que se ve es v.1.0.12
+// ---------- Señal débil: datos guardados en el teléfono y cambios que se envían después ----------
+const CACHE_DATOS = "datos-v1";
+const CON_COLA = ["trabajos", "tareas", "materiales", "compras", "appliances", "mensajes"];
+let rapido = false, enviandoCola = false;
+
+const leerCola = () => { try { return JSON.parse(localStorage.getItem("cola")) || []; } catch (e) { return []; } };
+function guardarCola(cola) { localStorage.setItem("cola", JSON.stringify(cola)); pintarSenal(); }
+const sinRed = m => /failed to fetch|load failed|networkerror|network request|aborted|fetch failed/i.test(m || "");
+
+function pintarSenal() {
+  const n = leerCola().length, fuera = !navigator.onLine;
+  $("senal").hidden = !n && !fuera;
+  $("senal").textContent = tr(fuera ? (n ? "📶 Sin señal · Por enviar: " + n : "📶 Sin señal · Viendo lo guardado") : "📤 Por enviar: " + n);
+}
+
+async function leerGuardado(clave) {
+  try { return await (await caches.open(CACHE_DATOS)).match(clave); } catch (e) {}
+}
+async function guardarLeido(clave, respuesta) {
+  try { await (await caches.open(CACHE_DATOS)).put(clave, respuesta); } catch (e) {}
+}
+const respuestaJson = (datos, status = 200) => new Response(JSON.stringify(datos), { status, headers: { "Content-Type": "application/json" } });
+
+// La base de datos entrega máximo 1000 filas por consulta: aquí se piden las demás
+async function pedirCompleto(url, init) {
+  const r = await fetch(url, init);
+  if (!r.ok || url.searchParams?.has("limit") || /[?&]limit=/.test(url)) return r;
+  const datos = await r.clone().json().catch(() => null);
+  if (!Array.isArray(datos) || datos.length < 1000) return r;
+  for (let desde = 1000; ; desde += 1000) {
+    const otra = await fetch(url + (url.includes("?") ? "&" : "?") + "offset=" + desde + "&limit=1000", init);
+    if (!otra.ok) return otra;
+    const mas = await otra.json();
+    datos.push(...mas);
+    if (mas.length < 1000) return respuestaJson(datos);
+  }
+}
+
+// Lo que todavía no se ha enviado también se ve en la pantalla
+async function conPendientes(url, respuesta) {
+  const u = new URL(url), tabla = u.pathname.split("/").pop();
+  const cola = leerCola().filter(o => o.tabla === tabla);
+  if (!cola.length || !respuesta.ok) return respuesta;
+  let filas = await respuesta.clone().json().catch(() => null);
+  if (!Array.isArray(filas)) return respuesta;
+  const filtros = [...u.searchParams].filter(([k]) => !["select", "order", "limit", "offset", "or", "columns"].includes(k));
+  const cumple = f => filtros.every(([k, v]) => v.startsWith("eq.") ? String(f[k]) === v.slice(3) : v === "is.null" ? f[k] == null : true);
+  for (const o of cola) {
+    if (o.metodo === "POST") for (const f of o.filas) {
+      if (!cumple(f)) continue;
+      if (/desc/.test(u.searchParams.get("order") || "")) filas.unshift(f); else filas.push(f);
+    }
+    else if (o.metodo === "DELETE") filas = filas.filter(f => f.id !== o.id);
+    else filas = filas.map(f => f.id === o.id ? { ...f, ...o.vista } : f);
+  }
+  return respuestaJson(filas);
+}
+
+async function leer(clave, url, init) {
+  const guardado = await leerGuardado(clave);
+  const deLaRed = async senal => {
+    const r = await pedirCompleto(url, senal ? { ...init, signal: senal } : init);
+    if (r.ok) await guardarLeido(clave, r.clone());
+    return r;
+  };
+  if (guardado && (rapido || !navigator.onLine)) {
+    if (navigator.onLine) deLaRed().catch(() => {});
+    return guardado;
+  }
+  if (!guardado) return deLaRed();
+  const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 6000);
+  try {
+    const r = await deLaRed(corte.signal);
+    return r.status >= 500 ? guardado : r;
+  } catch (e) {
+    return guardado;
+  } finally {
+    clearTimeout(reloj);
+  }
+}
+
+// Guarda un cambio para enviarlo después y responde como si ya se hubiera hecho
+function anotar(tabla, url, init) {
+  const metodo = init.method, cola = leerCola(), ahora = new Date().toISOString();
+  const headers = Object.fromEntries(new Headers(init.headers));
+  delete headers.authorization;
+  const cuerpo = init.body ? JSON.parse(init.body) : null;
+  const marcas = d => ({ ...d, ...("hecho" in d ? { hecho_en: d.hecho ? ahora : null } : {}), ...("hecha" in d ? { hecha_en: d.hecha ? ahora : null } : {}) });
+  if (metodo === "POST") {
+    const filas = [].concat(cuerpo).map((d, i) => ({
+      id: -(Date.now() + i), creado: ahora, creado_nombre: yoSoy?.nombre, comprado: false, hecho: false, hecha: false,
+      ...(tabla === "mensajes" ? { autor: miId, carpeta_id: null, foto: null, miembros: { nombre: yoSoy?.nombre } } : {}), ...d }));
+    cola.push({ tabla, metodo, url, headers, cuerpo: init.body, filas });
+    guardarCola(cola);
+    return /return=representation/.test(headers.prefer || "") ? respuestaJson(filas, 201) : new Response(null, { status: 201 });
+  }
+  const id = Number(new URL(url).searchParams.get("id")?.match(/^eq\.(-?\d+)$/)?.[1]);
+  if (!id) return null;
+  if (id < 0) {
+    // Cambio sobre algo que todavía no se ha enviado
+    for (const o of cola.filter(o => o.metodo === "POST" && o.tabla === tabla)) {
+      const i = o.filas.findIndex(f => f.id === id);
+      if (i < 0) continue;
+      const lista = [].concat(JSON.parse(o.cuerpo));
+      if (metodo === "DELETE") { o.filas.splice(i, 1); lista.splice(i, 1); }
+      else { Object.assign(o.filas[i], marcas(cuerpo)); Object.assign(lista[i], cuerpo); }
+      o.cuerpo = JSON.stringify(Array.isArray(JSON.parse(o.cuerpo)) ? lista : lista[0]);
+    }
+    guardarCola(cola.filter(o => o.metodo !== "POST" || o.filas.length));
+  } else {
+    cola.push({ tabla, metodo, url, headers, cuerpo: init.body, id, vista: cuerpo ? marcas(cuerpo) : null });
+    guardarCola(cola);
+  }
+  return new Response(null, { status: 204 });
+}
+
+async function enviarCola() {
+  if (enviandoCola || !navigator.onLine || !leerCola().length) return;
+  enviandoCola = true;
+  const errores = [];
+  let enviados = 0;
+  try {
+    const { data } = await db.auth.getSession();
+    if (!data.session) return;
+    while (leerCola().length) {
+      const o = leerCola()[0];
+      const r = await fetch(o.url, { method: o.metodo, body: o.cuerpo || undefined,
+        headers: { ...o.headers, apikey: LLAVE_PUBLICA, authorization: "Bearer " + data.session.access_token } });
+      if (r.status === 401 || r.status >= 500) break;
+      if (!r.ok) errores.push((await r.json().catch(() => ({}))).message || r.status);
+      else enviados++;
+      guardarCola(leerCola().slice(1));
+    }
+  } catch (e) {
+  } finally {
+    enviandoCola = false;
+    pintarSenal();
+  }
+  if (errores.length) alert("No se pudo enviar un cambio: " + errores[0]);
+  if (enviados || errores.length) cargar();
+}
+
+async function redFetch(entrada, init = {}) {
+  const url = String(entrada.url || entrada), metodo = (init.method || "GET").toUpperCase();
+  if (!url.includes("/rest/v1/")) return fetch(entrada, init);
+  const u = new URL(url), tabla = u.pathname.split("/").pop();
+  if (u.pathname.includes("/rpc/")) {
+    if (tabla !== "nombre_propiedad") return fetch(entrada, init);
+    return leer(url, url, init);
+  }
+  if (metodo === "GET") return conPendientes(url, await leer(url, url, init));
+  if (!CON_COLA.includes(tabla)) return fetch(entrada, init);
+  // Los cambios van en orden: primero los que estaban esperando
+  if (leerCola().length) await enviarCola();
+  if (navigator.onLine && !leerCola().length) {
+    try { return await fetch(entrada, init); } catch (e) {}
+  }
+  return anotar(tabla, url, init) || fetch(entrada, init);
+}
+
+addEventListener("online", () => { pintarSenal(); enviarCola(); cargar(); });
+addEventListener("offline", pintarSenal);
+setInterval(enviarCola, 30000);
+
+// ---------- Respaldo ----------
+const TABLAS_RESPALDO = ["vendores", "tipos_trabajo", "carpetas", "tareas", "materiales", "trabajos", "appliances", "compras", "documentos", "mensajes"];
+let archivoRespaldo = null;
+$("irRespaldo").onclick = () => {
+  archivoRespaldo = null;
+  $("guardarArchivo").hidden = true;
+  $("estadoRespaldo").textContent = "";
+  $("respaldo").hidden = false;
+};
+$("cerrarRespaldo").onclick = () => { $("respaldo").hidden = true; };
+$("crearRespaldo").onclick = async () => {
+  await enviarCola();
+  if (!navigator.onLine || leerCola().length) return alert("Necesitas señal para crear o subir un respaldo.");
+  $("crearRespaldo").disabled = true;
+  $("guardarArchivo").hidden = true;
+  $("estadoRespaldo").textContent = tr("Creando respaldo…");
+  try {
+    await caches.delete(CACHE_DATOS);
+    const tablas = {};
+    for (const t of TABLAS_RESPALDO) tablas[t] = revisar(await db.from(t).select("*"));
+    const nombre = "Respaldo " + (propiedad || "Maintenance") + " " + hoy() + ".json";
+    archivoRespaldo = new File([JSON.stringify({ respaldo: 1, propiedad, fecha: new Date().toISOString(), tablas })], nombre, { type: "application/json" });
+    $("estadoRespaldo").textContent = tr("Respaldo listo") + ": " + tablas.carpetas.length + " " + tr("apartamentos") + " · " +
+      tablas.trabajos.length + " " + tr("trabajos") + " · " + tablas.appliances.length + " appliances";
+    $("guardarArchivo").hidden = false;
+  } catch (e) {
+    $("estadoRespaldo").textContent = "";
+  } finally {
+    $("crearRespaldo").disabled = false;
+  }
+};
+// Se guarda con un segundo toque: el iPhone solo deja compartir justo después de tocar
+$("guardarArchivo").onclick = () => compartir(archivoRespaldo);
+$("subirRespaldo").onclick = () => $("archivoRespaldo").click();
+$("archivoRespaldo").onchange = async () => {
+  const archivo = $("archivoRespaldo").files[0];
+  $("archivoRespaldo").value = "";
+  if (!archivo) return;
+  let datos;
+  try { datos = JSON.parse(await archivo.text()); } catch (e) {}
+  if (datos?.respaldo !== 1 || !datos.tablas) return alert("Ese archivo no es un respaldo de esta app.");
+  if (!navigator.onLine) return alert("Necesitas señal para crear o subir un respaldo.");
+  const dia = new Date(datos.fecha).toLocaleDateString("en-US");
+  if (!confirm("¿Subir el respaldo del " + dia + "? Se recupera lo que falte, incluso lo que se haya eliminado después. No borra ni cambia lo que hay ahora.")) return;
+  $("estadoRespaldo").textContent = tr("Subiendo respaldo…");
+  const r = await db.rpc("restaurar_respaldo", { p: datos.tablas });
+  $("estadoRespaldo").textContent = "";
+  if (r.error) return alert(r.error.message);
+  $("estadoRespaldo").textContent = tr("Registros recuperados") + ": " + r.data;
+  await caches.delete(CACHE_DATOS);
+  cargar();
+};
+
+const VERSION = 34; // número interno para actualizar; el que se ve es v.1.0.13
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
@@ -3496,7 +3783,9 @@ async function revisarVersion() {
 }
 revisarVersion();
 
-db = supabase.createClient(URL_PROYECTO, LLAVE_PUBLICA);
+db = supabase.createClient(URL_PROYECTO, LLAVE_PUBLICA, { global: { fetch: redFetch } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+pintarSenal();
 iniciar();
 </script>
 </body>
