@@ -126,9 +126,8 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .leyenda{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;font-size:10px;color:var(--suave)}
 .leyenda i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
 #formAppliance{z-index:12}
-#resumenPlan{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:600}
-#resumenPlan>div{flex:1}
-#resumenPlan button{width:auto;margin:0;padding:6px 10px}
+input:disabled,select:disabled{background:#8883;color:var(--suave);-webkit-text-fill-color:var(--suave);opacity:1}
+#datos{color:var(--suave)}
 #senal{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:13;background:#111c;color:#fff;font-size:12px;padding:5px 12px;border-radius:14px;white-space:nowrap;pointer-events:none}
 .evento.trabajo>div.editable{cursor:pointer}
 .vistas button{flex:1}
@@ -240,7 +239,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.14</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.15</small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -299,15 +298,13 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
       <select id="edificio" aria-label="Edificio"></select>
       <select id="nuevaCarpeta" aria-label="Unidad"></select>
     </div>
-    <div id="resumenPlan" hidden><div id="textoPlan" data-no-tr></div><button id="cambiarPlan" class="gris">✏️ Cambiar</button></div>
-    <div id="datosPlan">
     <input id="floorPlan" placeholder="Floor plan">
     <div class="dos">
-      <select id="cuartos" aria-label="Bedrooms"><option value="">Bedrooms</option><option>1</option><option>2</option><option>3</option></select>
-      <select id="banos" aria-label="Bathrooms"><option value="">Bathrooms</option><option>1</option><option>2</option><option>2.5</option><option>3</option></select>
+      <select id="cuartos" aria-label="Bedrooms"><option value="">Bedrooms</option><option value="1">1 bed</option><option value="2">2 bed</option><option value="3">3 bed</option></select>
+      <select id="banos" aria-label="Bathrooms"><option value="">Bathrooms</option><option value="1">1 bath</option><option value="2">2 bath</option><option value="2.5">2.5 bath</option><option value="3">3 bath</option></select>
     </div>
-    <select id="piso" aria-label="Floor"><option value="">Floor</option><option>1</option><option>2</option><option>3</option><option>Townhouse</option></select>
-    </div>
+    <select id="piso" aria-label="Floor"><option value="">Floor</option><option value="1">Floor 1</option><option value="2">Floor 2</option><option value="3">Floor 3</option><option value="Townhouse">Townhouse</option></select>
+    <button id="corregirPlan" class="gris" hidden>✏️ Corregir</button>
     <button id="btnCarpeta">Crear</button>
   </div>
   <div class="panel" id="panelHechos" hidden>
@@ -924,7 +921,7 @@ PATRONES.push([/^Sin señal · Por enviar: (\d+)$/, "No signal · To send: $1"],
   [/^¿Subir el respaldo del (.*)\? Se recupera lo que falte.*$/, "Upload the backup from $1? Anything missing comes back, even items deleted later. Nothing you have now is deleted or changed."],
   [/^No se pudo enviar un cambio: (.*)$/, "A change couldn't be sent: $1"]);
 
-Object.assign(INGLES, { "✏️ Cambiar": "✏️ Change", "Sin trabajos todavía.": "No jobs yet." });
+Object.assign(INGLES, { "✏️ Corregir": "✏️ Fix", "Sin trabajos todavía.": "No jobs yet." });
 
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
@@ -1931,6 +1928,7 @@ async function pedirUnidades() {
 }
 // Floor plan según cuartos y baños (los 208 y los townhouse vienen fijos en la base)
 const PLANOS = { "1/1": "Hunter", "2/1": "Pine", "2/2": "Jade", "3/2": "Mint" };
+const EDIFICIOS_TOWNHOUSE = ["205", "209", "213", "217", "221"];
 const CAMPOS_PLANO = [["floorPlan", "floor_plan"], ["cuartos", "cuartos"], ["banos", "banos"], ["piso", "piso"]];
 async function planoDe(unidad, carpeta) {
   await pedirUnidades();
@@ -3499,8 +3497,7 @@ $("btnAgregar").onclick = async () => {
   await pedirUnidades();
   llenarEdificios($("edificio"), $("nuevaCarpeta"));
   for (const [id] of CAMPOS_PLANO) $(id).value = "";
-  $("datosPlan").hidden = false;
-  $("resumenPlan").hidden = true;
+  liberarPlano();
 };
 $("edificio").onchange = () => llenarUnidades($("edificio"), $("nuevaCarpeta"),
   new Set(ultimos.filter(c => !c.mudado).map(c => c.nombre)));
@@ -3509,12 +3506,24 @@ $("nuevaCarpeta").onchange = async () => {
   const nombre = $("nuevaCarpeta").value;
   const plano = nombre ? await planoDe(nombre, ultimos.filter(c => c.nombre === nombre).sort((a, b) => a.id - b.id).pop()) : {};
   for (const [id, k] of CAMPOS_PLANO) $(id).value = plano[k] ?? "";
-  const completo = CAMPOS_PLANO.every(([id]) => $(id).value);
-  $("datosPlan").hidden = completo;
-  $("resumenPlan").hidden = !completo;
-  $("textoPlan").textContent = completo ? textoPlano(plano) : "";
+  bloquearPlano();
 };
-$("cambiarPlan").onclick = () => { $("datosPlan").hidden = false; $("resumenPlan").hidden = true; };
+// Lo que ya se sabe de la unidad sale en gris y no se edita; solo se pide lo que falta
+function bloquearPlano() {
+  for (const [id] of CAMPOS_PLANO) $(id).disabled = !!$(id).value;
+  const u = unidades.find(x => x.nombre === $("nuevaCarpeta").value);
+  // El admin puede corregir un dato mal puesto (lo fijo del edificio no cambia)
+  $("corregirPlan").hidden = !(soyJefe && u && !EDIFICIOS_TOWNHOUSE.includes(u.edificio) && u.piso);
+}
+function liberarPlano() {
+  for (const [id] of CAMPOS_PLANO) $(id).disabled = false;
+  $("corregirPlan").hidden = true;
+}
+$("corregirPlan").onclick = () => {
+  const fijo = unidades.find(x => x.nombre === $("nuevaCarpeta").value)?.edificio === "208";
+  liberarPlano();
+  if (fijo) for (const id of ["floorPlan", "cuartos", "banos"]) $(id).disabled = true;
+};
 $("cuartos").onchange = $("banos").onchange = () => {
   const u = unidades.find(x => x.nombre === $("nuevaCarpeta").value);
   const plan = PLANOS[$("cuartos").value + "/" + $("banos").value];
@@ -3526,8 +3535,7 @@ $("btnCarpeta").onclick = async () => {
   if (!nombre || !floor_plan || !cuartos || !banos || !piso) return alert("Llena todos los datos del apartamento.");
   const nuevas = revisar(await db.from("carpetas").insert({ nombre, floor_plan, cuartos, banos, piso }).select("*"));
   for (const id of campos) $(id).value = "";
-  $("datosPlan").hidden = false;
-  $("resumenPlan").hidden = true;
+  liberarPlano();
   unidades = [];
   $("formulario").hidden = true;
   avisar("🏠 Nuevo apartamento agregado: " + nombre);
@@ -3816,7 +3824,7 @@ $("archivoRespaldo").onchange = async () => {
   cargar();
 };
 
-const VERSION = 35; // número interno para actualizar; el que se ve es v.1.0.14
+const VERSION = 36; // número interno para actualizar; el que se ve es v.1.0.15
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
