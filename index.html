@@ -133,6 +133,9 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .leyenda{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;font-size:10px;color:var(--suave)}
 .leyenda i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
 #formAppliance{z-index:12}
+#fichaForm{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+#fichaForm label{font-size:12px;color:var(--suave)}
+#fichaForm[hidden],.datosApto[hidden]{display:none}
 .datosApto{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .datosApto>div{background:var(--fondo);border-radius:12px;padding:8px 12px}
 .datosApto small{display:block;color:var(--suave);font-size:12px}
@@ -263,7 +266,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.17</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.18</small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -589,6 +592,15 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
   <div class="panel">
     <h2 class="sin" id="fichaTitulo" data-no-tr></h2>
     <div id="fichaPlano" class="datosApto"></div>
+    <button id="fichaEditar" class="gris" hidden>✏️ Editar datos</button>
+    <div id="fichaForm" hidden>
+      <label>Floor plan<select id="edFloor"><option value="">—</option><option>Hunter</option><option>Pine</option><option>Jade</option><option>Mint</option><option>Sage</option><option>Emerald</option></select></label>
+      <label>Nivel (piso)<select id="edPiso"><option value="">—</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option>Townhouse</option></select></label>
+      <label>Cuartos<select id="edCuartos"><option value="">—</option><option>1</option><option>2</option><option>3</option></select></label>
+      <label>Baños<select id="edBanos"><option value="">—</option><option>1</option><option>2</option><option>2.5</option><option>3</option></select></label>
+      <button id="edGuardar">Guardar</button>
+      <button id="edCancelar" class="gris">Cancelar</button>
+    </div>
     <div id="fichaEstado" class="meta"></div>
     <h2 class="dia">Trabajo pendiente</h2>
     <div id="fichaPendiente"></div>
@@ -974,6 +986,8 @@ Object.assign(INGLES, { "Trabajo pendiente": "Pending work", "No hay trabajo pen
   "✅ Trabajos realizados": "✅ Completed work", "Trabajos realizados": "Completed work", "Sin trabajos realizados todavía.": "No completed work yet.",
   "✅ Terminar": "✅ Done", "Terminar": "Done", "📷 Seguir tomando": "📷 Keep taking photos", "Guardar fotos": "Save photos", "📷 Tomar foto": "📷 Take photo", "Fotos": "Photos", "Nivel (piso)": "Floor", "Guardando… faltan": "Saving… left:", "No se pudo abrir la cámara aquí. Usa la del teléfono.": "Could not open the camera here. Use the phone camera.",
   "Hay fotos sin guardar. ¿Descartarlas?": "There are unsaved photos. Discard them?", "Sin señal. Las fotos siguen aquí: guárdalas cuando vuelva la señal.": "No signal. The photos are still here: save them when the signal is back." });
+
+Object.assign(INGLES, { "✏️ Editar datos": "✏️ Edit details", "Editar datos": "Edit details", "Sin señal. Intenta guardar cuando vuelva la señal.": "No signal. Try saving when the signal is back.", "No se pudo guardar. ¿Ya pegaste el SQL 1.0.18?": "Could not save. Did you run the 1.0.18 SQL?" });
 
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
@@ -2210,7 +2224,12 @@ async function abrirFicha(unidad) {
   const plano = await planoDe(unidad, [...carpetas].sort((a, b) => a.id - b.id).pop());
   const abierto = !$("ficha").hidden && $("fichaTitulo").textContent === unidad && !$("fichaHistorial").hidden;
 
+  const editando = !$("ficha").hidden && $("fichaTitulo").textContent === unidad && !$("fichaForm").hidden;
   $("fichaTitulo").textContent = unidad;
+  $("fichaForm").hidden = !editando;
+  $("fichaPlano").hidden = editando;
+  $("fichaEditar").hidden = editando || !soyJefe;
+  $("fichaEditar").onclick = () => editarDatos(unidad, plano);
   $("fichaPlano").replaceChildren(...[["Floor plan", plano.floor_plan], ["Nivel (piso)", plano.piso], ["Cuartos", plano.cuartos], ["Baños", plano.banos]]
     .map(([k, v]) => { const d = elemento("div"); d.append(elemento("small", k), elemento("b", v || "—")); return d; }));
   $("fichaEstado").textContent = actualU ? "Make Ready: " + tr(actualU.estado) + (actualU.mudanza ? " · Move in " + diaDe(actualU.mudanza) : "") : "";
@@ -2272,6 +2291,41 @@ async function abrirFicha(unidad) {
   $("fichaVer").textContent = abierto ? "Ocultar historial" : "📚 Ver historial";
   $("ficha").hidden = false;
 }
+function editarDatos(unidad, plano) {
+  for (const [id, k] of [["edFloor", "floor_plan"], ["edPiso", "piso"], ["edCuartos", "cuartos"], ["edBanos", "banos"]]) {
+    const v = String(plano[k] || "");
+    if (v && ![...$(id).options].some(o => o.value === v)) $(id).append(new Option(v, v));
+    $(id).value = v;
+  }
+  $("edCuartos").onchange = $("edBanos").onchange = () => {
+    const sugerido = PLANOS[$("edCuartos").value + "/" + $("edBanos").value];
+    if (sugerido && !["Sage", "Emerald"].includes($("edFloor").value)) $("edFloor").value = sugerido;
+  };
+  const cerrar = () => {
+    $("fichaForm").hidden = true;
+    $("fichaPlano").hidden = false;
+    $("fichaEditar").hidden = !soyJefe;
+  };
+  $("edCancelar").onclick = cerrar;
+  $("edGuardar").onclick = async () => {
+    if (!navigator.onLine) return alert("Sin señal. Intenta guardar cuando vuelva la señal.");
+    $("edGuardar").disabled = true;
+    try {
+      const { error } = await db.rpc("editar_plano", { p_unidad: unidad, p_floor: $("edFloor").value,
+        p_cuartos: $("edCuartos").value, p_banos: $("edBanos").value, p_piso: $("edPiso").value });
+      if (error) return alert(tr("No se pudo guardar. ¿Ya pegaste el SQL 1.0.18?") + " (" + error.message + ")");
+      unidades = [];
+      cerrar();
+      await abrirFicha(unidad);
+      cargar();
+    } finally {
+      $("edGuardar").disabled = false;
+    }
+  };
+  $("fichaForm").hidden = false;
+  $("fichaPlano").hidden = true;
+  $("fichaEditar").hidden = true;
+}
 $("fichaVer").onclick = () => {
   $("fichaHistorial").hidden = !$("fichaHistorial").hidden;
   $("fichaVer").textContent = $("fichaHistorial").hidden ? "📚 Ver historial" : "Ocultar historial";
@@ -2312,7 +2366,7 @@ function botonAsignar(t) {
   b.onclick = ev => { ev.stopPropagation(); asignarUnidad(t); };
   return b;
 }
-$("cerrarFicha").onclick = () => { $("ficha").hidden = true; };
+$("cerrarFicha").onclick = () => { $("ficha").hidden = true; $("fichaForm").hidden = true; };
 // Al escribir una unidad completa en el buscador se abre su ficha
 async function buscarUnidad() {
   const texto = $("buscar").value.replace(/\s/g, "").toUpperCase();
@@ -4064,7 +4118,7 @@ $("archivoRespaldo").onchange = async () => {
   cargar();
 };
 
-const VERSION = 38; // número interno para actualizar; el que se ve es v.1.0.17
+const VERSION = 39; // número interno para actualizar; el que se ve es v.1.0.18
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
