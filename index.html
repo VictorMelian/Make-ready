@@ -78,6 +78,13 @@ button:disabled{opacity:.4}
 .cuenta{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
 .cuenta span{font-size:13px;font-weight:700;border-radius:10px;padding:5px 10px;color:#fff}
 .rojo-c{background:#d70015}.verde-c{background:#1a9e55}
+.fila.movein{padding-left:12px;border-left-width:6px}
+.fila.mv-verde{border-left-color:#1a9e55}.fila.mv-amarillo{border-left-color:#f5b700}.fila.mv-rojo{border-left-color:#d70015}
+.movein .arriba{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.movein .arriba b{font-size:18px}
+.movein .cuando{margin-left:auto;font-weight:700;font-size:14px}
+.movein .cuenta{margin:6px 0 0;gap:4px 14px}
+.movein .cuenta span.dias{color:var(--suave);padding:0;font-weight:600}
 .fechas{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12px;flex:none;width:118px}
 .fechas button{width:100%;padding:6px 4px;margin:0;font-size:12px;background:var(--fondo);color:var(--texto);border:1px solid var(--borde)}
 .tarea .fechas div{flex:none;text-align:right}
@@ -239,7 +246,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.15</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.16</small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -307,12 +314,13 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <button id="corregirPlan" class="gris" hidden>✏️ Corregir</button>
     <button id="btnCarpeta">Crear</button>
   </div>
+  <h2 class="dia">🚚 Move in</h2>
+  <div id="lista"></div>
   <div class="panel" id="panelHechos" hidden>
     <h2 class="dia sin">✅ Trabajos completados</h2>
     <div id="hechos"></div>
     <button id="verHechos" class="gris" hidden>Ver todos</button>
   </div>
-  <div id="lista"></div>
 </section>
 
 <section id="historial" hidden>
@@ -922,6 +930,8 @@ PATRONES.push([/^Sin señal · Por enviar: (\d+)$/, "No signal · To send: $1"],
   [/^No se pudo enviar un cambio: (.*)$/, "A change couldn't be sent: $1"]);
 
 Object.assign(INGLES, { "✏️ Corregir": "✏️ Fix", "Sin trabajos todavía.": "No jobs yet." });
+
+Object.assign(INGLES, { "Inspección: hecha": "Inspection: done", "🚚 Move in": "🚚 Move in" });
 
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
@@ -2028,15 +2038,24 @@ function cuentas(c) {
 
 async function cargarCarpetas() {
   const datos = revisar(await db.from("carpetas").select("*").order("nombre")).filter(c => !c.mudado);
-  datos.sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { numeric: true, sensitivity: "base" }));
+  // Primero el move in más cercano; sin fecha al final
+  datos.sort((a, b) => (a.mudanza || "9999").localeCompare(b.mudanza || "9999") ||
+    a.nombre.localeCompare(b.nombre, "es", { numeric: true, sensitivity: "base" }));
   $("lista").replaceChildren(...datos.map(c => {
-    const b = elemento("button", "", "fila");
+    const b = elemento("button", "", "fila movein" + (c.mudanza ? " " + colorMudanza(c.mudanza) : ""));
     b.dataset.nombre = c.nombre.toLowerCase();
     const centro = elemento("div", "", "nombre");
-    const linea = elemento("div", "", "cuenta");
-    linea.append(etiquetaEstado(c.estado), ...cuentas(c));
-    centro.append(elemento("div", c.nombre), linea);
-    b.append(elemento("span", "🏢", "icono"), centro, elemento("span", "›", "flecha"));
+    const arriba = elemento("div", "", "arriba");
+    arriba.append(elemento("b", c.nombre), etiquetaEstado(c.estado),
+      elemento("span", c.mudanza ? "Move in " + corta(c.mudanza) : "Sin fecha de move in", "cuando"));
+    centro.append(arriba);
+    if (c.mudanza) {
+      const dias = elemento("div", "", "cuenta");
+      dias.append(elemento("span", falta("Mudanza", c.mudanza), "dias"),
+        elemento("span", c.insp ? "Inspección: hecha" : falta("Inspección", limiteInspeccion(c.mudanza)), "dias"));
+      centro.append(dias);
+    }
+    b.append(centro, elemento("span", "›", "flecha"));
     b.onclick = () => abrir(c);
     return b;
   }));
@@ -3824,7 +3843,7 @@ $("archivoRespaldo").onchange = async () => {
   cargar();
 };
 
-const VERSION = 36; // número interno para actualizar; el que se ve es v.1.0.15
+const VERSION = 37; // número interno para actualizar; el que se ve es v.1.0.16
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
