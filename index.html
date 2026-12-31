@@ -133,6 +133,23 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .leyenda{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;font-size:10px;color:var(--suave)}
 .leyenda i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
 #formAppliance{z-index:12}
+.datosApto{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.datosApto>div{background:var(--fondo);border-radius:12px;padding:8px 12px}
+.datosApto small{display:block;color:var(--suave);font-size:12px}
+.datosApto b{font-size:17px}
+#visor,#lector{z-index:20!important}
+#camara{position:fixed;inset:0;z-index:25;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#camara[hidden],#camara [hidden]{display:none!important}
+#camaraArriba{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;font-weight:700}
+#camaraSalir{width:44px;margin:0;padding:8px;background:#333;color:#fff;border:0}
+#camaraVideo{flex:1;min-height:0;width:100%;object-fit:contain}
+#camaraVideo.destello{opacity:.2}
+#camaraRevisar{flex:1;min-height:0;overflow-y:auto;padding:0 10px}
+.tomada{position:relative;aspect-ratio:1}
+.tomada img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.tomada button{position:absolute;top:4px;right:4px;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:16px;background:#000a;color:#fff}
+#camaraBotones{padding:8px 16px 14px;text-align:center}
+#camaraTomar{display:block;width:72px;height:72px;margin:0 auto 10px;padding:0;border-radius:36px;background:#fff;border:5px solid #888}
 input:disabled,select:disabled{background:#8883;color:var(--suave);-webkit-text-fill-color:var(--suave);opacity:1}
 #datos{color:var(--suave)}
 #senal{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:13;background:#111c;color:#fff;font-size:12px;padding:5px 12px;border-radius:14px;white-space:nowrap;pointer-events:none}
@@ -246,7 +263,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.16</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.17</small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -570,10 +587,14 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 
 <div id="ficha" class="flota" hidden>
   <div class="panel">
-    <h2 class="sin">Historial <span id="fichaTitulo" data-no-tr></span></h2>
-    <div id="fichaPlano" data-no-tr></div>
-    <div id="fichaCifras" class="meta"></div>
-    <div id="fichaLista"></div>
+    <h2 class="sin" id="fichaTitulo" data-no-tr></h2>
+    <div id="fichaPlano" class="datosApto"></div>
+    <div id="fichaEstado" class="meta"></div>
+    <h2 class="dia">Trabajo pendiente</h2>
+    <div id="fichaPendiente"></div>
+    <button id="fichaAbrir" class="gris" hidden>Abrir apartamento</button>
+    <button id="fichaVer">📚 Ver historial</button>
+    <div id="fichaHistorial" hidden></div>
     <button id="cerrarFicha" class="gris">Cerrar</button>
   </div>
 </div>
@@ -637,6 +658,20 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </div>
 
 <div id="senal" hidden></div>
+
+<div id="camara" hidden>
+  <div id="camaraArriba"><span id="camaraCuenta"></span><button id="camaraSalir">✕</button></div>
+  <video id="camaraVideo" playsinline autoplay muted></video>
+  <div id="camaraRevisar" hidden><div id="camaraFotos" class="cuadricula"></div></div>
+  <div id="camaraBotones">
+    <p id="camaraAviso" hidden></p>
+    <label id="camaraTelefono" class="boton" hidden>📷 Tomar foto<input id="camaraNativa" type="file" accept="image/*" capture="environment" hidden></label>
+    <button id="camaraTomar" aria-label="Tomar foto"></button>
+    <button id="camaraTerminar">✅ Terminar</button>
+    <button id="camaraSeguir" class="gris" hidden>📷 Seguir tomando</button>
+    <button id="camaraGuardar" hidden>Guardar fotos</button>
+  </div>
+</div>
 
 <div id="delDia" hidden>
   <div class="panel">
@@ -932,6 +967,13 @@ PATRONES.push([/^Sin señal · Por enviar: (\d+)$/, "No signal · To send: $1"],
 Object.assign(INGLES, { "✏️ Corregir": "✏️ Fix", "Sin trabajos todavía.": "No jobs yet." });
 
 Object.assign(INGLES, { "Inspección: hecha": "Inspection: done", "🚚 Move in": "🚚 Move in" });
+
+Object.assign(INGLES, { "Trabajo pendiente": "Pending work", "No hay trabajo pendiente.": "No pending work.", "📚 Ver historial": "📚 View history", "Ocultar historial": "Hide history",
+  "🔍 Inspecciones": "🔍 Inspections", "Inspecciones": "Inspections", "Todavía no se ha inspeccionado.": "Not inspected yet.", "🔌 Appliances cambiados": "🔌 Replaced appliances",
+  "No se han cambiado appliances.": "No appliances replaced.", "📁 Archivos de move in": "📁 Move-in files", "Archivos de move in": "Move-in files", "No hay archivos de move in.": "No move-in files.",
+  "✅ Trabajos realizados": "✅ Completed work", "Trabajos realizados": "Completed work", "Sin trabajos realizados todavía.": "No completed work yet.",
+  "✅ Terminar": "✅ Done", "Terminar": "Done", "📷 Seguir tomando": "📷 Keep taking photos", "Guardar fotos": "Save photos", "📷 Tomar foto": "📷 Take photo", "Fotos": "Photos", "Nivel (piso)": "Floor", "Guardando… faltan": "Saving… left:", "No se pudo abrir la cámara aquí. Usa la del teléfono.": "Could not open the camera here. Use the phone camera.",
+  "Hay fotos sin guardar. ¿Descartarlas?": "There are unsaved photos. Discard them?", "Sin señal. Las fotos siguen aquí: guárdalas cuando vuelva la señal.": "No signal. The photos are still here: save them when the signal is back." });
 
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
@@ -2105,7 +2147,7 @@ async function datosRecord(unidad) {
     ...trabajos.map(t => ({ icono: t.hecho ? "✅" : "🗓", titulo: t.trabajo, f: (t.hecho && t.hecho_en) || t.fecha,
       campos: [["Estado", tr(t.hecho ? "Completado" : "Pendiente")], ["Completado", t.hecho ? diaDe(t.hecho_en || t.fecha) : ""], ["Programado", diaDe(t.fecha)], ["Vendor", t.vendor], ["Descripción", t.nota], ["Agregó", t.creado_nombre]] })),
     ...tareas.map(t => ({ icono: t.hecha ? "✅" : "🗓", titulo: tr(t.texto) + (t.opcion ? " (" + tr(t.opcion) + ")" : ""), f: t.hecha_en || t.limite || "",
-      carpeta: porId.get(t.carpeta_id),
+      carpeta: porId.get(t.carpeta_id), final: esFinal(t),
       campos: [["Estado", tr(t.hecha ? "Completado" : "Pendiente")], ["Completado", diaDe(t.hecha_en)], ["Programado", diaDe(t.limite)], ["Vendor", t.encargado], ["Descripción", "Make Ready"], ["Agregó", t.programado_nombre]] })),
     ...cambios.map(a => ({ icono: "🔌", titulo: a.aparato, f: a.fecha, appliance: a.id, cambio: a,
       campos: [["Fecha del cambio", diaDe(a.fecha)], ["Marca / modelo", a.marca], ["Serie", a.serie], ["Nota", a.nota], ["Agregó", a.creado_nombre]] })),
@@ -2160,19 +2202,80 @@ async function abrirItem(unidad, x, carpetas) {
 }
 $("cerrarItem").onclick = () => { $("item").hidden = true; };
 async function abrirFicha(unidad) {
-  const { carpetas, trabajos, tareas, cuenta, cambios, filas } = await datosRecord(unidad);
+  const { carpetas, items, cuenta, filas } = await datosRecord(unidad);
+  const pendientes = ((await db.from("trabajos").select("*")).data || []).filter(t => t.unidad === unidad && !t.hecho)
+    .sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const actualU = carpetas.filter(c => !c.mudado).sort((a, b) => b.id - a.id)[0];
+  const suyas = actualU ? (await pedirTareas(actualU.id)).filter(t => !t.hecha) : [];
+  const plano = await planoDe(unidad, [...carpetas].sort((a, b) => a.id - b.id).pop());
+  const abierto = !$("ficha").hidden && $("fichaTitulo").textContent === unidad && !$("fichaHistorial").hidden;
+
   $("fichaTitulo").textContent = unidad;
-  $("fichaPlano").textContent = textoPlano(await planoDe(unidad, carpetas.sort((a, b) => a.id - b.id).pop()));
-  $("fichaCifras").replaceChildren(
-    elemento("div", tr("Trabajos manuales") + ": " + trabajos.length + " · " + tr("Tareas de Make Ready") + ": " + tareas.length + " · " + tr("Appliances cambiados") + ": " + cambios.length),
-    ...[...cuenta].sort((a, b) => b[1] - a[1]).map(([k, n]) => {
-      const d = elemento("div", k + ": " + n);
-      d.setAttribute("data-no-tr", "");
-      return d;
+  $("fichaPlano").replaceChildren(...[["Floor plan", plano.floor_plan], ["Nivel (piso)", plano.piso], ["Cuartos", plano.cuartos], ["Baños", plano.banos]]
+    .map(([k, v]) => { const d = elemento("div"); d.append(elemento("small", k), elemento("b", v || "—")); return d; }));
+  $("fichaEstado").textContent = actualU ? "Make Ready: " + tr(actualU.estado) + (actualU.mudanza ? " · Move in " + diaDe(actualU.mudanza) : "") : "";
+
+  const linea = (titulo, detalle) => {
+    const d = elemento("div", "", "linea");
+    d.append(elemento("div", titulo), elemento("div", detalle, "meta"));
+    return d;
+  };
+  const porHacer = [
+    ...pendientes.map(t => linea("🗓 " + t.trabajo, [diaDe(t.fecha), t.vendor, t.nota].filter(Boolean).join(" · "))),
+    ...suyas.map(t => linea("🔧 " + tr(t.texto), [t.limite ? diaDe(t.limite) : tr("Sin fecha"), t.encargado].filter(Boolean).join(" · ")))
+  ];
+  $("fichaPendiente").replaceChildren(...(porHacer.length ? porHacer : [vacio("No hay trabajo pendiente.")]));
+  $("fichaAbrir").hidden = !actualU;
+  $("fichaAbrir").onclick = () => { $("ficha").hidden = true; abrir(actualU); };
+
+  // Historial, por partes
+  const esInsp = x => x.icono === "🔍" || x.final;
+  const grupo = (titulo, cuales, nada) => {
+    const suyasF = filas.filter((f, i) => items[i] && cuales(items[i]));
+    return [elemento("h2", titulo, "dia"), ...(suyasF.length ? suyasF : [vacio(nada)])];
+  };
+  const docs = ((await db.from("documentos").select("*")).data || [])
+    .filter(d => carpetas.some(c => c.id === d.carpeta_id) || d.nombre === unidad).sort((a, b) => b.creado.localeCompare(a.creado));
+  const archivos = docs.map(d => {
+    const b = elemento("button", "📄 PDF · " + diaDe(d.creado), "gris");
+    b.onclick = () => abrirDocumento(d);
+    return b;
+  });
+  const fotos = [];
+  for (const c of carpetas) fotos.push(...revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", c.id)).filter(m => m.foto));
+  fotos.sort((a, b) => b.creado.localeCompare(a.creado));
+  try { await enlazar(fotos); } catch (e) {}
+  if (fotos.length) {
+    const rejilla = elemento("div", "", "cuadricula");
+    rejilla.append(...fotos.map(m => {
+      const b = miniatura(m);
+      b.onclick = () => {
+        $("grande").src = enlacesGuardados.get(m.foto)?.url;
+        $("pie").textContent = m.miembros.nombre + " · " + fecha(m);
+        $("borrar").hidden = true;
+        $("visor").hidden = false;
+      };
+      return b;
     }));
-  $("fichaLista").replaceChildren(...filas);
+    archivos.push(elemento("div", tr("Fotos") + " (" + fotos.length + ")", "meta"), rejilla);
+  }
+  const cifras = [...cuenta].sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ": " + n).join(" · ");
+  const cifrasDiv = elemento("div", cifras, "meta");
+  cifrasDiv.setAttribute("data-no-tr", "");
+  $("fichaHistorial").replaceChildren(
+    ...grupo("🔍 Inspecciones", esInsp, "Todavía no se ha inspeccionado."),
+    ...grupo("🔌 Appliances cambiados", x => x.appliance, "No se han cambiado appliances."),
+    elemento("h2", "📁 Archivos de move in", "dia"), ...(archivos.length ? archivos : [vacio("No hay archivos de move in.")]),
+    ...grupo("✅ Trabajos realizados", x => !esInsp(x) && !x.appliance && x.icono === "✅", "Sin trabajos realizados todavía."),
+    cifrasDiv);
+  $("fichaHistorial").hidden = !abierto;
+  $("fichaVer").textContent = abierto ? "Ocultar historial" : "📚 Ver historial";
   $("ficha").hidden = false;
 }
+$("fichaVer").onclick = () => {
+  $("fichaHistorial").hidden = !$("fichaHistorial").hidden;
+  $("fichaVer").textContent = $("fichaHistorial").hidden ? "📚 Ver historial" : "Ocultar historial";
+};
 let turnoRecord = 0;
 async function pintarRecord(c) {
   const miTurno = ++turnoRecord;
@@ -2664,6 +2767,124 @@ async function subirFoto(e, tipo) {
   return true;
 }
 $("camaraDanos").onchange = e => subirFoto(e, "antes");
+
+// Cámara seguida: se toman varias fotos, se revisan al terminar y se guardan juntas
+let tomadas = [], camaraDe = null, flujo = null;
+function apagarCamara() {
+  flujo?.getTracks().forEach(t => t.stop());
+  flujo = null;
+  $("camaraVideo").srcObject = null;
+}
+async function prender() {
+  $("camaraRevisar").hidden = true;
+  $("camaraSeguir").hidden = $("camaraGuardar").hidden = true;
+  $("camaraTerminar").hidden = false;
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
+    if ($("camara").hidden) return apagarCamara();
+    $("camaraVideo").srcObject = flujo;
+    $("camaraVideo").play().catch(() => {});
+    $("camaraVideo").hidden = $("camaraTomar").hidden = false;
+    $("camaraTelefono").hidden = $("camaraAviso").hidden = true;
+  } catch (e) {
+    // Sin permiso para la cámara de la app: se usa la del teléfono, una por una
+    $("camaraVideo").hidden = $("camaraTomar").hidden = true;
+    $("camaraTelefono").hidden = $("camaraAviso").hidden = false;
+    $("camaraAviso").textContent = tr("No se pudo abrir la cámara aquí. Usa la del teléfono.");
+  }
+}
+const contarTomadas = () => { $("camaraCuenta").textContent = tr("Fotos") + ": " + tomadas.length; };
+function anadir(blob) {
+  tomadas.push({ blob, url: URL.createObjectURL(blob) });
+  contarTomadas();
+}
+function abrirCamara(tipo) {
+  camaraDe = { tipo, carpeta: actual.id };
+  tomadas = [];
+  contarTomadas();
+  $("camara").hidden = false;
+  prender();
+}
+function cerrarCamara() {
+  apagarCamara();
+  for (const f of tomadas) URL.revokeObjectURL(f.url);
+  tomadas = [];
+  $("camara").hidden = true;
+}
+$("camaraTomar").onclick = () => {
+  const v = $("camaraVideo");
+  if (!v.videoWidth) return;
+  const escala = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight));
+  const lienzo = document.createElement("canvas");
+  lienzo.width = v.videoWidth * escala;
+  lienzo.height = v.videoHeight * escala;
+  lienzo.getContext("2d").drawImage(v, 0, 0, lienzo.width, lienzo.height);
+  v.classList.add("destello");
+  setTimeout(() => v.classList.remove("destello"), 120);
+  lienzo.toBlob(b => b && anadir(b), "image/jpeg", 0.8);
+};
+$("camaraNativa").onchange = async e => {
+  const archivo = e.target.files[0];
+  e.target.value = "";
+  if (archivo) anadir(await reducir(archivo));
+};
+function revisarTomadas() {
+  apagarCamara();
+  $("camaraVideo").hidden = $("camaraTomar").hidden = $("camaraTelefono").hidden = $("camaraAviso").hidden = true;
+  $("camaraTerminar").hidden = true;
+  $("camaraRevisar").hidden = false;
+  $("camaraSeguir").hidden = false;
+  $("camaraGuardar").hidden = !tomadas.length;
+  $("camaraGuardar").textContent = tr("Guardar fotos") + " (" + tomadas.length + ")";
+  $("camaraFotos").replaceChildren(...tomadas.map(f => {
+    const caja = elemento("div", "", "tomada");
+    const img = elemento("img");
+    img.src = f.url;
+    const quitar = elemento("button", "✕");
+    quitar.setAttribute("aria-label", "Quitar foto");
+    quitar.onclick = () => { URL.revokeObjectURL(f.url); tomadas = tomadas.filter(x => x !== f); contarTomadas(); revisarTomadas(); };
+    caja.append(img, quitar);
+    return caja;
+  }));
+}
+$("camaraTerminar").onclick = () => tomadas.length ? revisarTomadas() : cerrarCamara();
+$("camaraSeguir").onclick = prender;
+// El iPhone apaga la cámara al salir de la app: se vuelve a prender al regresar
+document.addEventListener("visibilitychange", () => {
+  if ($("camara").hidden || !$("camaraRevisar").hidden) return;
+  if (document.hidden) apagarCamara(); else prender();
+});
+$("camaraSalir").onclick = () => {
+  if (tomadas.length && !confirm("Hay fotos sin guardar. ¿Descartarlas?")) return;
+  cerrarCamara();
+};
+$("camaraGuardar").onclick = async () => {
+  if (!navigator.onLine) return alert("Sin señal. Las fotos siguen aquí: guárdalas cuando vuelva la señal.");
+  const { tipo, carpeta } = camaraDe;
+  $("camaraGuardar").disabled = $("camaraSeguir").disabled = $("camaraSalir").disabled = true;
+  try {
+    while (tomadas.length) {
+      $("camaraGuardar").textContent = tr("Guardando… faltan") + " " + tomadas.length;
+      const ruta = carpeta + "/" + Date.now() + "-" + Math.random().toString(36).slice(2) + ".jpg";
+      revisar(await db.storage.from("fotos").upload(ruta, tomadas[0].blob, { contentType: "image/jpeg" }));
+      revisar(await db.from("mensajes").insert({ carpeta_id: carpeta, foto: ruta, tipo }));
+      URL.revokeObjectURL(tomadas.shift().url);
+      if (tipo !== "antes" && inspeccion) { inspeccion[tipo]++; estadoInspeccion(); }
+    }
+    cerrarCamara();
+  } catch (e) {
+    revisarTomadas(); // las que faltaron se quedan para intentarlo otra vez
+  } finally {
+    $("camaraGuardar").disabled = $("camaraSeguir").disabled = $("camaraSalir").disabled = false;
+    cargar();
+  }
+};
+for (const [id, tipo] of [["camaraDanos", "antes"], ["camaraReparado", "despues"], ["camaraFinal", "final"]])
+  $(id).parentElement.addEventListener("click", e => {
+    if (e.target.id === id) return;
+    e.preventDefault();
+    abrirCamara(tipo);
+  });
 
 // Foto al chat: más pequeña para ahorrar espacio
 $("fotoChat").onchange = async e => {
@@ -3255,7 +3476,7 @@ async function revisarPregunta() {
   const turno = turnoPregunta();
   if (!turno || preguntando || !$("pregunta").hidden) return;
   // No interrumpir otra ventana abierta
-  if (["asistente", "pasoMateriales", "pedir", "quien", "cal", "formTrabajo", "formVendor", "lector", "visor", "inspeccionMove", "ficha", "asignar", "formAppliance", "item"].some(id => !$(id).hidden)) return;
+  if (["asistente", "pasoMateriales", "pedir", "quien", "cal", "formTrabajo", "formVendor", "lector", "visor", "inspeccionMove", "ficha", "asignar", "formAppliance", "item", "camara"].some(id => !$(id).hidden)) return;
   try { if (localStorage.getItem("preguntado") === turno) return; } catch (e) {}
   preguntando = true;
   try {
@@ -3843,7 +4064,7 @@ $("archivoRespaldo").onchange = async () => {
   cargar();
 };
 
-const VERSION = 37; // número interno para actualizar; el que se ve es v.1.0.16
+const VERSION = 38; // número interno para actualizar; el que se ve es v.1.0.17
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
