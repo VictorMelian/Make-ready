@@ -266,7 +266,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.19</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.20</small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -991,6 +991,10 @@ Object.assign(INGLES, { "✏️ Editar datos": "✏️ Edit details", "Editar da
 
 Object.assign(INGLES, { "Reprogramar": "Reschedule" });
 
+Object.assign(INGLES, { "Lo recomendado es a más tardar el": "Recommended no later than", "⚠️ Esto pone en riesgo el move in del": "⚠️ This puts at risk the move-in of", "Esto pone en riesgo el move in del": "This puts at risk the move-in of",
+  "¿Cambiar la fecha de todos modos?": "Change the date anyway?", "No se pudo guardar. ¿Ya pegaste el SQL 1.0.20?": "Could not save. Did you run the 1.0.20 SQL?" });
+PATRONES.push([/^Inspección move in (\S+) se movió al (\S+): pone en riesgo el move in del (\S+)$/, "Move-in inspection $1 moved to $2: it puts the $3 move-in at risk"]);
+
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
   const [, antes, t, despues] = String(texto).match(/^(\s*)([\s\S]*?)(\s*)$/);
@@ -1410,12 +1414,15 @@ function abrirLista(clave) {
 }
 // Make ready con move in cercano (5 días o menos) y tareas pendientes
 function filasRiesgo(carpetas, tareas) {
-  return carpetas.filter(c => !c.cerrada && c.mudanza && faltan(c.mudanza) <= DIAS_RIESGO)
+  const tarde = carpetas.filter(inspTarde).sort((a, b) => a.mudanza.localeCompare(b.mudanza))
+    .map(c => () => filaEvento("⚠️ " + c.nombre + " · " + tr("Inspección move in") + " " + corta(c.insp_fecha),
+      falta("Mudanza", c.mudanza), c, "atrasada"));
+  return tarde.concat(carpetas.filter(c => !c.cerrada && c.mudanza && faltan(c.mudanza) <= DIAS_RIESGO)
     .sort((a, b) => a.mudanza.localeCompare(b.mudanza))
     .map(c => ({ c, n: tareas.filter(t => t.carpeta_id === c.id && !t.hecha).length }))
     .filter(x => x.n)
     .map(x => () => filaEvento("⚠️ " + x.c.nombre + " · " + (x.n === 1 ? "Falta 1 tarea" : "Faltan " + x.n + " tareas"),
-      falta("Mudanza", x.c.mudanza), x.c, "atrasada"));
+      falta("Mudanza", x.c.mudanza), x.c, "atrasada")));
 }
 
 // ---------- Llamar al vendor ----------
@@ -2092,7 +2099,7 @@ function etiquetaEstado(estado) {
 }
 function cuentas(c) {
   const lista = [];
-  if (!c.cerrada && c.mudanza) lista.push(elemento("span", falta("Inspección", limiteInspeccion(c.mudanza)), "rojo-c"));
+  if (!c.cerrada && c.mudanza) lista.push(elemento("span", falta("Inspección", fechaInspDe(c)), "rojo-c"));
   if (c.mudanza) lista.push(elemento("span", falta("Mudanza", c.mudanza), "verde-c"));
   return lista;
 }
@@ -2113,7 +2120,7 @@ async function cargarCarpetas() {
     if (c.mudanza) {
       const dias = elemento("div", "", "cuenta");
       dias.append(elemento("span", falta("Mudanza", c.mudanza), "dias"),
-        elemento("span", c.insp ? "Inspección: hecha" : falta("Inspección", limiteInspeccion(c.mudanza)), "dias"));
+        elemento("span", c.insp ? "Inspección: hecha" : falta("Inspección", fechaInspDe(c)), "dias"));
       centro.append(dias);
     }
     b.append(centro, elemento("span", "›", "flecha"));
@@ -3300,7 +3307,7 @@ async function cargarInicio() {
     ...otros.map(t => ({ ...t, otro: true, f: t.fecha })),
     ...tareas.filter(t => t.limite && porId.has(t.carpeta_id)).map(t => ({ ...t, f: t.limite, carpeta: porId.get(t.carpeta_id) })),
     ...carpetas.filter(c => c.mudanza).map(c => ({ mudanza: true, f: c.mudanza, carpeta: c })),
-    ...carpetas.filter(c => c.mudanza).map(c => ({ insp: true, hecho: inspOk(c), f: fechaInsp(c.mudanza), carpeta: c }))
+    ...carpetas.filter(c => c.mudanza).map(c => ({ insp: true, hecho: inspOk(c), f: fechaInspDe(c), carpeta: c }))
   ].sort((a, b) => a.f.localeCompare(b.f));
 
   completadasSinFecha = tareas.filter(t => t.hecha && !t.limite && porId.has(t.carpeta_id))
@@ -3456,8 +3463,8 @@ async function pendientesDeHoy() {
     .map(t => ({ t, carpeta: porId.get(t.carpeta_id), f: t.limite }));
   const otros = revisar(await db.from("trabajos").select("*"))
     .filter(t => !t.hecho && t.fecha <= hoy()).map(t => ({ t, f: t.fecha, otro: true }));
-  const insp = carpetasTodas.filter(c => !c.mudado && c.mudanza && c.mudanza >= hoy() && !inspOk(c) && fechaInsp(c.mudanza) <= hoy())
-    .map(c => ({ insp: true, carpeta: c, t: {}, f: fechaInsp(c.mudanza) }));
+  const insp = carpetasTodas.filter(c => !c.mudado && c.mudanza && c.mudanza >= hoy() && !inspOk(c) && fechaInspDe(c) <= hoy())
+    .map(c => ({ insp: true, carpeta: c, t: {}, f: fechaInspDe(c) }));
   return [...tareas, ...otros, ...insp].sort((a, b) => a.f.localeCompare(b.f));
 }
 // Pide el nuevo día de una tarea sin completar
@@ -3673,6 +3680,21 @@ function fechaInsp(mudanza) {
   for (let n = 0; n < 3;) { f = sumar(f, -1); if (diaTrabajo(f)) n++; }
   return f;
 }
+// La fecha escogida a mano manda sobre la calculada
+const fechaInspDe = c => c.insp_fecha || fechaInsp(c.mudanza);
+const inspTarde = c => !!c.mudanza && !inspOk(c) && !!c.insp_fecha && c.insp_fecha > fechaInsp(c.mudanza);
+async function reprogramarInsp(c) {
+  if (!puedoAgendar()) return alert("No tienes permiso para agregar al calendario");
+  const limite = fechaInsp(c.mudanza);
+  const f = await elegirFecha(tr("Inspección move in") + " " + c.nombre,
+    tr("De lunes a viernes.") + " " + tr("Lo recomendado es a más tardar el") + " " + corta(limite) + ". Move in " + corta(c.mudanza) + ".",
+    c.insp_fecha || null, f => diaTrabajo(f) && f <= c.mudanza);
+  if (f === undefined) return;
+  if (f && f > limite && !confirm(tr("⚠️ Esto pone en riesgo el move in del") + " " + corta(c.mudanza) + ". " + tr("¿Cambiar la fecha de todos modos?"))) return;
+  const { error } = await db.from("carpetas").update({ insp_fecha: f }).eq("id", c.id);
+  if (error) return alert(tr("No se pudo guardar. ¿Ya pegaste el SQL 1.0.20?") + " (" + error.message + ")");
+  cargar();
+}
 function resumenInsp(c) {
   const mal = PREGUNTAS_INSP.filter(([k]) => !c.insp[k]).map(([k]) => tr(MAL_INSP[k]));
   return (mal.length ? "⚠️ " + tr("Inspección move in") + ": " + tr("revisar") + " " + mal.join(", ") : "🔍 " + tr("Inspección move in") + ": " + tr("todo bien"))
@@ -3729,7 +3751,14 @@ function filaInspeccion(e) {
   const b = elemento("button", "📝");
   b.setAttribute("aria-label", "Cuestionario");
   b.onclick = () => abrirInspeccion(c);
-  fila.append(centro, b);
+  fila.append(centro);
+  if (!e.hecho && puedoAgendar()) {
+    const dia = elemento("button", "📅");
+    dia.setAttribute("aria-label", "Reprogramar");
+    dia.onclick = () => reprogramarInsp(c);
+    fila.append(dia);
+  }
+  fila.append(b);
   return fila;
 }
 
@@ -4139,7 +4168,7 @@ $("archivoRespaldo").onchange = async () => {
   cargar();
 };
 
-const VERSION = 40; // número interno para actualizar; el que se ve es v.1.0.19
+const VERSION = 41; // número interno para actualizar; el que se ve es v.1.0.20
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
