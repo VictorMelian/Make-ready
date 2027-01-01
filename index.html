@@ -180,11 +180,12 @@ html:has(body.home),body.home{overflow:hidden;overscroll-behavior:none}
 #quincena{flex:none;margin:6px 0;padding-bottom:8px;box-shadow:0 -4px 14px #0002}
 #quincena .rejilla{margin:4px 0}
 #quincena .rejilla button{padding:5px 0}
-.accionesQ{display:flex;gap:8px;width:calc(100% - 66px);margin-top:4px}
+.accionesQ{display:flex;justify-content:center;gap:10px;margin-top:6px}
 .accionesQ button{margin:0;padding:6px;font-size:14px;line-height:20px;border-radius:10px}
+#btnAgenda{width:140px;flex:none}
 #btnNuevoTrabajo{width:48px;flex:none}
 .accionesQ #btnNuevoTrabajo{font-size:18px}
-body.home #irChat{right:30px;bottom:calc(80px + env(safe-area-inset-bottom));width:50px;height:50px;font-size:22px}
+body.home #irChat{right:30px;bottom:calc(76px + env(safe-area-inset-bottom));width:50px;height:50px;font-size:22px}
 #pasoMateriales{position:fixed;inset:0;z-index:8;background:var(--fondo);overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
 #pasoMateriales>.panel{max-width:520px;margin:0 auto}
 #pasoMateriales h3{font-size:16px;margin:20px 0 4px}
@@ -268,11 +269,12 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.22</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.23<span id="avisoOff" hidden> · 🌙 Off</span></small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
-  <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
   <div class="panel"><h2 class="dia sin">Próximos move in</h2><div id="mudanzas"></div></div>
+  <div class="panel"><h2 class="dia sin" id="tituloSemana">Esta semana</h2><div id="semana"></div></div>
+  <div class="panel"><h2 class="dia sin" id="tituloSiguiente">Semana siguiente</h2><div id="siguiente"></div></div>
   </div>
   <div class="panel" id="quincena">
     <h2 class="dia sin" id="tituloQuincena"></h2>
@@ -339,10 +341,14 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
   </div>
   <h2 class="dia">🚚 Move in</h2>
   <div id="lista"></div>
+  <button id="verMoveIn" class="gris mas" hidden></button>
+  <h2 class="dia">🛠 En proceso</h2>
+  <div id="listaProceso"></div>
+  <button id="verProceso" class="gris mas" hidden></button>
   <div class="panel" id="panelHechos" hidden>
     <h2 class="dia sin">✅ Trabajos completados</h2>
     <div id="hechos"></div>
-    <button id="verHechos" class="gris" hidden>Ver todos</button>
+    <button id="verHechos" class="gris mas" hidden></button>
   </div>
 </section>
 
@@ -363,6 +369,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <input id="perfilCargo" placeholder="Services Manager">
     <button id="btnPerfil">Guardar perfil</button>
   </div>
+  <label class="fila ajuste"><span class="icono">🌙</span><span class="nombre">Estoy off<span class="meta" style="display:block">Sin notificaciones hasta que lo apagues</span></span><input type="checkbox" id="btnOff" class="interruptor" aria-label="Estoy off"></label>
   <label class="fila ajuste"><span class="icono">🔔</span><span class="nombre">Notificaciones<span class="meta" id="estadoAvisos" style="display:block"></span></span><input type="checkbox" id="btnAvisos" class="interruptor" aria-label="Notificaciones"></label>
   <div class="fila ajuste"><span class="icono">🌐</span><span class="nombre">Idioma</span>
     <span class="idiomas" data-no-tr><button id="idiomaEs">Español</button><button id="idiomaEn">English</button></span>
@@ -1029,6 +1036,10 @@ Object.assign(INGLES, { "Va después del": "Goes after", "⚠️ Ese día queda 
   "No se pudo guardar. ¿Ya pegaste el SQL 1.0.22?": "Could not save. Did you run the 1.0.22 SQL?", "🔌 Appliances a reemplazar": "🔌 Appliances to replace", "Appliances a reemplazar": "Appliances to replace",
   "Appliances a reemplazar ·": "Appliances to replace ·", "Guardar y seguir": "Save and continue", "Ninguno": "None" });
 
+Object.assign(INGLES, { "Semana siguiente": "Next week", "No hay trabajos para la semana siguiente.": "No jobs for next week.", "Estoy off": "I'm off", "Sin notificaciones hasta que lo apagues": "No notifications until you turn it off",
+  "Apagadas mientras estás off.": "Off while you're away.", "🌙 Estás off: no te llegan notificaciones": "🌙 You're off: no notifications", "Estás off: no te llegan notificaciones": "You're off: no notifications", "🔔 Ya estás de vuelta": "🔔 Welcome back", "Ya estás de vuelta": "Welcome back",
+  "🛠 En proceso": "🛠 In progress", "Ninguno.": "None." });
+
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
   const [, antes, t, despues] = String(texto).match(/^(\s*)([\s\S]*?)(\s*)$/);
@@ -1370,7 +1381,9 @@ async function guardarSuscripcion() {
 const hayPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 // ---------- Mi cuenta ----------
 let yoSoy = { nombre: "", cargo: "" };
-const silenciado = () => { try { return localStorage.getItem("silencio") === "1"; } catch (e) { return false; } };
+const guardado = k => { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } };
+const estaOff = () => guardado("off");
+const silenciado = () => guardado("silencio") || estaOff();
 const silenciar = si => { try { si ? localStorage.setItem("silencio", "1") : localStorage.removeItem("silencio"); } catch (e) {} };
 const avisosActivos = () => !silenciado() && hayPush() && Notification.permission === "granted";
 
@@ -1382,12 +1395,35 @@ async function quitarSuscripcion() {
   revisar(await db.from("suscripciones").delete().eq("endpoint", sub.endpoint));
   await sub.unsubscribe();
 }
+function pintarOff() {
+  $("btnOff").checked = estaOff();
+  $("btnAvisos").disabled = estaOff();
+  $("avisoOff").hidden = !estaOff();
+}
+$("btnOff").onchange = async () => {
+  try {
+    if ($("btnOff").checked) {
+      await quitarSuscripcion();
+      localStorage.setItem("off", "1");
+      avisar("🌙 Estás off: no te llegan notificaciones");
+    } else {
+      localStorage.removeItem("off");
+      if (!silenciado() && hayPush() && Notification.permission === "granted") await guardarSuscripcion();
+      avisar("🔔 Ya estás de vuelta");
+    }
+  } catch (e) {
+    alert("No se pudo cambiar: " + e.message);
+  }
+  pintarCuenta();
+};
+pintarOff();
 function pintarCuenta() {
+  pintarOff();
   $("yoNombre").textContent = yoSoy.nombre;
   $("yoCargo").textContent = yoSoy.cargo || "";
   const activos = avisosActivos();
   $("estadoAvisos").textContent = activos ? "Activadas en este teléfono."
-    : silenciado() ? "Silenciadas en este teléfono." : "Todavía no están activadas en este teléfono.";
+    : estaOff() ? "Apagadas mientras estás off." : silenciado() ? "Silenciadas en este teléfono." : "Todavía no están activadas en este teléfono.";
   $("btnAvisos").checked = activos;
   $("idiomaEs").classList.toggle("elegido", IDIOMA === "es");
   $("idiomaEn").classList.toggle("elegido", IDIOMA === "en");
@@ -1463,6 +1499,7 @@ const DIAS_RIESGO = 5;
 const LISTAS = {
   riesgo: { titulo: "⚠️ En riesgo", caja: "riesgo", nada: "Nada en riesgo.", filas: [] },
   semana: { titulo: "Esta semana", caja: "semana", nada: "No hay trabajos programados esta semana.", filas: [] },
+  siguiente: { titulo: "Semana siguiente", caja: "siguiente", nada: "No hay trabajos para la semana siguiente.", filas: [] },
   mudanzas: { titulo: "Próximos move in", caja: "mudanzas", nada: "No hay move in próximos.", filas: [] }
 };
 function pintarLista(clave) {
@@ -1485,24 +1522,24 @@ function abrirLista(clave) {
 }
 // Make ready con move in cercano (5 días o menos) y tareas pendientes
 function filasRiesgo(carpetas, tareas) {
-  const tarde = carpetas.filter(inspTarde).sort((a, b) => a.mudanza.localeCompare(b.mudanza))
-    .map(c => () => filaEvento("⚠️ " + c.nombre + " · " + tr("Inspección move in") + " " + corta(c.insp_fecha),
-      falta("Mudanza", c.mudanza), c, "atrasada"));
-  const atrasos = carpetas.filter(c => !c.cerrada).flatMap(c => {
-    const suyas = tareas.filter(t => t.carpeta_id === c.id && !t.hecha && t.limite);
-    const mr = suyas.find(esMakeReady);
-    if (!mr) return [];
-    const despues = suyas.filter(t => rango(t) < 2 && finDe(t, t.limite) >= mr.limite);
-    const que = despues.length ? despues.map(t => tr(t.texto)).join(", ") + " " + tr("queda después del Make Ready")
-      : mr.limite < hoy() ? tr("Make Ready atrasado") : "";
-    return que ? [() => filaEvento("⚠️ " + c.nombre + " · " + que, "Make Ready " + corta(mr.limite), c, "atrasada")] : [];
+  return [...carpetas].sort((a, b) => (a.mudanza || "9999").localeCompare(b.mudanza || "9999")).flatMap(c => {
+    const faltantes = tareas.filter(t => t.carpeta_id === c.id && !t.hecha);
+    const motivos = [];
+    if (inspTarde(c)) motivos.push(tr("Inspección move in") + " " + corta(c.insp_fecha));
+    const conFecha = faltantes.filter(t => t.limite);
+    const mr = c.cerrada ? null : conFecha.find(esMakeReady);
+    if (mr) {
+      const despues = conFecha.filter(t => rango(t) < 2 && finDe(t, t.limite) >= mr.limite);
+      if (despues.length) motivos.push(despues.map(t => tr(t.texto)).join(", ") + " " + tr("queda después del Make Ready"));
+      else if (mr.limite < hoy()) motivos.push(tr("Make Ready atrasado"));
+    }
+    const cerca = !c.cerrada && c.mudanza && faltan(c.mudanza) <= DIAS_RIESGO && faltantes.length;
+    if (!cerca && !motivos.length) return [];
+    const n = faltantes.length;
+    const titulo = "⚠️ " + c.nombre + " · " + (n === 1 ? "Falta 1 tarea" : n ? "Faltan " + n + " tareas" : motivos[0]);
+    const detalle = [c.mudanza ? tr(falta("Mudanza", c.mudanza)) : "", ...(n ? motivos : [])].filter(Boolean).join(" · ");
+    return [() => filaEvento(titulo, detalle, c, "atrasada")];
   });
-  return tarde.concat(atrasos, carpetas.filter(c => !c.cerrada && c.mudanza && faltan(c.mudanza) <= DIAS_RIESGO)
-    .sort((a, b) => a.mudanza.localeCompare(b.mudanza))
-    .map(c => ({ c, n: tareas.filter(t => t.carpeta_id === c.id && !t.hecha).length }))
-    .filter(x => x.n)
-    .map(x => () => filaEvento("⚠️ " + x.c.nombre + " · " + (x.n === 1 ? "Falta 1 tarea" : "Faltan " + x.n + " tareas"),
-      falta("Mudanza", x.c.mudanza), x.c, "atrasada")));
 }
 
 // ---------- Llamar al vendor ----------
@@ -2309,7 +2346,7 @@ async function cargarCarpetas() {
   // Primero el move in más cercano; sin fecha al final
   datos.sort((a, b) => (a.mudanza || "9999").localeCompare(b.mudanza || "9999") ||
     a.nombre.localeCompare(b.nombre, "es", { numeric: true, sensitivity: "base" }));
-  $("lista").replaceChildren(...datos.map(c => {
+  const tarjeta = c => {
     const b = elemento("button", "", "fila movein" + (c.mudanza ? " " + colorMudanza(c.mudanza) : ""));
     b.dataset.nombre = c.nombre.toLowerCase();
     const centro = elemento("div", "", "nombre");
@@ -2326,7 +2363,9 @@ async function cargarCarpetas() {
     b.append(centro, elemento("span", "›", "flecha"));
     b.onclick = () => abrir(c);
     return b;
-  }));
+  };
+  $("lista").replaceChildren(...datos.filter(c => c.mudanza).map(tarjeta));
+  $("listaProceso").replaceChildren(...datos.filter(c => !c.mudanza).map(tarjeta));
   filtrar();
   cargarHechos();
 }
@@ -2338,11 +2377,11 @@ async function cargarHechos() {
   const trabajos = ((await db.from("trabajos").select("*")).data || []).filter(t => t.hecho)
     .sort((a, b) => (b.hecho_en || b.fecha).localeCompare(a.hecho_en || a.fecha));
   $("panelHechos").hidden = !trabajos.length;
-  $("verHechos").hidden = trabajos.length <= 5;
-  $("verHechos").textContent = todosHechos ? "Ver menos" : "Ver todos";
+  $("verHechos").hidden = trabajos.length <= 3;
+  $("verHechos").textContent = todosHechos ? "Ver menos" : "+" + (trabajos.length - 3) + " más";
   // Primero los que todavía no tienen apartamento
   trabajos.sort((a, b) => !!a.unidad - !!b.unidad);
-  $("hechos").replaceChildren(...trabajos.slice(0, todosHechos ? 200 : 5).map(t => {
+  $("hechos").replaceChildren(...trabajos.slice(0, todosHechos ? 200 : 3).map(t => {
     if (!t.unidad) {
       const fila = elemento("div", "", "hecho");
       const nombre = elemento("div", t.trabajo);
@@ -2596,8 +2635,18 @@ async function buscarUnidad() {
 }
 function filtrar() {
   const busca = $("buscar").value.trim().toLowerCase();
-  for (const b of $("lista").children) b.hidden = !b.dataset.nombre.includes(busca);
+  // Se ven 3; al buscar se busca en todos
+  for (const [caja, boton] of [["lista", "verMoveIn"], ["listaProceso", "verProceso"]]) {
+    const filas = [...$(caja).querySelectorAll(":scope > button")];
+    filas.forEach((b, i) => b.hidden = busca ? !b.dataset.nombre.includes(busca) : !abiertas[caja] && i >= 3);
+    $(boton).hidden = !!busca || filas.length <= 3;
+    $(boton).textContent = abiertas[caja] ? "Ver menos" : "+" + (filas.length - 3) + " más";
+    $(boton).onclick = () => { abiertas[caja] = !abiertas[caja]; filtrar(); };
+    $(caja).querySelector(".vacio-lista")?.remove();
+    if (!filas.length) $(caja).append(Object.assign(vacio("Ninguno."), { className: "meta vacio-lista" }));
+  }
 }
+const abiertas = {};
 
 const APARATOS_ES = { lavadora: "washer", secadora: "dryer", estufa: "stove", refrigerador: "refrigerator", nevera: "refrigerator",
   lavaplatos: "dishwasher", microondas: "microwave", calentador: "water heater", triturador: "disposal", campana: "range hood" };
@@ -3525,8 +3574,15 @@ async function cargarInicio() {
   completadasSinFecha = tareas.filter(t => t.hecha && !t.limite && porId.has(t.carpeta_id))
     .map(t => ({ ...t, f: iso(new Date(t.hecha_en)), carpeta: porId.get(t.carpeta_id) }));
 
-  const fin = sumar(hoy(), 6);
-  LISTAS.semana.filas = eventos.filter(e => !e.mudanza && !e.hecha && !e.hecho && e.f <= fin).map(e => () => filaDe(e));
+  // Semanas de lunes a sábado; el domingo ya cuenta como la semana que empieza
+  const dia = aFecha(hoy()).getDay();
+  const lunes = sumar(hoy(), dia === 0 ? 1 : 1 - dia);
+  const porHacer = eventos.filter(e => !e.mudanza && !e.hecha && !e.hecho);
+  // Lo atrasado se queda en "Esta semana" hasta que se haga
+  LISTAS.semana.filas = porHacer.filter(e => e.f <= sumar(lunes, 6)).map(e => () => filaDe(e));
+  LISTAS.siguiente.filas = porHacer.filter(e => e.f > sumar(lunes, 6) && e.f <= sumar(lunes, 13)).map(e => () => filaDe(e));
+  for (const [id, titulo, desde] of [["tituloSemana", "Esta semana", lunes], ["tituloSiguiente", "Semana siguiente", sumar(lunes, 7)]])
+    $(id).textContent = tr(titulo) + " · " + corta(desde) + " – " + corta(sumar(desde, 5));
   LISTAS.mudanzas.filas = eventos.filter(e => e.mudanza && e.f >= hoy()).map(e => () => filaMudanza(e));
   LISTAS.riesgo.filas = filasRiesgo(carpetas, tareas);
   Object.keys(LISTAS).forEach(pintarLista);
@@ -3769,7 +3825,7 @@ async function abrirPregunta(cierre) {
 }
 async function revisarPregunta() {
   const turno = turnoPregunta();
-  if (!turno || preguntando || !$("pregunta").hidden) return;
+  if (!turno || estaOff() || preguntando || !$("pregunta").hidden) return;
   // No interrumpir otra ventana abierta
   if (["asistente", "pasoMateriales", "pedir", "quien", "cal", "formTrabajo", "formVendor", "lector", "visor", "inspeccionMove", "ficha", "asignar", "formAppliance", "item", "camara", "pedirApps"].some(id => !$(id).hidden)) return;
   try { if (localStorage.getItem("preguntado") === turno) return; } catch (e) {}
@@ -4390,7 +4446,7 @@ $("archivoRespaldo").onchange = async () => {
   cargar();
 };
 
-const VERSION = 43; // número interno para actualizar; el que se ve es v.1.0.22
+const VERSION = 44; // número interno para actualizar; el que se ve es v.1.0.23
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
