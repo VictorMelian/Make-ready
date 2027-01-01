@@ -136,6 +136,8 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 #fichaForm{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
 #fichaForm label{font-size:12px;color:var(--suave)}
 #fichaForm[hidden],.datosApto[hidden]{display:none}
+.marcar{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--borde)}
+.marcar input{width:24px;height:24px;margin:0;flex:none}
 .datosApto{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .datosApto>div{background:var(--fondo);border-radius:12px;padding:8px 12px}
 .datosApto small{display:block;color:var(--suave);font-size:12px}
@@ -266,7 +268,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.21</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.22</small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -332,7 +334,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     </div>
     <select id="piso" aria-label="Floor"><option value="">Floor</option><option value="1">Floor 1</option><option value="2">Floor 2</option><option value="3">Floor 3</option><option value="Townhouse">Townhouse</option></select>
     <button id="corregirPlan" class="gris" hidden>✏️ Corregir</button>
-    <button id="btnCarpeta">Crear</button>
+    <button id="btnCarpeta">Seguir con el move out</button>
     <button id="cancelarCarpeta" class="gris">Cancelar</button>
   </div>
   <h2 class="dia">🚚 Move in</h2>
@@ -457,6 +459,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <h2 class="dia sin" id="tituloMateriales">Materiales para pedir</h2>
     <div id="materiales"></div>
     <button id="btnMateriales" class="abierto">＋ Materiales</button>
+    <button id="btnPedirApps" class="abierto gris">🔌 Appliances a reemplazar</button>
   </div>
   <label class="boton camara abierto">📷 Foto de DAÑOS
     <input id="camaraDanos" type="file" accept="image/*" capture="environment" hidden>
@@ -518,6 +521,15 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     </label>
     <button id="terminar" disabled>✅ Terminar inspección</button>
     <button id="cancelarPedir" class="gris">Cancelar</button>
+  </div>
+</div>
+
+<div id="pedirApps" class="flota" hidden>
+  <div class="panel">
+    <h2 class="sin">Appliances a reemplazar · <span id="appsApto" data-no-tr></span></h2>
+    <div id="listaApps" data-no-tr></div>
+    <button id="guardarApps">Guardar y seguir</button>
+    <button id="saltarApps" class="gris">Ninguno</button>
   </div>
 </div>
 
@@ -606,7 +618,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <h2 class="dia">Trabajo pendiente</h2>
     <div id="fichaPendiente"></div>
     <button id="fichaAbrir" class="gris" hidden>Abrir apartamento</button>
-    <button id="fichaEmpezar" class="gris" hidden>▶️ Empezar Make Ready</button>
+    <button id="fichaEmpezar" class="gris" hidden>🚪 Move out</button>
     <button id="fichaVer">📚 Ver historial</button>
     <div id="fichaHistorial" hidden></div>
     <button id="cerrarFicha" class="gris">Cerrar</button>
@@ -705,7 +717,16 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 <div id="formTrabajo" class="flota" hidden>
   <div class="panel">
     <h2 class="sin" id="tituloTrabajo">Nuevo schedule</h2>
-    <select id="claseTrabajo" aria-label="Qué agregar"><option value="trabajo">Trabajo</option><option value="movein">Move in</option></select>
+    <select id="claseTrabajo" aria-label="Qué agregar"><option value="trabajo">Trabajo</option><option value="moveout">Move out</option><option value="movein">Move in</option></select>
+    <div id="camposSalida" hidden>
+      <div class="dos">
+        <select id="salidaEdificio" aria-label="Edificio"></select>
+        <select id="salidaUnidad" aria-label="Unidad"></select>
+      </div>
+      <label class="meta" for="salidaFecha">Fecha de move out</label>
+      <input id="salidaFecha" type="date">
+      <button id="seguirSalida">🚪 Empezar move out</button>
+    </div>
     <div id="camposMove" hidden>
       <div class="dos">
         <select id="moveEdificio" aria-label="Edificio"></select>
@@ -1001,6 +1022,13 @@ Object.assign(INGLES, { "📁 Historial de move in": "📁 Move-in history", "Hi
   "Este apartamento ya se mudó. Su PDF está en Apartamentos → Historial de move in.": "This apartment already moved in. Its PDF is in Apartments → Move-in history.",
   "Las inspecciones pasadas están en el PDF.": "Past inspections are in the PDF.", "‹ Apartamentos": "‹ Apartments" });
 
+Object.assign(INGLES, { "Va después del": "Goes after", "⚠️ Ese día queda después de:": "⚠️ That day is after:", "Ese día ya hay un trabajo en ese apartamento:": "That apartment already has a job that day:",
+  "Primero pon la fecha de move in.": "Set the move-in date first.", "🔒 Se hace cuando haya fecha de move in": "🔒 Done once there is a move-in date", "Se hace cuando haya fecha de move in": "Done once there is a move-in date",
+  "Listo, esperando move in": "Ready, waiting for move in", "queda después del Make Ready": "is after the Make Ready", "Make Ready atrasado": "Make Ready overdue",
+  "Fecha de move out": "Move-out date", "🚪 Empezar move out": "🚪 Start move out", "Empezar move out": "Start move out", "🚪 Move out": "🚪 Move out", "Seguir con el move out": "Continue with move out",
+  "No se pudo guardar. ¿Ya pegaste el SQL 1.0.22?": "Could not save. Did you run the 1.0.22 SQL?", "🔌 Appliances a reemplazar": "🔌 Appliances to replace", "Appliances a reemplazar": "Appliances to replace",
+  "Appliances a reemplazar ·": "Appliances to replace ·", "Guardar y seguir": "Save and continue", "Ninguno": "None" });
+
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
   const [, antes, t, despues] = String(texto).match(/^(\s*)([\s\S]*?)(\s*)$/);
@@ -1090,7 +1118,10 @@ const falta = (que, f) => {
 let calendario = null;
 function elegirFecha(titulo, regla, valor, permitido) {
   return new Promise(listo => {
-    calendario = { valor, permitido, listo, mes: aFecha(valor || hoy()) };
+    // Se abre en el mes de la fecha puesta o, si no hay, en el primero con un día libre
+    let primero = hoy();
+    for (let n = 0; n < 120 && !permitido(primero); n++) primero = sumar(primero, 1);
+    calendario = { valor, permitido, listo, mes: aFecha(valor || (permitido(primero) ? primero : hoy())) };
     calendario.mes.setDate(1);
     $("calTitulo").textContent = titulo;
     $("calRegla").textContent = regla;
@@ -1146,24 +1177,59 @@ function ocupados(otras) {
   }
   return dias;
 }
-function elegirDiaTarea(t, opcion, actualFecha, otras, mudanza) {
-  if (!puedoAgendar()) { alert("No tienes permiso para agregar al calendario"); return Promise.resolve(undefined); }
+// Orden del trabajo: trash out, pintura/piso/alfombra/resurfacing, Make Ready, limpieza general, limpieza de alfombra
+function rango(t, opcion = t.opcion) {
+  const n = tipo(t);
+  if (n === "trash out") return 0;
+  if (["pintura", "resurfacing", "piso"].includes(n) || (n === "alfombra" && opcion !== "Limpieza")) return 1;
+  if (n === "make ready") return 2;
+  if (n === "limpieza general") return 3;
+  if (n === "alfombra") return 4;
+  return esFinal(t) ? 5 : null;
+}
+const finDe = (t, f) => dosDias(t) ? sumar(f, 1) : f;
+// Días de una unidad que ya tienen un trabajo anotado a mano o una tarea
+async function diasDeUnidad(unidad, { saltarTrabajo, conTareas } = {}) {
+  const dias = new Map();
+  for (const x of (await db.from("trabajos").select("*")).data || [])
+    if (x.unidad === unidad && !x.hecho && x.id !== saltarTrabajo) dias.set(x.fecha, x.trabajo);
+  if (!conTareas) return dias;
+  const c = revisar(await db.from("carpetas").select("*")).find(x => x.nombre === unidad && !x.mudado);
+  for (const t of c ? await pedirTareas(c.id) : []) {
+    if (t.hecha || !t.limite) continue;
+    dias.set(t.limite, t.texto);
+    dias.set(finDe(t, t.limite), t.texto);
+  }
+  return dias;
+}
+async function elegirDiaTarea(t, opcion, actualFecha, otras, mudanza, carpeta) {
+  if (!puedoAgendar()) { alert("No tienes permiso para agregar al calendario"); return undefined; }
   const tomados = ocupados(otras);
+  const aMano = carpeta ? await diasDeUnidad(carpeta.nombre) : new Map();
   let tope = mudanza ? limiteInspeccion(mudanza) : null;
   // Si ese límite ya pasó, se permite hasta el día antes del move in (si no, no habría ningún día)
   if (tope && tope < hoy() && mudanza > hoy()) tope = sumar(mudanza, -1);
   const sabado = permiteSabado(t);
+  const mio = rango(t, opcion);
+  const conFecha = otras.filter(x => x.limite && mio !== null && rango(x.t, x.opcion ?? x.t.opcion) !== null);
+  // Lo que va antes en el orden es obligatorio; pasarse de lo que va después solo se avisa
+  const despuesDe = conFecha.filter(x => rango(x.t, x.opcion ?? x.t.opcion) < mio)
+    .map(x => finDe(x.t, x.limite)).sort().pop();
   const regla = tr(sabado ? "De lunes a sábado." : "De lunes a viernes.") + tr(" Los días ocupados están bloqueados.")
-    + tr(dosDias(t) ? " Ocupa 2 días." : "") + tr(tope ? " Máximo " + corta(tope) + "." : "");
-  // La limpieza va después del Make Ready programado
-  const listoEl = esLimpieza(t, opcion) ? otras.find(x => esMakeReady(x.t) && !x.t.hecha)?.limite : null;
-  return elegirFecha(t.texto, regla + tr(listoEl ? " Después del Make Ready (" + corta(listoEl) + ")." : ""), actualFecha, f => {
-    if (listoEl && f <= listoEl) return false;
+    + tr(dosDias(t) ? " Ocupa 2 días." : "") + tr(tope ? " Máximo " + corta(tope) + "." : "")
+    + (despuesDe ? " " + tr("Va después del") + " " + corta(despuesDe) + "." : "");
+  const f = await elegirFecha(t.texto, regla, actualFecha, f => {
+    if (despuesDe && f <= despuesDe) return false;
+    if (carpeta?.moveout && f < carpeta.moveout) return false;
     const d = aFecha(f).getDay();
     if (d === 0 || (d === 6 && !sabado)) return false;
-    if (tomados.has(f) || (dosDias(t) && tomados.has(sumar(f, 1)))) return false;
+    if (tomados.has(f) || aMano.has(f) || (dosDias(t) && (tomados.has(sumar(f, 1)) || aMano.has(sumar(f, 1))))) return false;
     return !tope || f <= tope;
   });
+  if (!f) return f;
+  const pasados = conFecha.filter(x => rango(x.t, x.opcion ?? x.t.opcion) > mio && finDe(t, f) >= x.limite).map(x => x.t.texto);
+  if (pasados.length && !confirm(tr("⚠️ Ese día queda después de:") + " " + pasados.map(x => tr(x)).join(", ") + ". " + tr("¿Cambiar la fecha de todos modos?"))) return undefined;
+  return f;
 }
 
 // ---------- Datos ----------
@@ -1171,7 +1237,7 @@ const esFinal = t => t.texto.trim().toLowerCase() === "inspección final";
 const conOpcion = t => ["alfombra", "piso"].includes(t.texto.trim().toLowerCase());
 async function pedirTareas(id) {
   const datos = revisar(await db.from("tareas").select("*, completo:miembros!hecha_por(nombre)").eq("carpeta_id", id).order("id"));
-  return datos.sort((a, b) => esFinal(a) - esFinal(b) || (b.creado || "").localeCompare(a.creado || "") || a.id - b.id);
+  return datos.sort((a, b) => (rango(a) ?? 4.5) - (rango(b) ?? 4.5) || a.id - b.id);
 }
 const esPiso = t => t.texto.trim().toLowerCase() === "piso";
 
@@ -1230,9 +1296,9 @@ async function preguntar(c) {
       q.boton = elemento("button", q.fecha ? "📅 " + corta(q.fecha) : "📅 Fecha", "gris");
       q.boton.onclick = async () => {
         const otras = [
-          ...preguntas.filter(x => x !== q && x.lleva.checked).map(x => ({ t: x.t, limite: x.fecha })),
+          ...preguntas.filter(x => x !== q && x.lleva.checked).map(x => ({ t: x.t, limite: x.fecha, opcion: x.opcion?.value })),
           ...tareas.filter(x => x.hecha).map(x => ({ t: x, limite: x.limite }))];
-        const f = await elegirDiaTarea(t, q.opcion?.value, q.fecha, otras, c.mudanza);
+        const f = await elegirDiaTarea(t, q.opcion?.value, q.fecha, otras, c.mudanza, c);
         if (f === undefined) return;
         q.fecha = f;
         q.boton.textContent = f ? "📅 " + corta(f) : "📅 Fecha";
@@ -1267,7 +1333,6 @@ $("guardarLista").onclick = async () => {
     }
     $("asistente").hidden = true;
     cargar();
-    await abrirMateriales(actual);
   } finally {
     $("guardarLista").disabled = false;
   }
@@ -1423,7 +1488,16 @@ function filasRiesgo(carpetas, tareas) {
   const tarde = carpetas.filter(inspTarde).sort((a, b) => a.mudanza.localeCompare(b.mudanza))
     .map(c => () => filaEvento("⚠️ " + c.nombre + " · " + tr("Inspección move in") + " " + corta(c.insp_fecha),
       falta("Mudanza", c.mudanza), c, "atrasada"));
-  return tarde.concat(carpetas.filter(c => !c.cerrada && c.mudanza && faltan(c.mudanza) <= DIAS_RIESGO)
+  const atrasos = carpetas.filter(c => !c.cerrada).flatMap(c => {
+    const suyas = tareas.filter(t => t.carpeta_id === c.id && !t.hecha && t.limite);
+    const mr = suyas.find(esMakeReady);
+    if (!mr) return [];
+    const despues = suyas.filter(t => rango(t) < 2 && finDe(t, t.limite) >= mr.limite);
+    const que = despues.length ? despues.map(t => tr(t.texto)).join(", ") + " " + tr("queda después del Make Ready")
+      : mr.limite < hoy() ? tr("Make Ready atrasado") : "";
+    return que ? [() => filaEvento("⚠️ " + c.nombre + " · " + que, "Make Ready " + corta(mr.limite), c, "atrasada")] : [];
+  });
+  return tarde.concat(atrasos, carpetas.filter(c => !c.cerrada && c.mudanza && faltan(c.mudanza) <= DIAS_RIESGO)
     .sort((a, b) => a.mudanza.localeCompare(b.mudanza))
     .map(c => ({ c, n: tareas.filter(t => t.carpeta_id === c.id && !t.hecha).length }))
     .filter(x => x.n)
@@ -1874,15 +1948,112 @@ async function abrirTrabajo(editar) {
 }
 function claseForm() {
   const move = $("claseTrabajo").value === "movein";
+  const salida = $("claseTrabajo").value === "moveout";
   $("camposMove").hidden = !move;
-  $("camposTrabajo").hidden = move;
+  $("camposSalida").hidden = !salida;
+  $("camposTrabajo").hidden = move || salida;
 }
 $("claseTrabajo").onchange = async () => {
   claseForm();
+  if ($("claseTrabajo").value === "moveout") return prepararSalida();
   if ($("claseTrabajo").value !== "movein") return;
   await pedirUnidades();
   llenarEdificios($("moveEdificio"), $("moveUnidad"));
 };
+// Move out: fotos de daños, materiales, appliances y schedule, uno tras otro
+let salidaPendiente = null, alCerrarCamara = null, alTerminarMateriales = null;
+async function prepararSalida(unidad) {
+  await pedirUnidades();
+  llenarEdificios($("salidaEdificio"), $("salidaUnidad"));
+  const u = unidades.find(x => x.nombre === unidad);
+  if (u) {
+    $("salidaEdificio").value = u.edificio;
+    llenarUnidades($("salidaEdificio"), $("salidaUnidad"));
+    $("salidaUnidad").value = u.nombre;
+  }
+  $("salidaFecha").value = hoy();
+}
+async function moveOut(unidad) {
+  await abrirTrabajo(null);
+  $("claseTrabajo").value = "moveout";
+  claseForm();
+  await prepararSalida(unidad);
+}
+$("salidaEdificio").onchange = () => llenarUnidades($("salidaEdificio"), $("salidaUnidad"));
+$("seguirSalida").onclick = async () => {
+  const nombre = $("salidaUnidad").value, moveout = $("salidaFecha").value;
+  if (!nombre) return alert("Elige el edificio y la unidad.");
+  if (!moveout) return alert("Elige el día.");
+  $("seguirSalida").disabled = true;
+  try {
+    const abierta = revisar(await db.from("carpetas").select("*")).find(x => x.nombre === nombre && !x.mudado);
+    if (abierta) {
+      if (!confirm(nombre + " ya está abierto. ¿Quieres verlo?")) return;
+      $("formTrabajo").hidden = true;
+      return abrir(abierta);
+    }
+    const plano = await planoDe(nombre);
+    $("formTrabajo").hidden = true;
+    // Si faltan datos de la unidad se piden una sola vez
+    if (CAMPOS_PLANO.some(([, k]) => !plano[k])) {
+      mostrar("carpetas");
+      await abrirFormulario(nombre);
+      salidaPendiente = { nombre, moveout };
+      return;
+    }
+    await crearSalida({ nombre, moveout, ...plano });
+  } finally {
+    $("seguirSalida").disabled = false;
+  }
+};
+async function crearSalida(datos) {
+  const { data, error } = await db.from("carpetas").insert(datos).select("*");
+  if (error) { alert(tr("No se pudo guardar. ¿Ya pegaste el SQL 1.0.22?") + " (" + error.message + ")"); return false; }
+  const c = data[0];
+  avisar("🚪 Move out: " + c.nombre);
+  abrir(c);
+  alCerrarCamara = async () => {
+    alCerrarCamara = null;
+    alTerminarMateriales = () => {
+      alTerminarMateriales = null;
+      pedirAppliances(c, () => preguntar(c));
+    };
+    await abrirMateriales(c);
+  };
+  abrirCamara("antes");
+  return true;
+}
+// Appliances que hay que reemplazar: van a la lista de compras
+let trasAppliances = null, aptoAppliances = null;
+function pedirAppliances(c, luego) {
+  aptoAppliances = c;
+  trasAppliances = luego || null;
+  $("appsApto").textContent = c.nombre;
+  $("listaApps").replaceChildren(...APARATOS.map(a => {
+    const l = elemento("label", "", "marcar");
+    const m = elemento("input");
+    m.type = "checkbox";
+    m.value = a;
+    l.append(m, elemento("span", a));
+    return l;
+  }));
+  $("pedirApps").hidden = false;
+}
+function cerrarAppliances() {
+  $("pedirApps").hidden = true;
+  const luego = trasAppliances;
+  trasAppliances = null;
+  luego?.();
+}
+$("guardarApps").onclick = async () => {
+  const marcados = [...$("listaApps").querySelectorAll("input:checked")].map(m => m.value);
+  if (marcados.length) {
+    revisar(await db.from("materiales").insert(marcados.map(a => ({ carpeta_id: aptoAppliances.id, texto: "Appliance: " + a, cantidad: 1 }))));
+    cargar();
+  }
+  cerrarAppliances();
+};
+$("saltarApps").onclick = cerrarAppliances;
 $("moveEdificio").onchange = () => llenarUnidades($("moveEdificio"), $("moveUnidad"));
 $("seguirMove").onclick = async () => {
   const nombre = $("moveUnidad").value;
@@ -1917,6 +2088,10 @@ $("guardarTrabajo").onclick = async () => {
   const d = aFecha(fecha).getDay();
   if (d === 0) return alert("Los domingos no se trabaja.");
   if (cambiaDia && d === 6 && !/pintura|paint|limpieza|clean|trash/i.test(trabajo)) return alert("El sábado solo pintura, limpieza o trash out.");
+  if (cambiaDia || unidad !== trabajoEditado?.unidad) {
+    const otro = (await diasDeUnidad(unidad, { saltarTrabajo: trabajoEditado?.id, conTareas: true })).get(fecha);
+    if (otro) return alert(tr("Ese día ya hay un trabajo en ese apartamento:") + " " + tr(otro));
+  }
   $("guardarTrabajo").disabled = true;
   try {
     const datos = { unidad, fecha, trabajo, vendor: $("vendorTrabajo").value, nota: $("notaTrabajo").value.trim() };
@@ -2114,7 +2289,10 @@ function cargar() {
   if (vista === "historial") cargarHistorial();
 }
 
+// Todo hecho menos la inspección final, y todavía sin fecha de move in
+const esperaMoveIn = (c, tareas) => !c.cerrada && !c.mudanza && tareas.length > 0 && tareas.every(t => t.hecha || esFinal(t));
 function etiquetaEstado(estado) {
+  if (estado === "Listo, esperando move in") return elemento("span", estado, "sello listo");
   return elemento("span", estado, { "En proceso": "sello proceso", "Listo": "sello listo" }[estado] || "sello");
 }
 function cuentas(c) {
@@ -2126,6 +2304,8 @@ function cuentas(c) {
 
 async function cargarCarpetas() {
   const datos = revisar(await db.from("carpetas").select("*").order("nombre")).filter(c => !c.mudado);
+  const todas = revisar(await db.from("tareas").select("*"));
+  for (const c of datos) if (esperaMoveIn(c, todas.filter(t => t.carpeta_id === c.id))) c.estado = "Listo, esperando move in";
   // Primero el move in más cercano; sin fecha al final
   datos.sort((a, b) => (a.mudanza || "9999").localeCompare(b.mudanza || "9999") ||
     a.nombre.localeCompare(b.nombre, "es", { numeric: true, sensitivity: "base" }));
@@ -2266,7 +2446,7 @@ async function abrirFicha(unidad) {
   $("fichaEditar").onclick = () => editarDatos(unidad, plano);
   $("fichaPlano").replaceChildren(...[["Floor plan", plano.floor_plan], ["Nivel (piso)", plano.piso], ["Cuartos", plano.cuartos], ["Baños", plano.banos]]
     .map(([k, v]) => { const d = elemento("div"); d.append(elemento("small", k), elemento("b", v || "—")); return d; }));
-  $("fichaEstado").textContent = actualU ? "Make Ready: " + tr(actualU.estado) + (actualU.mudanza ? " · Move in " + diaDe(actualU.mudanza) : "") : "";
+  $("fichaEstado").textContent = actualU ? "Make Ready: " + tr(!suyas.some(t => !esFinal(t)) && suyas.length && !actualU.mudanza ? "Listo, esperando move in" : actualU.estado) + (actualU.mudanza ? " · Move in " + diaDe(actualU.mudanza) : "") : "";
 
   const linea = (titulo, detalle) => {
     const d = elemento("div", "", "linea");
@@ -2280,13 +2460,10 @@ async function abrirFicha(unidad) {
   $("fichaPendiente").replaceChildren(...(porHacer.length ? porHacer : [vacio("No hay trabajo pendiente.")]));
   $("fichaAbrir").hidden = !actualU;
   $("fichaAbrir").onclick = () => { $("ficha").hidden = true; abrir(actualU); };
-  $("fichaEmpezar").hidden = !!actualU;
+  $("fichaEmpezar").hidden = !!actualU || !puedoAgendar();
   $("fichaEmpezar").onclick = () => {
     $("ficha").hidden = true;
-    mostrar("carpetas");
-    $("buscar").value = "";
-    $("buscar").dispatchEvent(new Event("input"));
-    abrirFormulario(unidad);
+    moveOut(unidad);
   };
 
   // Historial, por partes
@@ -2454,6 +2631,7 @@ async function buscarAppliance() {
 }
 
 function abrir(c) {
+  alCerrarCamara = alTerminarMateriales = trasAppliances = null;
   actual = c;
   reporte = null;
   for (const id of ["tareas", "materiales", "fotos", "datos", "cuentas", "estado", "resInsp", "record"]) $(id).replaceChildren();
@@ -2546,8 +2724,8 @@ async function cargarCarpeta() {
   await enlazar(fotos);
   if (miTurno !== turno) return;
 
-  $("estado").replaceChildren(etiquetaEstado(c.estado));
-  $("datos").replaceChildren(...[["Floor plan", c.floor_plan], ["Bedrooms", c.cuartos], ["Bathrooms", c.banos], ["Floor", c.piso]]
+  $("estado").replaceChildren(etiquetaEstado(esperaMoveIn(c, tareas) ? "Listo, esperando move in" : c.estado));
+  $("datos").replaceChildren(...[["Floor plan", c.floor_plan], ["Bedrooms", c.cuartos], ["Bathrooms", c.banos], ["Floor", c.piso], ...(c.moveout ? [["Move out", corta(c.moveout)]] : [])]
     .map(([k, v]) => elemento("div", k + ": " + (v || "—"))));
   $("cuentas").replaceChildren(...cuentas(c));
   $("btnMudanza").textContent = c.mudanza ? "📅 Mudanza: " + corta(c.mudanza) : "📅 Agregar fecha de move in";
@@ -2601,6 +2779,7 @@ function pintarTareas(c, tareas) {
       }
       if (marca.checked && esFinal(t)) {
         marca.checked = false;
+        if (!c.mudanza) return alert("Primero pon la fecha de move in.");
         if (tareas.some(x => !x.hecha && x.id !== t.id)) return alert("Primero completa todas las tareas.");
         return pedirFotos(t.id);
       }
@@ -2634,6 +2813,7 @@ function pintarTareas(c, tareas) {
         centro.append(op);
       }
     }
+    if (esFinal(t) && !t.hecha && !c.mudanza) centro.append(elemento("div", "🔒 Se hace cuando haya fecha de move in", "meta"));
     if (bloqueada) centro.append(elemento("div", sinFecha ? "🔒 Primero programa el Make Ready" : "🔒 Se marca cuando el Make Ready esté listo", "meta"));
     if (esMakeReady(t)) {
       if (t.hecha && t.encargado) centro.append(elemento("div", "Realizado por " + t.encargado, "meta"));
@@ -2656,7 +2836,7 @@ function pintarTareas(c, tareas) {
         const b = elemento("button", t.limite ? corta(t.limite) : "Elegir fecha");
         b.onclick = async () => {
           const otras = tareas.filter(x => x.id !== t.id).map(x => ({ t: x, limite: x.limite }));
-          const f = await elegirDiaTarea(t, t.opcion, t.limite, otras, c.mudanza);
+          const f = await elegirDiaTarea(t, t.opcion, t.limite, otras, c.mudanza, c);
           if (f !== undefined) cambiar("tareas", t.id, { limite: f });
         };
         fechas.append(b);
@@ -2795,6 +2975,7 @@ $("finMateriales").onclick = async () => {
   if (!(await agregarPedir(["blinds", "covers", "partes", "otro"]))) return;
   $("pasoMateriales").hidden = true;
   cargar();
+  alTerminarMateriales?.();
 };
 
 // ---------- Fotos ----------
@@ -2906,6 +3087,7 @@ function cerrarCamara() {
   for (const f of tomadas) URL.revokeObjectURL(f.url);
   tomadas = [];
   $("camara").hidden = true;
+  alCerrarCamara?.();
 }
 $("camaraTomar").onclick = () => {
   const v = $("camaraVideo");
@@ -3124,7 +3306,7 @@ async function crearPdf(id = actual.id) {
   const final = tareas.find(esFinal);
   const abierto = tareas.map(t => t.creado).filter(Boolean).sort()[0];
   const datos = [["Floor plan", c.floor_plan], ["Bedrooms", c.cuartos], ["Bathrooms", c.banos], [IDIOMA === "en" ? "Floor" : "Piso", c.piso],
-    ["Abierto", dia(abierto)], ["Inspección", final?.hecha ? dia(final.hecha_en) : "Pendiente"],
+    c.moveout ? ["Move out", dia(c.moveout)] : ["Abierto", dia(abierto)], ["Inspección", final?.hecha ? dia(final.hecha_en) : "Pendiente"],
     ["Move in", c.mudanza ? dia(c.mudanza) : "Sin fecha"], ["Tareas", tareas.filter(t => t.hecha).length + " de " + tareas.length]];
   pdf.setFillColor(...FONDO);
   pdf.roundedRect(X, y, ANCHO, 30, 2, 2, "F");
@@ -3503,14 +3685,15 @@ async function reprogramar(x, aMano) {
   const t = x.t;
   if (x.otro) {
     const sabado = /pintura|paint|limpieza|clean|trash/i.test(t.trabajo);
+    const otros = t.unidad ? await diasDeUnidad(t.unidad, { saltarTrabajo: t.id, conTareas: true }) : new Map();
     const f = await elegirFecha((t.unidad ? t.unidad + " · " : "") + t.trabajo,
       tr(sabado ? "De lunes a sábado." : "De lunes a viernes."), null,
-      f => (aMano ? f >= hoy() : f > hoy()) && aFecha(f).getDay() !== 0 && (aFecha(f).getDay() !== 6 || sabado));
+      f => !otros.has(f) && (aMano ? f >= hoy() : f > hoy()) && aFecha(f).getDay() !== 0 && (aFecha(f).getDay() !== 6 || sabado));
     if (!f) return false;
     revisar(await db.from("trabajos").update({ fecha: f }).eq("id", t.id));
   } else {
     const otras = (await pedirTareas(x.carpeta.id)).filter(y => y.id !== t.id).map(y => ({ t: y, limite: y.limite }));
-    const f = await elegirDiaTarea(t, t.opcion, t.limite, otras, x.carpeta.mudanza);
+    const f = await elegirDiaTarea(t, t.opcion, t.limite, otras, x.carpeta.mudanza, x.carpeta);
     if (f === undefined || (f === null && !aMano)) return false;
     revisar(await db.from("tareas").update({ limite: f }).eq("id", t.id));
   }
@@ -3588,7 +3771,7 @@ async function revisarPregunta() {
   const turno = turnoPregunta();
   if (!turno || preguntando || !$("pregunta").hidden) return;
   // No interrumpir otra ventana abierta
-  if (["asistente", "pasoMateriales", "pedir", "quien", "cal", "formTrabajo", "formVendor", "lector", "visor", "inspeccionMove", "ficha", "asignar", "formAppliance", "item", "camara"].some(id => !$(id).hidden)) return;
+  if (["asistente", "pasoMateriales", "pedir", "quien", "cal", "formTrabajo", "formVendor", "lector", "visor", "inspeccionMove", "ficha", "asignar", "formAppliance", "item", "camara", "pedirApps"].some(id => !$(id).hidden)) return;
   try { if (localStorage.getItem("preguntado") === turno) return; } catch (e) {}
   preguntando = true;
   try {
@@ -3916,14 +4099,13 @@ $("btnCarpeta").onclick = async () => {
   const campos = ["nuevaCarpeta", "floorPlan", "cuartos", "banos", "piso"];
   const [nombre, floor_plan, cuartos, banos, piso] = campos.map(id => $(id).value.trim());
   if (!nombre || !floor_plan || !cuartos || !banos || !piso) return alert("Llena todos los datos del apartamento.");
-  const nuevas = revisar(await db.from("carpetas").insert({ nombre, floor_plan, cuartos, banos, piso }).select("*"));
+  const moveout = salidaPendiente?.nombre === nombre ? salidaPendiente.moveout : hoy();
   for (const id of campos) $(id).value = "";
   liberarPlano();
   unidades = [];
   $("formulario").hidden = true;
-  avisar("🏠 Nuevo apartamento agregado: " + nombre);
-  abrir(nuevas[0]);
-  preguntar(nuevas[0]);
+  salidaPendiente = null;
+  await crearSalida({ nombre, floor_plan, cuartos, banos, piso, moveout });
 };
 async function ponerMoveIn(c) {
   if (!puedoAgendar()) return alert("No tienes permiso para agregar al calendario");
@@ -3944,6 +4126,7 @@ $("btnTarea").onclick = async () => {
   cargar();
 };
 $("btnMateriales").onclick = () => abrirMateriales(actual);
+$("btnPedirApps").onclick = () => pedirAppliances(actual);
 $("btnEnviar").onclick = async () => {
   const texto = $("texto").value.trim();
   if (!texto) return;
@@ -4207,7 +4390,7 @@ $("archivoRespaldo").onchange = async () => {
   cargar();
 };
 
-const VERSION = 42; // número interno para actualizar; el que se ve es v.1.0.21
+const VERSION = 43; // número interno para actualizar; el que se ve es v.1.0.22
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
