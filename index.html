@@ -266,7 +266,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.18</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.19</small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -989,6 +989,8 @@ Object.assign(INGLES, { "Trabajo pendiente": "Pending work", "No hay trabajo pen
 
 Object.assign(INGLES, { "✏️ Editar datos": "✏️ Edit details", "Editar datos": "Edit details", "Sin señal. Intenta guardar cuando vuelva la señal.": "No signal. Try saving when the signal is back.", "No se pudo guardar. ¿Ya pegaste el SQL 1.0.18?": "Could not save. Did you run the 1.0.18 SQL?" });
 
+Object.assign(INGLES, { "Reprogramar": "Reschedule" });
+
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
   const [, antes, t, despues] = String(texto).match(/^(\s*)([\s\S]*?)(\s*)$/);
@@ -1137,7 +1139,9 @@ function ocupados(otras) {
 function elegirDiaTarea(t, opcion, actualFecha, otras, mudanza) {
   if (!puedoAgendar()) { alert("No tienes permiso para agregar al calendario"); return Promise.resolve(undefined); }
   const tomados = ocupados(otras);
-  const tope = mudanza ? limiteInspeccion(mudanza) : null;
+  let tope = mudanza ? limiteInspeccion(mudanza) : null;
+  // Si ese límite ya pasó, se permite hasta el día antes del move in (si no, no habría ningún día)
+  if (tope && tope < hoy() && mudanza > hoy()) tope = sumar(mudanza, -1);
   const sabado = permiteSabado(t);
   const regla = tr(sabado ? "De lunes a sábado." : "De lunes a viernes.") + tr(" Los días ocupados están bloqueados.")
     + tr(dosDias(t) ? " Ocupa 2 días." : "") + tr(tope ? " Máximo " + corta(tope) + "." : "");
@@ -1779,6 +1783,7 @@ function filaTrabajo(e) {
     centro.onclick = x => { if (!x.target.closest("a,button")) abrirTrabajo(e); };
   }
   fila.append(centro);
+  if (!e.hecho && puedoAgendar()) fila.append(botonFecha({ t: e, otro: true }));
   if (!e.hecho) fila.append(hecho);
   if (puedoAgendar()) fila.append(borrar);
   return fila;
@@ -3251,9 +3256,25 @@ function filaEvento(texto, detalle, carpeta, clase) {
   };
   return b;
 }
-const filaTarea = e => filaEvento((e.hecha ? "✅ " : "🔧 ") + e.carpeta.nombre + " · " + e.texto,
-  diaLargo(e.f) + (e.encargado ? " · " + e.encargado : "") + (e.programado_nombre ? " · " + tr("Agregó") + ": " + e.programado_nombre : "") + (!e.hecha && e.f < hoy() ? " · Atrasada" : ""),
-  e.carpeta, !e.hecha && e.f < hoy() ? "atrasada" : "");
+function filaTarea(e) {
+  const atrasada = !e.hecha && e.f < hoy();
+  const texto = (e.hecha ? "✅ " : "🔧 ") + e.carpeta.nombre + " · " + e.texto;
+  const detalle = diaLargo(e.f) + (e.encargado ? " · " + e.encargado : "") + (e.programado_nombre ? " · " + tr("Agregó") + ": " + e.programado_nombre : "") + (atrasada ? " · Atrasada" : "");
+  const boton = filaEvento(texto, detalle, e.carpeta, atrasada ? "atrasada" : "");
+  if (e.hecha || e.carpeta.cerrada || esFinal(e) || !puedoAgendar()) return boton;
+  const fila = elemento("div", "", "evento trabajo");
+  const centro = elemento("div", "", "editable");
+  centro.append(...boton.childNodes);
+  centro.onclick = boton.onclick;
+  fila.append(centro, botonFecha({ t: e, carpeta: e.carpeta }));
+  return fila;
+}
+function botonFecha(x) {
+  const b = elemento("button", "📅");
+  b.setAttribute("aria-label", "Reprogramar");
+  b.onclick = async () => { if (await reprogramar(x, true)) cargar(); };
+  return b;
+}
 // Verde: más de 7 días; amarillo: de 4 a 7; rojo: 3 días o menos (y el mismo día)
 function colorMudanza(f) {
   const dias = Math.round((aFecha(f) - aFecha(hoy())) / 86400000);
@@ -3440,20 +3461,20 @@ async function pendientesDeHoy() {
   return [...tareas, ...otros, ...insp].sort((a, b) => a.f.localeCompare(b.f));
 }
 // Pide el nuevo día de una tarea sin completar
-async function reprogramar(x) {
+async function reprogramar(x, aMano) {
   if (!puedoAgendar()) return alert("No tienes permiso para agregar al calendario"), false;
   const t = x.t;
   if (x.otro) {
     const sabado = /pintura|paint|limpieza|clean|trash/i.test(t.trabajo);
     const f = await elegirFecha((t.unidad ? t.unidad + " · " : "") + t.trabajo,
       tr(sabado ? "De lunes a sábado." : "De lunes a viernes."), null,
-      f => f > hoy() && aFecha(f).getDay() !== 0 && (aFecha(f).getDay() !== 6 || sabado));
+      f => (aMano ? f >= hoy() : f > hoy()) && aFecha(f).getDay() !== 0 && (aFecha(f).getDay() !== 6 || sabado));
     if (!f) return false;
     revisar(await db.from("trabajos").update({ fecha: f }).eq("id", t.id));
   } else {
     const otras = (await pedirTareas(x.carpeta.id)).filter(y => y.id !== t.id).map(y => ({ t: y, limite: y.limite }));
     const f = await elegirDiaTarea(t, t.opcion, t.limite, otras, x.carpeta.mudanza);
-    if (!f) return false;
+    if (f === undefined || (f === null && !aMano)) return false;
     revisar(await db.from("tareas").update({ limite: f }).eq("id", t.id));
   }
   return true;
@@ -4118,7 +4139,7 @@ $("archivoRespaldo").onchange = async () => {
   cargar();
 };
 
-const VERSION = 39; // número interno para actualizar; el que se ve es v.1.0.18
+const VERSION = 40; // número interno para actualizar; el que se ve es v.1.0.19
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
