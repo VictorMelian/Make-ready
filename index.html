@@ -266,7 +266,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.20</small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.21</small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Esta semana</h2><div id="semana"></div></div>
@@ -314,12 +314,12 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 <section id="carpetas" hidden>
   <header class="barra buscando"><input id="buscar" type="search" placeholder="🔍 Apartamento o appliance"></header>
   <div id="resBusqueda"></div>
-  <div class="dos accionesA">
-    <button id="btnAgregar">＋ Agregar apartamento</button>
+  <button id="btnHistorial" class="gris">📚 Historial de unidades</button>
+  <div class="dos">
+    <button id="btnAppliance" class="gris">🔌 Cambio de appliance</button>
     <button id="btnCompras" class="gris">🛒 Lista de compras</button>
   </div>
-  <button id="btnHistorial" class="gris">📚 Historial de unidades</button>
-  <button id="btnAppliance" class="gris">🔌 Cambio de appliance</button>
+  <button id="btnMoveIns" class="gris">📁 Historial de move in</button>
   <div id="formulario" class="panel" hidden>
     <div class="dos">
       <select id="edificio" aria-label="Edificio"></select>
@@ -333,6 +333,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <select id="piso" aria-label="Floor"><option value="">Floor</option><option value="1">Floor 1</option><option value="2">Floor 2</option><option value="3">Floor 3</option><option value="Townhouse">Townhouse</option></select>
     <button id="corregirPlan" class="gris" hidden>✏️ Corregir</button>
     <button id="btnCarpeta">Crear</button>
+    <button id="cancelarCarpeta" class="gris">Cancelar</button>
   </div>
   <h2 class="dia">🚚 Move in</h2>
   <div id="lista"></div>
@@ -427,7 +428,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="docsMakeReady" hidden>
-  <header class="barra"><button id="volverDocsMR">‹ Documentos</button><h1>Make Ready</h1></header>
+  <header class="barra"><button id="volverDocsMR">‹ Documentos</button><h1>Historial de move in</h1></header>
   <input id="buscarDoc" type="search" placeholder="🔍 Buscar apartamento">
   <div id="listaDocs"></div>
 </section>
@@ -605,6 +606,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <h2 class="dia">Trabajo pendiente</h2>
     <div id="fichaPendiente"></div>
     <button id="fichaAbrir" class="gris" hidden>Abrir apartamento</button>
+    <button id="fichaEmpezar" class="gris" hidden>▶️ Empezar Make Ready</button>
     <button id="fichaVer">📚 Ver historial</button>
     <div id="fichaHistorial" hidden></div>
     <button id="cerrarFicha" class="gris">Cerrar</button>
@@ -995,6 +997,10 @@ Object.assign(INGLES, { "Lo recomendado es a más tardar el": "Recommended no la
   "¿Cambiar la fecha de todos modos?": "Change the date anyway?", "No se pudo guardar. ¿Ya pegaste el SQL 1.0.20?": "Could not save. Did you run the 1.0.20 SQL?" });
 PATRONES.push([/^Inspección move in (\S+) se movió al (\S+): pone en riesgo el move in del (\S+)$/, "Move-in inspection $1 moved to $2: it puts the $3 move-in at risk"]);
 
+Object.assign(INGLES, { "📁 Historial de move in": "📁 Move-in history", "Historial de move in": "Move-in history", "▶️ Empezar Make Ready": "▶️ Start Make Ready", "Empezar Make Ready": "Start Make Ready",
+  "Este apartamento ya se mudó. Su PDF está en Apartamentos → Historial de move in.": "This apartment already moved in. Its PDF is in Apartments → Move-in history.",
+  "Las inspecciones pasadas están en el PDF.": "Past inspections are in the PDF.", "‹ Apartamentos": "‹ Apartments" });
+
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
   const [, antes, t, despues] = String(texto).match(/^(\s*)([\s\S]*?)(\s*)$/);
@@ -1063,7 +1069,7 @@ function mostrar(id) {
   vista = id;
   document.body.classList.toggle("home", id === "inicio");
   $("irInicio").classList.toggle("activo", id === "inicio" || id === "agenda");
-  $("irCarpetas").classList.toggle("activo", id === "carpetas" || id === "carpeta" || id === "historial");
+  $("irCarpetas").classList.toggle("activo", id === "carpetas" || id === "carpeta" || id === "historial" || (id === "docsMakeReady" && docsDesdeAptos));
   $("irVendors").classList.toggle("activo", id === "vendors" || id === "vendor");
 }
 
@@ -1764,9 +1770,23 @@ $("borrarDoc").onclick = async () => {
 };
 $("buscarDoc").oninput = () => cargarDocumentos();
 $("irDocumentos").onclick = () => { mostrar("documentos"); scrollTo(0, 0); };
-$("carpetaMakeReady").onclick = () => { $("buscarDoc").value = ""; mostrar("docsMakeReady"); scrollTo(0, 0); cargar(); };
+let docsDesdeAptos = false;
+function abrirMoveIns(desdeAptos) {
+  docsDesdeAptos = desdeAptos;
+  $("volverDocsMR").textContent = desdeAptos ? "‹ Apartamentos" : "‹ Documentos";
+  $("buscarDoc").value = "";
+  mostrar("docsMakeReady");
+  scrollTo(0, 0);
+  cargar();
+}
+$("carpetaMakeReady").onclick = () => abrirMoveIns(false);
+$("btnMoveIns").onclick = () => abrirMoveIns(true);
 $("volverDocumentos").onclick = () => { mostrar("miCuenta"); pintarCuenta(); };
-$("volverDocsMR").onclick = () => mostrar("documentos");
+$("volverDocsMR").onclick = () => {
+  if (!docsDesdeAptos) return mostrar("documentos");
+  mostrar("carpetas");
+  cargar();
+};
 
 // ---------- Otros trabajos del calendario ----------
 const TRABAJOS_COMUNES = ["Landscaping", "Pest Control", "Plumbing", "Electrical", "HVAC", "Pool", "Pressure Washing", "Roofing", "Appliance Repair", "Painting", "Cleaning", "Trash Out"];
@@ -2162,12 +2182,14 @@ async function cargarHechos() {
 $("verHechos").onclick = () => { todosHechos = !todosHechos; cargarHechos(); };
 
 // Ventana con todo lo que se ha hecho en una unidad
+// Trabajo del Make Ready hecho por un vendor: es lo que se conserva después del move in
+const deVendor = t => !!(t.hecha && t.encargado && !esFinal(t) && tipo(t) !== "make ready");
 async function datosRecord(unidad) {
   const carpetas = revisar(await db.from("carpetas").select("*")).filter(c => c.nombre === unidad);
   const porId = new Map(carpetas.map(c => [c.id, c]));
   const trabajos = ((await db.from("trabajos").select("*")).data || []).filter(t => t.unidad === unidad);
   const tareas = revisar(await db.from("tareas").select("*"))
-    .filter(t => porId.has(t.carpeta_id) && (t.hecha || t.limite || t.encargado));
+    .filter(t => porId.has(t.carpeta_id) && (porId.get(t.carpeta_id).mudado ? deVendor(t) : t.hecha || t.limite || t.encargado));
   const cambios = ((await db.from("appliances").select("*")).data || []).filter(a => a.unidad === unidad);
   const items = [
     ...trabajos.map(t => ({ icono: t.hecho ? "✅" : "🗓", titulo: t.trabajo, f: (t.hecho && t.hecho_en) || t.fecha,
@@ -2177,9 +2199,9 @@ async function datosRecord(unidad) {
       campos: [["Estado", tr(t.hecha ? "Completado" : "Pendiente")], ["Completado", diaDe(t.hecha_en)], ["Programado", diaDe(t.limite)], ["Vendor", t.encargado], ["Descripción", "Make Ready"], ["Agregó", t.programado_nombre]] })),
     ...cambios.map(a => ({ icono: "🔌", titulo: a.aparato, f: a.fecha, appliance: a.id, cambio: a,
       campos: [["Fecha del cambio", diaDe(a.fecha)], ["Marca / modelo", a.marca], ["Serie", a.serie], ["Nota", a.nota], ["Agregó", a.creado_nombre]] })),
-    ...carpetas.filter(c => c.insp).map(c => ({ icono: "🔍", titulo: tr("Inspección move in"), f: c.insp_en || c.mudanza || "", carpeta: c,
+    ...carpetas.filter(c => c.insp && !c.mudado).map(c => ({ icono: "🔍", titulo: tr("Inspección move in"), f: c.insp_en || c.mudanza || "", carpeta: c,
       campos: [["Completado", diaDe(c.insp_en)], ["Resultado", resumenInsp(c)]] })),
-    ...carpetas.filter(c => c.mudado).map(c => ({ icono: "🚚", titulo: tr("Mudado"), f: c.mudado, carpeta: c,
+    ...carpetas.filter(c => c.mudado).map(c => ({ icono: "🚚", titulo: "Move in", f: c.mudanza || c.mudado, carpeta: c,
       campos: [["Move in", diaDe(c.mudanza)], ["Completado", diaDe(c.mudado)]] }))
   ].sort((a, b) => (b.f || "").localeCompare(a.f || ""));
   const cuenta = new Map();
@@ -2258,6 +2280,14 @@ async function abrirFicha(unidad) {
   $("fichaPendiente").replaceChildren(...(porHacer.length ? porHacer : [vacio("No hay trabajo pendiente.")]));
   $("fichaAbrir").hidden = !actualU;
   $("fichaAbrir").onclick = () => { $("ficha").hidden = true; abrir(actualU); };
+  $("fichaEmpezar").hidden = !!actualU;
+  $("fichaEmpezar").onclick = () => {
+    $("ficha").hidden = true;
+    mostrar("carpetas");
+    $("buscar").value = "";
+    $("buscar").dispatchEvent(new Event("input"));
+    abrirFormulario(unidad);
+  };
 
   // Historial, por partes
   const esInsp = x => x.icono === "🔍" || x.final;
@@ -2273,7 +2303,7 @@ async function abrirFicha(unidad) {
     return b;
   });
   const fotos = [];
-  for (const c of carpetas) fotos.push(...revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", c.id)).filter(m => m.foto));
+  for (const c of carpetas.filter(c => !c.mudado)) fotos.push(...revisar(await db.from("mensajes").select("*, miembros(nombre)").eq("carpeta_id", c.id)).filter(m => m.foto));
   fotos.sort((a, b) => b.creado.localeCompare(a.creado));
   try { await enlazar(fotos); } catch (e) {}
   if (fotos.length) {
@@ -2294,7 +2324,7 @@ async function abrirFicha(unidad) {
   const cifrasDiv = elemento("div", cifras, "meta");
   cifrasDiv.setAttribute("data-no-tr", "");
   $("fichaHistorial").replaceChildren(
-    ...grupo("🔍 Inspecciones", esInsp, "Todavía no se ha inspeccionado."),
+    ...grupo("🔍 Inspecciones", esInsp, carpetas.some(c => c.mudado) ? "Las inspecciones pasadas están en el PDF." : "Todavía no se ha inspeccionado."),
     ...grupo("🔌 Appliances cambiados", x => x.appliance, "No se han cambiado appliances."),
     elemento("h2", "📁 Archivos de move in", "dia"), ...(archivos.length ? archivos : [vacio("No hay archivos de move in.")]),
     ...grupo("✅ Trabajos realizados", x => !esInsp(x) && !x.appliance && x.icono === "✅", "Sin trabajos realizados todavía."),
@@ -3257,7 +3287,7 @@ function filaEvento(texto, detalle, carpeta, clase) {
   const b = elemento("button", "", "evento");
   b.append(elemento("div", texto, clase), elemento("div", detalle, "meta"));
   b.onclick = () => {
-    if (carpeta.mudado) return alert("Este apartamento ya se mudó. Su PDF está en tu cuenta → Documentos.");
+    if (carpeta.mudado) return alert("Este apartamento ya se mudó. Su PDF está en Apartamentos → Historial de move in.");
     $("delDia").hidden = true;
     abrir(carpeta);
   };
@@ -3772,7 +3802,8 @@ async function cargarVendors() {
   const carpetas = revisar(rc);
   const otros = ro.data || [];
   if (miTurno !== turnoVendors) return;
-  const suyas = v => tareas.filter(t => t.encargado === v.nombre && tipo(t) !== "make ready");
+  const idos = new Set(carpetas.filter(c => c.mudado).map(c => c.id));
+  const suyas = v => tareas.filter(t => t.encargado === v.nombre && tipo(t) !== "make ready" && !idos.has(t.carpeta_id));
   $("listaVendors").replaceChildren(...vendores.map(v => {
     const b = elemento("button", "", "fila");
     const centro = elemento("div", "", "nombre");
@@ -3832,9 +3863,10 @@ $("btnUnirse").onclick = async () => {
   iniciar();
 };
 let ultimos = [];
-$("btnAgregar").onclick = async () => {
-  $("formulario").hidden = !$("formulario").hidden;
-  if ($("formulario").hidden) return;
+$("cancelarCarpeta").onclick = () => { $("formulario").hidden = true; };
+// Se abre desde la ficha del apartamento, con la unidad ya puesta
+async function abrirFormulario(unidad) {
+  $("formulario").hidden = false;
   await pedirUnidades();
   ultimos = revisar(await db.from("carpetas").select("*"));
   unidades = [];
@@ -3842,7 +3874,14 @@ $("btnAgregar").onclick = async () => {
   llenarEdificios($("edificio"), $("nuevaCarpeta"));
   for (const [id] of CAMPOS_PLANO) $(id).value = "";
   liberarPlano();
-};
+  const u = unidades.find(x => x.nombre === unidad);
+  if (!u) return;
+  $("edificio").value = u.edificio;
+  $("edificio").onchange();
+  $("nuevaCarpeta").value = u.nombre;
+  await $("nuevaCarpeta").onchange();
+  $("formulario").scrollIntoView({ block: "nearest" });
+}
 $("edificio").onchange = () => llenarUnidades($("edificio"), $("nuevaCarpeta"),
   new Set(ultimos.filter(c => !c.mudado).map(c => c.nombre)));
 // Si ya se conocen los datos de la unidad, se llenan solos y no se preguntan
@@ -3920,7 +3959,7 @@ $("btnMudado").onclick = async () => {
   let hechos;
   try {
     // Primero se guarda el PDF en Documentos; si falla, el apartamento no sale de la lista
-    await guardarPdf(c, reporte && pdfDe.startsWith(c.id + "|") ? reporte : await crearPdf(c.id));
+    await guardarPdf(c, await crearPdf(c.id));
     hechos = revisar(await db.from("carpetas").update({ mudado: new Date().toISOString(), pdf_guardado: true }).eq("id", c.id).select("id"));
   } catch (e) {
     return alert("No se pudo completar la mudanza.");
@@ -4168,7 +4207,7 @@ $("archivoRespaldo").onchange = async () => {
   cargar();
 };
 
-const VERSION = 41; // número interno para actualizar; el que se ve es v.1.0.20
+const VERSION = 42; // número interno para actualizar; el que se ve es v.1.0.21
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
