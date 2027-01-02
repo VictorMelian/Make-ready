@@ -80,6 +80,11 @@ button:disabled{opacity:.4}
 .rojo-c{background:#d70015}.verde-c{background:#1a9e55}
 .fila.movein{padding:9px 14px 9px 12px;border-left-width:6px;margin:4px 0;border-radius:14px}
 #panelHechos>.panel{margin-top:0}
+#listaVendors .fila{padding:6px 12px;margin:5px 0;gap:10px;border-radius:14px;font-size:15px;line-height:1.25}
+#listaVendors .fila .icono{font-size:18px;padding:6px;border-radius:10px}
+#listaVendors .fila .flecha{font-size:20px}
+#listaVendors .meta:empty{display:none}
+#vendors{padding-bottom:80px}
 .fila.mv-verde{border-left-color:#1a9e55}.fila.mv-amarillo{border-left-color:#f5b700}.fila.mv-rojo{border-left-color:#d70015}
 .movein .arriba{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .movein .arriba b{font-size:18px}
@@ -270,7 +275,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="inicio" hidden>
-  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.24<span id="avisoOff" hidden> · 🌙 Off</span></small></h1></header>
+  <header class="barra marca"><h1><span id="nombrePropiedad" data-no-tr>Maintenance Tools</span><small>v.1.0.25<span id="avisoOff" hidden> · 🌙 Off</span></small></h1></header>
   <div id="eventosHome">
   <div class="panel" id="panelRiesgo" hidden><h2 class="dia sin">⚠️ En riesgo</h2><div id="riesgo"></div></div>
   <div class="panel"><h2 class="dia sin">Próximos move in</h2><div id="mudanzas"></div></div>
@@ -302,6 +307,13 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 <section id="vendors" hidden>
   <header class="barra"><h1>Vendors</h1></header>
   <div id="listaVendors"></div>
+  <div id="panelHechos" hidden>
+    <h2 class="dia">✅ Trabajos completados</h2>
+    <div class="panel">
+    <div id="hechos"></div>
+    <button id="verHechos" class="gris mas" hidden></button>
+    </div>
+  </div>
   <button id="btnAgregarVendor" aria-label="Agregar vendor">＋</button>
 </section>
 
@@ -346,13 +358,6 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
   <h2 class="dia">🛠 En proceso</h2>
   <div id="listaProceso"></div>
   <button id="verProceso" class="gris mas" hidden></button>
-  <div id="panelHechos" hidden>
-    <h2 class="dia">✅ Trabajos completados</h2>
-    <div class="panel">
-    <div id="hechos"></div>
-    <button id="verHechos" class="gris mas" hidden></button>
-    </div>
-  </div>
 </section>
 
 <section id="historial" hidden>
@@ -377,19 +382,13 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
   <div class="fila ajuste"><span class="icono">🌐</span><span class="nombre">Idioma</span>
     <span class="idiomas" data-no-tr><button id="idiomaEs">Español</button><button id="idiomaEn">English</button></span>
   </div>
-  <button id="irDocumentos" class="fila"><span class="icono">🗂</span><span class="nombre">Documentos</span><span class="flecha">›</span></button>
+  <button id="irMensual" class="fila"><span class="icono">📊</span><span class="nombre">Turn report mensual</span><span class="flecha">›</span></button>
   <div id="soloAdmin" hidden>
     <button id="irEquipo" class="fila"><span class="icono">👥</span><span class="nombre">Equipo</span><span class="flecha">›</span></button>
     <button id="irRespaldo" class="fila"><span class="icono">🛟</span><span class="nombre">Respaldo</span><span class="flecha">›</span></button>
     <button id="irEspacio" class="fila"><span class="icono">💾</span><span class="nombre">Almacenamiento</span><span class="flecha">›</span></button>
   </div>
   <button id="btnSalir" class="peligro">Sign out</button>
-</section>
-
-<section id="documentos" hidden>
-  <header class="barra"><button id="volverDocumentos">‹ Cuenta</button><h1>Documentos</h1></header>
-  <button id="carpetaMakeReady" class="fila"><span class="icono">📁</span><span class="nombre">Make Ready<span class="meta" style="display:block">PDF de mudanzas</span></span><span class="flecha">›</span></button>
-  <button id="irMensual" class="fila"><span class="icono">📊</span><span class="nombre">Turn report mensual</span><span class="flecha">›</span></button>
 </section>
 
 <section id="compras" hidden>
@@ -433,14 +432,14 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
 </section>
 
 <section id="mensual" hidden>
-  <header class="barra"><button id="volverMensual">‹ Documentos</button><h1>Turn report mensual</h1></header>
+  <header class="barra"><button id="volverMensual">‹ Cuenta</button><h1>Turn report mensual</h1></header>
   <input id="mesReporte" type="month" aria-label="Mes">
   <div id="cifrasMes"></div>
   <button id="pdfMes">📤 PDF del reporte</button>
 </section>
 
 <section id="docsMakeReady" hidden>
-  <header class="barra"><button id="volverDocsMR">‹ Documentos</button><h1>Historial de move in</h1></header>
+  <header class="barra"><button id="volverDocsMR">‹ Apartamentos</button><h1>Historial de move in</h1></header>
   <input id="buscarDoc" type="search" placeholder="🔍 Buscar apartamento">
   <div id="listaDocs"></div>
 </section>
@@ -487,7 +486,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <div id="record"></div>
     <button id="btnApplianceApto" class="gris">🔌 Anotar cambio de appliance</button>
   </div>
-  <button id="btnMudado" hidden>🚚 Completar mudanza</button>
+  <button id="btnMudado" hidden>🚚 Completar move in</button>
   <button id="btnEliminar" class="peligro" hidden>🗑 Eliminar apartamento</button>
 </section>
 
@@ -759,6 +758,7 @@ progress{display:block;width:100%;height:14px;margin:8px 0}
     <div id="chipsTipos" class="sugerencias" data-no-tr></div>
     <input id="notaTrabajo" placeholder="Descripción (opcional)">
     <button id="guardarTrabajo">Guardar</button>
+    <button id="borrarTrabajo" class="gris" hidden>🗑 Eliminar trabajo</button>
     </div>
     <button id="cancelarTrabajo" class="gris">Cancelar</button>
   </div>
@@ -806,7 +806,7 @@ const INGLES = {
   "Cambiar código": "Change code", "Código cambiado": "Code changed", "El código necesita al menos 6 letras o números": "The code needs at least 6 letters or numbers",
   "Borrar fotos viejas": "Delete old photos", "No hay fotos viejas para borrar.": "No old photos to delete.", "Fotos borradas": "Photos deleted",
   "Turn report mensual": "Monthly turn report", "PDF del reporte": "Report PDF", "Mes": "Month", "Apartamentos listos": "Apartments ready",
-  "Días promedio": "Average days", "Mudanzas completadas": "Move-ins completed", "Trabajos por vendor": "Work by vendor",
+  "Días promedio": "Average days", "Move in completados": "Move-ins completed", "Trabajos por vendor": "Work by vendor",
   "Make Ready por persona": "Make Readies by person", "Falta 1 tarea": "1 task left",
   "El admin quitó tu acceso a la app.": "The admin removed your access to the app.", "Solo el admin": "Admin only",
   "Entrar": "Sign in", "Crear cuenta": "Create account", "Unirte al equipo": "Join the team", "Unirme": "Join",
@@ -822,12 +822,12 @@ const INGLES = {
   "Nombre": "Name", "Cargo": "Job title", "Guardar perfil": "Save profile", "Notificaciones": "Notifications",
   "Idioma": "Language", "Documentos": "Documents", "PDF de mudanzas": "Move-in PDFs", "Cuenta": "Account",
   "Buscar": "Search", "Eliminar PDF": "Delete PDF", "Guardar PDF": "Save PDF", "Sin guardar": "Not saved yet",
-  "Aquí aparecen los PDF cuando completas una mudanza.": "PDFs show up here when you complete a move-in.",
+  "Aquí aparecen los PDF cuando completas un move in.": "PDFs show up here when you complete a move-in.",
   "Lista de tareas": "Task list", "Llenar lista: vendor y fecha": "Fill in list: vendor and date", "Agregar tarea": "Add task",
   "Nueva tarea": "New task", "Materiales para pedir": "Materials to order", "Materiales usados": "Materials used",
   "Materiales": "Materials", "Reporte final": "Final report", "Abrir, compartir o guardar el PDF": "Open, share or save the PDF",
   "Crear reporte PDF": "Create PDF report", "Volver a crear el PDF": "Create the PDF again", "Creando PDF…": "Creating PDF…",
-  "Completar mudanza": "Complete move-in", "Eliminar apartamento": "Delete apartment", "Chat del equipo": "Team chat",
+  "Completar move in": "Complete move-in", "Eliminar apartamento": "Delete apartment", "Chat del equipo": "Team chat",
   "Limpiar chat": "Clear chat", "Escribe un mensaje": "Write a message", "Enviar": "Send", "Cerrar": "Close",
   "Borrar foto": "Delete photo", "Foto de DAÑOS": "Photo of DAMAGES",
   "Inspección final": "Final inspection", "Toma fotos de los daños ya reparados:": "Take photos of the repaired damages:",
@@ -851,7 +851,7 @@ const INGLES = {
   "Fecha": "Date", "Elegir…": "Choose…", "Vendor…": "Vendor…", "Nuevo vendor": "New vendor", "Nombre del nuevo vendor:": "New vendor name:",
   "Sin vendor": "No vendor", "Tipo de trabajo": "Type of work", "Nota o lugar (opcional)": "Note or place (optional)",
   "Borrar": "Delete", "Hecho": "Done", "Pedido": "Ordered", "Por pedir": "To order", "Todavía no hay materiales.": "No materials yet.",
-  "Agregar fecha de move in": "Add move-in date", "Fecha de move in": "Move-in date", "Mudanza": "Move-in", "Inspección": "Inspection",
+  "Agregar fecha de move in": "Add move-in date", "Fecha de move in": "Move-in date", "Move in": "Move-in", "Inspección": "Inspection",
   "Activadas en este teléfono.": "On for this phone.", "Silenciadas en este teléfono.": "Muted on this phone.",
   "Todavía no están activadas en este teléfono.": "Not turned on for this phone yet.",
   "En iPhone o iPad: primero toca Compartir → Agregar a inicio, abre la app desde ese ícono y vuelve a tocar este botón.":
@@ -875,7 +875,7 @@ const INGLES = {
   "¿Borrar todos los mensajes del chat para todo el equipo? Las fotos no se borran. No se puede deshacer.":
     "Delete all chat messages for the whole team? Photos are not deleted. This can't be undone.",
   "No se borró ningún mensaje.": "No messages were deleted.", "Llena todos los datos del apartamento.": "Fill in all the apartment details.",
-  "No se pudo completar la mudanza.": "The move-in couldn't be completed.", "No se pudo eliminar la carpeta.": "The apartment couldn't be deleted.",
+  "No se pudo completar el move in.": "The move-in couldn't be completed.", "No se pudo eliminar la carpeta.": "The apartment couldn't be deleted.",
   "Este apartamento ya se mudó. Su PDF está en tu cuenta → Documentos.": "This apartment already moved in. Its PDF is in your account → Documents.",
   "¿Eliminar este PDF? No se puede deshacer.": "Delete this PDF? This can't be undone.", "Solo el admin puede eliminar PDF.": "Only the admin can delete PDFs.",
   "Elige el día.": "Choose the day.", "Escribe el tipo de trabajo.": "Write the type of work.",
@@ -893,7 +893,7 @@ const INGLES = {
 const PATRONES = [
   [/^Faltan (\d+) tareas$/, "$1 tasks left"],
   [/^Fotos: ([\d.]+ MB)$/, "Photos: $1"],
-  [/^(\d+) fotos de apartamentos ya mudados con PDF guardado\.$/, "$1 photos of moved-in apartments with a saved PDF."],
+  [/^(\d+) fotos de apartamentos con move in completado y PDF guardado\.$/, "$1 photos of moved-in apartments with a saved PDF."],
   [/^¿Borrar (\d+) fotos\? Quedan dentro de los PDF guardados, pero no se pueden recuperar aparte\.$/, "Delete $1 photos? They stay inside the saved PDFs, but can't be recovered separately."],
   [/^¿Quitar el acceso a (.*)\?$/, "Remove access for $1?"],
   [/^(.*): faltan (\d+) días$/, (_, a, n) => tr(a) + ": in " + n + " days"],
@@ -917,7 +917,7 @@ const PATRONES = [
   [/^Página (\d+) de (\d+)$/, "Page $1 of $2"],
   [/^Máximo (.*)\.$/, "Latest $1."],
   [/^Después del Make Ready \((.*)\)\.$/, "After the Make Ready ($1)."],
-  [/^Mudanza: (.*)$/, "Move-in: $1"],
+  [/^Move in: (.*)$/, "Move-in: $1"],
   [/^(Trash Out|Pintura|Resurfacing|Alfombra|Piso|Make Ready|Limpieza General) \((Limpieza|Reemplazo)\)$/, (_, a, b) => tr(a) + " (" + tr(b) + ")"],
   [/^No se pudo cambiar: (.*)$/, "Couldn't change it: $1"],
   [/^No se pudo crear el PDF: (.*)$/, "The PDF couldn't be created: $1"],
@@ -947,7 +947,7 @@ Object.assign(INGLES, {
   "El nombre necesita al menos 6 letras": "The name needs at least 6 letters", "El nombre de la propiedad no coincide": "The property name doesn't match",
   "Edificio": "Building", "Unidad": "Unit", "📚 Historial de unidades": "📚 Unit history", "Historial de unidades": "Unit history",
   "Toca una unidad. Las marcadas ya tienen historial.": "Tap a unit. Highlighted ones have history.", "Sin historial todavía.": "No history yet.",
-  "Mudado": "Moved in", "📄 Ver PDF": "📄 View PDF", "Abrir apartamento": "Open apartment",
+  "Move in completado": "Moved in", "📄 Ver PDF": "📄 View PDF", "Abrir apartamento": "Open apartment",
   "Inspección move in": "Move-in inspection", "🔍 Inspección de move in": "🔍 Move-in inspection", "revisar": "check", "todo bien": "all good",
   "llave principal": "main key", "alfombras": "carpets", "pisos": "floors",
   "¿Se cambió la llave principal?": "Was the main key changed?", "¿Se cambió la llave del mail box?": "Was the mailbox key changed?",
@@ -1029,7 +1029,7 @@ Object.assign(INGLES, { "Lo recomendado es a más tardar el": "Recommended no la
 PATRONES.push([/^Inspección move in (\S+) se movió al (\S+): pone en riesgo el move in del (\S+)$/, "Move-in inspection $1 moved to $2: it puts the $3 move-in at risk"]);
 
 Object.assign(INGLES, { "📁 Historial de move in": "📁 Move-in history", "Historial de move in": "Move-in history", "▶️ Empezar Make Ready": "▶️ Start Make Ready", "Empezar Make Ready": "Start Make Ready",
-  "Este apartamento ya se mudó. Su PDF está en Apartamentos → Historial de move in.": "This apartment already moved in. Its PDF is in Apartments → Move-in history.",
+  "Este apartamento ya completó su move in. Su PDF está en Apartamentos → Historial de move in.": "This apartment already moved in. Its PDF is in Apartments → Move-in history.",
   "Las inspecciones pasadas están en el PDF.": "Past inspections are in the PDF.", "‹ Apartamentos": "‹ Apartments" });
 
 Object.assign(INGLES, { "Va después del": "Goes after", "⚠️ Ese día queda después de:": "⚠️ That day is after:", "Ese día ya hay un trabajo en ese apartamento:": "That apartment already has a job that day:",
@@ -1042,6 +1042,13 @@ Object.assign(INGLES, { "Va después del": "Goes after", "⚠️ Ese día queda 
 Object.assign(INGLES, { "Semana siguiente": "Next week", "No hay trabajos para la semana siguiente.": "No jobs for next week.", "Estoy off": "I'm off", "Sin notificaciones hasta que lo apagues": "No notifications until you turn it off",
   "Apagadas mientras estás off.": "Off while you're away.", "🌙 Estás off: no te llegan notificaciones": "🌙 You're off: no notifications", "Estás off: no te llegan notificaciones": "You're off: no notifications", "🔔 Ya estás de vuelta": "🔔 Welcome back", "Ya estás de vuelta": "Welcome back",
   "🛠 En proceso": "🛠 In progress", "Ninguno.": "None." });
+
+Object.assign(INGLES, { "🗑 Eliminar trabajo": "🗑 Delete job", "Eliminar trabajo": "Delete job", "🚚 Completar move in": "🚚 Complete move-in", "Move in completado": "Moved in" });
+PATRONES.push([/^Move in completado: (.*)$/, "Apartment moved in: $1"],
+  [/^Inspección final: (.*) listo para move in\. Revisar para aprobación\.$/, "Final inspection: $1 ready for move-in. Please review for approval."],
+  [/^Inspección final: (.*) listo para move in\.$/, "Final inspection: $1 ready for move-in."],
+  [/^(\S+): move in el (.*)$/, "$1: move-in on $2"],
+  [/^¿Completar el move in de (.*)\? El apartamento sale de la lista\.$/, "Complete the move-in for $1? The apartment leaves the list."]);
 
 function tr(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
@@ -1111,7 +1118,7 @@ function mostrar(id) {
   vista = id;
   document.body.classList.toggle("home", id === "inicio");
   $("irInicio").classList.toggle("activo", id === "inicio" || id === "agenda");
-  $("irCarpetas").classList.toggle("activo", id === "carpetas" || id === "carpeta" || id === "historial" || (id === "docsMakeReady" && docsDesdeAptos));
+  $("irCarpetas").classList.toggle("activo", id === "carpetas" || id === "carpeta" || id === "historial" || id === "docsMakeReady");
   $("irVendors").classList.toggle("activo", id === "vendors" || id === "vendor");
 }
 
@@ -1540,7 +1547,7 @@ function filasRiesgo(carpetas, tareas) {
     if (!cerca && !motivos.length) return [];
     const n = faltantes.length;
     const titulo = "⚠️ " + c.nombre + " · " + (n === 1 ? "Falta 1 tarea" : n ? "Faltan " + n + " tareas" : motivos[0]);
-    const detalle = [c.mudanza ? tr(falta("Mudanza", c.mudanza)) : "", ...(n ? motivos : [])].filter(Boolean).join(" · ");
+    const detalle = [c.mudanza ? tr(falta("Move in", c.mudanza)) : "", ...(n ? motivos : [])].filter(Boolean).join(" · ");
     return [() => filaEvento(titulo, detalle, c, "atrasada")];
   });
 }
@@ -1704,7 +1711,7 @@ async function cargarEspacio() {
   paraBorrar = revisar(await db.from("mensajes").select("*")).filter(m => m.foto && listos.has(m.carpeta_id));
   $("btnLiberar").disabled = !paraBorrar.length;
   $("fotosViejas").textContent = paraBorrar.length
-    ? paraBorrar.length + " fotos de apartamentos ya mudados con PDF guardado."
+    ? paraBorrar.length + " fotos de apartamentos con move in completado y PDF guardado."
     : "No hay fotos viejas para borrar.";
 }
 $("btnLiberar").onclick = async () => {
@@ -1761,7 +1768,7 @@ async function cargarMensual() {
     return p;
   };
   const resumen = elemento("div", "", "panel");
-  for (const [k, v] of [["Apartamentos listos", r.aptos.length], ["Días promedio", r.promedio], ["Mudanzas completadas", r.mudanzas]]) {
+  for (const [k, v] of [["Apartamentos listos", r.aptos.length], ["Días promedio", r.promedio], ["Move in completados", r.mudanzas]]) {
     const e = linea("", v);
     e.firstChild.removeAttribute("data-no-tr");
     e.firstChild.textContent = k;
@@ -1790,7 +1797,7 @@ function pdfMensual() {
   y = 15; texto("MAINTENANCE TOOLS", 16, 19, true, [255, 255, 255]);
   y = 23; texto(tr("Turn report mensual") + "  |  " + nombreMes, 16, 11, false, [197, 211, 230]);
   y = 44;
-  for (const [k, v] of [["Apartamentos listos", r.aptos.length], ["Días promedio", r.promedio], ["Mudanzas completadas", r.mudanzas]]) {
+  for (const [k, v] of [["Apartamentos listos", r.aptos.length], ["Días promedio", r.promedio], ["Move in completados", r.mudanzas]]) {
     texto(tr(k), 16); texto(v, 200, 12, true, undefined, { align: "right" }); salto(8);
   }
   const seccion = (titulo, filas) => {
@@ -1812,7 +1819,7 @@ function pdfMensual() {
 $("irMensual").onclick = () => { $("mesReporte").value = hoy().slice(0, 7); mostrar("mensual"); scrollTo(0, 0); cargar(); };
 $("mesReporte").onchange = () => cargarMensual();
 $("pdfMes").onclick = () => compartir(pdfMensual());
-$("volverMensual").onclick = () => mostrar("documentos");
+$("volverMensual").onclick = () => mostrar("miCuenta");
 
 // ---------- Documentos: PDF de cada mudanza, por mes ----------
 let docAbierto = null;
@@ -1851,7 +1858,7 @@ async function cargarDocumentos() {
     if (suMes !== mes) { mes = suMes; partes.push(elemento("h2", mes, "dia")); }
     partes.push(fila(d.nombre, new Date(d.creado).toLocaleDateString(LOC), () => abrirDocumento(d)));
   }
-  $("listaDocs").replaceChildren(...(partes.length ? partes : [vacio("Aquí aparecen los PDF cuando completas una mudanza.")]));
+  $("listaDocs").replaceChildren(...(partes.length ? partes : [vacio("Aquí aparecen los PDF cuando completas un move in.")]));
 }
 async function abrirDocumento(d) {
   docAbierto = { ...d, archivo: null };
@@ -1883,24 +1890,14 @@ $("borrarDoc").onclick = async () => {
   cargar();
 };
 $("buscarDoc").oninput = () => cargarDocumentos();
-$("irDocumentos").onclick = () => { mostrar("documentos"); scrollTo(0, 0); };
-let docsDesdeAptos = false;
-function abrirMoveIns(desdeAptos) {
-  docsDesdeAptos = desdeAptos;
-  $("volverDocsMR").textContent = desdeAptos ? "‹ Apartamentos" : "‹ Documentos";
+function abrirMoveIns() {
   $("buscarDoc").value = "";
   mostrar("docsMakeReady");
   scrollTo(0, 0);
   cargar();
 }
-$("carpetaMakeReady").onclick = () => abrirMoveIns(false);
-$("btnMoveIns").onclick = () => abrirMoveIns(true);
-$("volverDocumentos").onclick = () => { mostrar("miCuenta"); pintarCuenta(); };
-$("volverDocsMR").onclick = () => {
-  if (!docsDesdeAptos) return mostrar("documentos");
-  mostrar("carpetas");
-  cargar();
-};
+$("btnMoveIns").onclick = abrirMoveIns;
+$("volverDocsMR").onclick = () => { mostrar("carpetas"); cargar(); };
 
 // ---------- Otros trabajos del calendario ----------
 const TRABAJOS_COMUNES = ["Landscaping", "Pest Control", "Plumbing", "Electrical", "HVAC", "Pool", "Pressure Washing", "Roofing", "Appliance Repair", "Painting", "Cleaning", "Trash Out"];
@@ -1926,7 +1923,7 @@ function filaTrabajo(e) {
   fila.append(centro);
   if (!e.hecho && puedoAgendar()) fila.append(botonFecha({ t: e, otro: true }));
   if (!e.hecho) fila.append(hecho);
-  if (puedoAgendar()) fila.append(borrar);
+  if (e.hecho && puedoAgendar()) fila.append(borrar);
   return fila;
 }
 let tiposGuardados = [];
@@ -1951,6 +1948,7 @@ async function abrirTrabajo(editar) {
   trabajoEditado = editar;
   $("tituloTrabajo").textContent = editar ? "Editar tarea" : "Nuevo schedule";
   $("claseTrabajo").hidden = !!editar;
+  $("borrarTrabajo").hidden = !editar;
   for (const id of ["tipoTrabajo", "notaTrabajo"]) $(id).value = "";
   $("claseTrabajo").value = "trabajo";
   claseForm();
@@ -2144,6 +2142,10 @@ $("guardarTrabajo").onclick = async () => {
 };
 $("trabEdificio").onchange = () => llenarUnidades($("trabEdificio"), $("trabUnidad"));
 $("cancelarTrabajo").onclick = () => { $("formTrabajo").hidden = true; };
+$("borrarTrabajo").onclick = async () => {
+  const t = trabajoEditado;
+  if (await eliminarTarea("trabajos", t.id, (t.unidad ? t.unidad + " · " : "") + t.trabajo)) $("formTrabajo").hidden = true;
+};
 
 // ---------- Agregar o editar vendor ----------
 let vendorEditado = null;
@@ -2338,7 +2340,7 @@ function etiquetaEstado(estado) {
 function cuentas(c) {
   const lista = [];
   if (!c.cerrada && c.mudanza) lista.push(elemento("span", falta("Inspección", fechaInspDe(c)), "rojo-c"));
-  if (c.mudanza) lista.push(elemento("span", falta("Mudanza", c.mudanza), "verde-c"));
+  if (c.mudanza) lista.push(elemento("span", falta("Move in", c.mudanza), "verde-c"));
   return lista;
 }
 
@@ -2359,7 +2361,7 @@ async function cargarCarpetas() {
     centro.append(arriba);
     if (c.mudanza) {
       const dias = elemento("div", "", "cuenta");
-      dias.append(elemento("span", falta("Mudanza", c.mudanza), "dias"),
+      dias.append(elemento("span", falta("Move in", c.mudanza), "dias"),
         elemento("span", c.insp ? "Inspección: hecha" : falta("Inspección", fechaInspDe(c)), "dias"));
       centro.append(dias);
     }
@@ -2370,7 +2372,6 @@ async function cargarCarpetas() {
   $("lista").replaceChildren(...datos.filter(c => c.mudanza).map(tarjeta));
   $("listaProceso").replaceChildren(...datos.filter(c => !c.mudanza).map(tarjeta));
   filtrar();
-  cargarHechos();
 }
 let todosHechos = false;
 const horaDe = v => new Date(v).toLocaleTimeString(LOC, { hour: "numeric", minute: "2-digit" });
@@ -2448,7 +2449,7 @@ async function abrirItem(unidad, x, carpetas) {
   $("itemCampos").replaceChildren(...x.campos.filter(([, v]) => v && v !== "—").map(([k, v]) => elemento("div", tr(k) + ": " + v, "linea")));
   const info = [["Apartamento", unidad]], plano = await planoDe(unidad, ultimo);
   info.push(["Floor plan", plano.floor_plan], ["Cuartos", plano.cuartos], ["Baños", plano.banos], ["Piso de la unidad", plano.piso]);
-  if (ultimo) info.push(["Move in", diaDe(ultimo.mudanza)], ["Estado", ultimo.mudado ? tr("Mudado") : ultimo.cerrada ? tr("Listo") : tr("Abierto")]);
+  if (ultimo) info.push(["Move in", diaDe(ultimo.mudanza)], ["Estado", ultimo.mudado ? tr("Move in completado") : ultimo.cerrada ? tr("Listo") : tr("Abierto")]);
   $("itemUnidad").replaceChildren(...info.filter(([, v]) => v && v !== "—").map(([k, v]) => elemento("div", tr(k) + ": " + v, "linea")));
   const botones = [];
   const doc = ultimo && (await db.from("documentos").select("*")).data?.find(d => d.carpeta_id === ultimo.id);
@@ -2780,7 +2781,7 @@ async function cargarCarpeta() {
   $("datos").replaceChildren(...[["Floor plan", c.floor_plan], ["Bedrooms", c.cuartos], ["Bathrooms", c.banos], ["Floor", c.piso], ...(c.moveout ? [["Move out", corta(c.moveout)]] : [])]
     .map(([k, v]) => elemento("div", k + ": " + (v || "—"))));
   $("cuentas").replaceChildren(...cuentas(c));
-  $("btnMudanza").textContent = c.mudanza ? "📅 Mudanza: " + corta(c.mudanza) : "📅 Agregar fecha de move in";
+  $("btnMudanza").textContent = c.mudanza ? "📅 Move in: " + corta(c.mudanza) : "📅 Agregar fecha de move in";
   $("btnMudanza").disabled = c.cerrada && (!!c.mudanza || !!c.mudado);
   $("btnInsp").hidden = !c.mudanza;
   $("resInsp").textContent = c.insp ? resumenInsp(c) : "";
@@ -2803,6 +2804,7 @@ async function eliminarTarea(tipo, id, nombre) {
   if (!confirm("¿Eliminar la tarea " + nombre + "? Se avisará en el chat.")) return;
   revisar(await db.rpc("eliminar_tarea", { p_tipo: tipo, p_id: id }));
   cargar();
+  return true;
 }
 function botonQuitar(tabla, id, nombre) {
   const b = elemento("button", "✕");
@@ -3266,7 +3268,7 @@ $("terminar").onclick = async () => {
   actual.cerrada = true;
   actual.estado = "Listo";
   scrollTo(0, 0);
-  avisar("✅ Inspección final: " + actual.nombre + " listo para mudanza.");
+  avisar("✅ Inspección final: " + actual.nombre + " listo para move in.");
   cargar();
 };
 $("cancelarPedir").onclick = () => { $("pedir").hidden = true; };
@@ -3521,7 +3523,7 @@ function filaEvento(texto, detalle, carpeta, clase) {
   const b = elemento("button", "", "evento");
   b.append(elemento("div", texto, clase), elemento("div", detalle, "meta"));
   b.onclick = () => {
-    if (carpeta.mudado) return alert("Este apartamento ya se mudó. Su PDF está en Apartamentos → Historial de move in.");
+    if (carpeta.mudado) return alert("Este apartamento ya completó su move in. Su PDF está en Apartamentos → Historial de move in.");
     $("delDia").hidden = true;
     abrir(carpeta);
   };
@@ -3552,7 +3554,7 @@ function colorMudanza(f) {
   return dias > 7 ? "mv-verde" : dias > 3 ? "mv-amarillo" : "mv-rojo";
 }
 function filaMudanza(e) {
-  const b = filaEvento("🚚 Move in " + e.carpeta.nombre, diaLargo(e.f) + " · " + falta("Mudanza", e.f), e.carpeta);
+  const b = filaEvento("🚚 Move in " + e.carpeta.nombre, diaLargo(e.f) + " · " + falta("Move in", e.f), e.carpeta);
   b.classList.add(colorMudanza(e.f));
   return b;
 }
@@ -4059,6 +4061,7 @@ async function cargarVendors() {
     b.onclick = () => { vendorActual = v; $("asignados").replaceChildren(); $("completados").replaceChildren(); mostrar("vendor"); scrollTo(0, 0); cargar(); };
     return b;
   }));
+  if (vista === "vendors") cargarHechos();
   if (vista !== "vendor") return;
   $("tituloVendor").textContent = vendorActual.nombre;
   vendorActual = vendores.find(v => v.id === vendorActual.id) || vendorActual;
@@ -4196,7 +4199,7 @@ $("btnEnviar").onclick = async () => {
 $("btnMudado").onclick = async () => {
   const c = actual;
   if (!inspOk(c) && !confirm("La inspección de move in no está completa. ¿Seguir de todos modos?")) return;
-  if (!confirm("¿Completar la mudanza de " + c.nombre + "? El apartamento sale de la lista.")) return;
+  if (!confirm("¿Completar el move in de " + c.nombre + "? El apartamento sale de la lista.")) return;
   $("btnMudado").disabled = true;
   let hechos;
   try {
@@ -4204,12 +4207,12 @@ $("btnMudado").onclick = async () => {
     await guardarPdf(c, await crearPdf(c.id));
     hechos = revisar(await db.from("carpetas").update({ mudado: new Date().toISOString(), pdf_guardado: true }).eq("id", c.id).select("id"));
   } catch (e) {
-    return alert("No se pudo completar la mudanza.");
+    return alert("No se pudo completar el move in.");
   } finally {
     $("btnMudado").disabled = false;
   }
-  if (!hechos.length) return alert("No se pudo completar la mudanza.");
-  avisar("🚚 Apartamento mudado: " + c.nombre);
+  if (!hechos.length) return alert("No se pudo completar el move in.");
+  avisar("🚚 Move in completado: " + c.nombre);
   mostrar("carpetas");
   cargar();
 };
@@ -4449,7 +4452,7 @@ $("archivoRespaldo").onchange = async () => {
   cargar();
 };
 
-const VERSION = 45; // número interno para actualizar; el que se ve es v.1.0.24
+const VERSION = 46; // número interno para actualizar; el que se ve es v.1.0.25
 async function revisarVersion() {
   try {
     const texto = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
